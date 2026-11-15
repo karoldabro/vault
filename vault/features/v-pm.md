@@ -78,3 +78,4 @@ channel (multi-repo coordination stays file-based and async).
 - [[../sessions/2026-10-20-1934-agent-systems-lens]] — agent-systems planning lens, eight agent skills
 - [[../sessions/2026-11-08-1337-plan-goal-fit]] — goal fit gate, goal-case ownership, session-merge rule, goal-fit lens
 - [[../sessions/2026-11-08-1626-plan-goal-fit-s2]] — goal runs at pickup and close, gap loop
+- [[../sessions/2026-11-15-1730-master-close-delivery-m1]] — generated master page, `gate.sh human` for masters, one publish routine at capture and close
