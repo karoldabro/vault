@@ -84,9 +84,9 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <tr><th>id</th><th>case</th><th>count</th><th>owner</th><th>status</th></tr>
 </thead>
 <tbody>
-<tr><td>G-1</td><td>master page renders</td><td>1</td><td>M1</td><td>todo</td></tr>
-<tr><td>G-2</td><td>stale master page refused</td><td>1</td><td>M1</td><td>todo</td></tr>
-<tr><td>G-3</td><td>close republishes master page</td><td>1</td><td>M1</td><td>todo</td></tr>
+<tr><td>G-1</td><td>master page renders</td><td>1</td><td>M1</td><td>pass</td></tr>
+<tr><td>G-2</td><td>stale master page refused</td><td>1</td><td>M1</td><td>pass</td></tr>
+<tr><td>G-3</td><td>close republishes master page</td><td>1</td><td>M1</td><td>pass</td></tr>
 <tr><td>G-4</td><td>one pull request per target</td><td>1</td><td>M2</td><td>todo</td></tr>
 <tr><td>G-5</td><td>conflict stops and resumes</td><td>1</td><td>M2</td><td>todo</td></tr>
 <tr><td>G-6</td><td>rerun opens no second pull request</td><td>1</td><td>M2</td><td>todo</td></tr>
@@ -205,6 +205,8 @@ flowchart LR
 <h2>Interfaces</h2>
 <ul>
 <li><code>bin/render-master.sh.render(plan: path, stdout: flag): exit 0 written, 2 unreadable</code></li>
+<li><code>bin/render-master.sh.kind(plan: path): `master`, `human` or `none`</code></li>
+<li><code>bin/render-master.sh.record(plan: path, value: string): `page: recorded` line; exit 2 on a value that is no artifact URL or `file:` page name</code></li>
 <li><code>lib/master-render.sh.master_render(plan: path, stdout: int): HTML on stdout or file</code>, throws <code>die on unreadable plan</code></li>
 <li><code>bin/gate.sh.human(plan: path): `human: ok &lt;page&gt;`, a note, or `REFUSED human &lt;plan&gt;:` lines</code></li>
 <li><code>bin/deliver.sh.deliver(repo: path, branch: string, session: path, continue: string, plan: flag): `deliver: &lt;target&gt; &lt;url&gt;` lines; exit 0 opened, 1 config or protected name, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook</code></li>

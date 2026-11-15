@@ -77,9 +77,9 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 
 | id | case | count | owner | status |
 |----|------|-------|-------|--------|
-| G-1 | master page renders | 1 | M1 | todo |
-| G-2 | stale master page refused | 1 | M1 | todo |
-| G-3 | close republishes master page | 1 | M1 | todo |
+| G-1 | master page renders | 1 | M1 | pass |
+| G-2 | stale master page refused | 1 | M1 | pass |
+| G-3 | close republishes master page | 1 | M1 | pass |
 | G-4 | one pull request per target | 1 | M2 | todo |
 | G-5 | conflict stops and resumes | 1 | M2 | todo |
 | G-6 | rerun opens no second pull request | 1 | M2 | todo |
@@ -213,7 +213,7 @@ M1 and M2 both edit `commands/v-work/steps/05-commit-capture.md`, so M2 starts a
 
 | id | repo | scope | command | status | depends | date | evidence |
 |----|------|-------|---------|--------|---------|------|----------|
-| M1 | /home/kdabrow/workspace/vault | master page renderer, stale check and close republish: M1-W1 to M1-W17, criteria C1, C2 | /v-team | doing | | 2026-11-15 | |
+| M1 | /home/kdabrow/workspace/vault | master page renderer, stale check and close republish: M1-W1 to M1-W17, criteria C1, C2 | /v-team | done | | 2026-11-15 | 82a38ff |
 | M2 | /home/kdabrow/workspace/vault | session branch, per-target pull requests and where each session landed: M2-W1 to M2-W14, criteria C3, C4 | /v-team | todo | M1 | | |
 | M3 | /home/kdabrow/workspace/digitally/device-tests | device-tests targets and the device-sync-tests page: M3-W1 to M3-W5, criteria C5, C7; split: other repo | /v-work | todo | M1, M2 | | |
 | M4 | /home/kdabrow/workspace/digitally/device-tests | device-sync-tests goal tables: M4-W1 to M4-W3, criterion C6; split: outside wait | /v-pm reconcile | todo | | | |
