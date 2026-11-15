@@ -69,8 +69,8 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <tbody>
 <tr><td>goal</td><td>C0</td><td><code>checks/master-close-delivery-goal.sh</code></td></tr>
 <tr><td>runtime limit</td><td>10 min</td><td>operator default for one framework test run</td></tr>
-<tr><td>runtime estimate</td><td>4 min</td><td><code>tests/run.sh tests/unit/human-plan.bats</code> took 8.9 s on 2026-11-15 with the image built; three bats files through <code>tests/run.sh</code> plus four host commands; an image build adds about 2 min</td></tr>
-<tr><td>failure paths</td><td>4</td><td>the bats tests stub <code>gh</code> and <code>curl</code>, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (<code>~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79</code>); G-3 is decided by step text, so only G-13 and G-14 prove the model followed it</td></tr>
+<tr><td>runtime estimate</td><td>4 min</td><td><code>tests/run.sh tests/unit/human-plan.bats</code> took 8.9 s on 2026-11-15 with the image built; four <code>tests/run.sh</code> runs, one per bats file, plus four host commands; an image build adds about 2 min</td></tr>
+<tr><td>failure paths</td><td>5</td><td>the bats tests stub <code>gh</code> and <code>curl</code>, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (<code>~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79</code>); G-3 is decided by step text, so only G-11 and G-14 prove the model followed it; G-10 and G-13 pass only after the operator merges <code>vault-pr-config</code> (<code>## Open &amp; deferred</code> row 3), after M3 and M5 close</td></tr>
 <tr><td>goal script</td><td>checks/master-close-delivery-goal.sh</td><td></td></tr>
 <tr><td>baseline</td><td></td><td></td></tr>
 <tr><td>last run</td><td></td><td></td></tr>
@@ -95,7 +95,7 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <tr><td>G-9</td><td>protected branch names refused</td><td>1</td><td>M2</td><td>todo</td></tr>
 <tr><td>G-10</td><td>device-tests main target planned</td><td>1</td><td>M3</td><td>todo</td></tr>
 <tr><td>G-11</td><td>device-sync-tests page fresh at artifact link</td><td>1</td><td>M3</td><td>todo</td></tr>
-<tr><td>G-12</td><td>device-sync-tests goal tables pass</td><td>1</td><td>M4</td><td>todo</td></tr>
+<tr><td>G-12</td><td>device-sync-tests goal tables owned</td><td>1</td><td>M4</td><td>todo</td></tr>
 <tr><td>G-13</td><td>digitally-core three targets planned</td><td>1</td><td>M5</td><td>todo</td></tr>
 <tr><td>G-14</td><td>live close needed no prompt</td><td>1</td><td>operator</td><td>todo</td></tr>
 </tbody>
@@ -108,7 +108,7 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <tr><th>id</th><th>scope</th><th>depends</th></tr>
 </thead>
 <tbody>
-<tr><td>M1</td><td>master page renderer, stale check and close republish: M1-W1 to M1-W15, criteria C1, C2</td><td></td></tr>
+<tr><td>M1</td><td>master page renderer, stale check and close republish: M1-W1 to M1-W17, criteria C1, C2</td><td></td></tr>
 <tr><td>M2</td><td>session branch, per-target pull requests and where each session landed: M2-W1 to M2-W14, criteria C3, C4</td><td>M1</td></tr>
 <tr><td>M3</td><td>device-tests targets and the device-sync-tests page: M3-W1 to M3-W5, criteria C5, C7; split: other repo</td><td>M1, M2</td></tr>
 <tr><td>M4</td><td>device-sync-tests goal tables: M4-W1 to M4-W3, criterion C6; split: outside wait</td><td></td></tr>
@@ -146,9 +146,13 @@ commands/_shared/master-page.md                 new, M1 contract for the master 
 commands/_shared/human-plan.md                  existing, M1 gate order for master pages
 lib/master-render.sh                            new, M1 renderer functions
 bin/render-master.sh                            new, M1 CLI
+templates/master-page.html                      new, M1 page skeleton
 lib/human-check.sh                              existing, M1 stale check for master pages
 commands/v-work/steps/05-commit-capture.md      existing, M2 delivery at the end of §5.1, M1 §5.1b republish
 commands/v-pm/steps/05-capture.md               existing, M1 first publish
+commands/v-team/steps/03-propose-loop.md        existing, M1 links the publish routine
+commands/v-team.md                              existing, M1 links the publish routine
+vault/decisions/ADR-033-v-pm-planning-loop.md   existing, M1 the one write outside the vault
 templates/feature-plan.md                       existing, M1 human_plan key
 templates/master-plan.md                        existing, M1 human_plan rule line
 commands/v-work/steps/04-execute.md             existing, M2 session branch from pr_base
@@ -167,6 +171,7 @@ vault/architecture/session-gates.md             existing, M1 human row
 tests/fixtures/master-page/plan.md              new, M1
 tests/fixtures/master-page/briefs/S1-a.md       new, M1
 tests/fixtures/master-page/briefs/S2-b.md       new, M1
+tests/fixtures/master-page/expected.html        new, M1 host golden page
 tests/unit/master-page.bats                     new, M1
 tests/unit/deliver.bats                         new, M2
 tests/unit/v-work.bats                          existing

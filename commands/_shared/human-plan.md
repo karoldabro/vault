@@ -1,6 +1,6 @@
 # Shared module — the human plan page
 
-Binding on `bin/render-human.sh`, `bin/gate.sh human` and the PROPOSE step that publishes the page. A
+Binding on `bin/render-human.sh`, `bin/gate.sh human` and every step that publishes a page. A
 plan that names an architecture spec has a page beside it, `<plan name>.human.html`, that a person
 reads before approving. A script writes the page from the plan and the spec. A model does not.
 
@@ -96,7 +96,10 @@ newline. The same plan and spec give the same bytes on every `awk`.
 ## Gate order
 
 1. The plan is unreadable: exit 2.
-2. The plan names no `arch_spec`: exit 0, no output. `arch` already refuses that plan in a profiled repo.
+2. `master_page_kind` prints `none`: exit 0, no output. `arch` already refuses a plan without
+   `arch_spec` in a profiled repo. It prints `master` and the frontmatter has no `human_plan` key: the
+   note `<plan> names no human_plan, so its master page is not checked`, exit 0. The kinds are in
+   `commands/_shared/master-page.md`; the renderer of step 6 follows the kind.
 3. `human_plan` is empty: refuse.
 4. `human_plan` is neither `https://claude.ai/artifact/<id>` with an id of letters and digits, nor
    `file:` followed by the page's file name: refuse.
@@ -112,6 +115,36 @@ to stderr.
 | step 4 | human_plan must be an https://claude.ai/artifact/`<id>` URL or file:`<page name>` |
 | step 5 | human page is missing: `<path>` |
 | step 6 | human page is stale: first difference at line `<N>` |
+
+## Publish
+
+The one routine that publishes a page. The `/v-team` propose step, the close
+(`commands/v-work/steps/05-commit-capture.md` §5.1b) and `/v-pm` capture each run it on one plan. It
+runs in the main session, never in a subagent, because only the main session holds the Artifact tool.
+
+1. Run `bin/render-master.sh <plan> --kind`. Stop on `none`, and on `master` when the frontmatter has
+   no `human_plan` key: nothing is rendered, published or pushed. `/v-pm` capture writes the key.
+2. Run `bin/vault-sync.sh pull <vault>`. On a failure, say so in one line and go on with the local plan.
+3. Run `bin/gate.sh human <plan>`. Exit 0 with an artifact URL in `human_plan` means the published page
+   is current: stop. Otherwise render with the kind's renderer, `bin/render-master.sh <plan>` or
+   `bin/render-human.sh <plan>`. A renderer exit 2: report its line and stop.
+4. Load the `artifact-design` skill.
+5. `human_plan` is an `https://claude.ai/artifact/` URL: call the Artifact tool with `action: read` on
+   it, then publish the page file with `url` set to it. The render replaces the live page. Never merge
+   the live version into it by hand, and never pass `force`. On a refused publish, pull and render
+   again. Publish once more only when the render differs from the refused file. Otherwise keep the URL
+   and tell the operator in one line that the live page holds a newer version.
+6. `human_plan` is empty or `file:<page name>`: call the Artifact tool with `action: quickstart` and
+   intent `other`, then publish the page file without `url`.
+7. Run `bin/render-master.sh <plan> --record <value>` for every kind. The value is the URL step 6
+   returned, the URL already held, or `file:<page name>` after a failed publish or with no Artifact
+   tool. A failed publish also gets one line to the operator. The next run retries a `file:` value,
+   and a kept URL whose publish failed is published by the next close that changes the plan. `--record`
+   also adds `*.human.html merge=union` to the plan folder's `.gitattributes`, so two closes never
+   conflict on a page; a union-merged page stays stale until the next run renders it again.
+8. Run `bin/gate.sh human <plan>`. The close and `/v-pm` capture then push the plan, the page and
+   `.gitattributes` with `bin/vault-sync.sh push <vault> -m "page <plan name>" <paths>`, acting on the
+   exit code as `commands/_shared/vault-sync.md` says. The propose step leaves them to its commit.
 
 ## What the gate does not prove
 

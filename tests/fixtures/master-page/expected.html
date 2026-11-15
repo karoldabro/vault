@@ -1,0 +1,199 @@
+<title>csv-export — feature plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* One column: need and goal, what needs the operator, waves of session pills, then one card per session. */
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --done: #1d6b3a;
+  --done-soft: #e2f3e8;
+  --wait: #8a5a00;
+  --wait-soft: #fbf0d9;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+    --done: #7fd69c; --done-soft: #12301d; --wait: #f0c26a; --wait-soft: #33270e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  --done: #7fd69c; --done-soft: #12301d; --wait: #f0c26a; --wait-soft: #33270e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 1rem; margin: 10px 0 0; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.goal { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; }
+.wave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wave .n { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); min-width: 4.5em; }
+.pill { display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; color: var(--ink); text-decoration: none; }
+.pill .r { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.pill.done { background: var(--done-soft); border-color: transparent; }
+.pill.done .r { color: var(--done); }
+.pill.running { background: var(--accent-soft); border-color: transparent; }
+.pill.running .r { color: var(--accent); }
+.pill.blocked .r { color: var(--wait); }
+details.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+details.card > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+details.card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+details.card[open] > summary { margin-bottom: 10px; }
+.card .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card .id { font-family: var(--mono); font-weight: 500; }
+.card .scope { flex: 1 1 18em; min-width: 0; }
+.card .cmd { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 0.9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+details.brief > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+details.brief[open] > summary { margin-bottom: 8px; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main>
+<h1>csv-export — feature plan</h1>
+<h2>Need</h2>
+<p>Admins need the filtered order list outside the app.</p>
+<p class="goal"><strong>Goal</strong> <code>SC-1</code> WHEN an admin clicks Export THE SYSTEM SHALL download a CSV that <code>bin/export-check.sh orders</code> accepts</p>
+<h2>Needs you</h2>
+<ul>
+<li>approve the export column list <span class="r">unblocks S2</span></li>
+</ul>
+<h2>Run order</h2>
+<div class="wave"><span class="n">Wave 1</span>
+<a class="pill done" href="#S1">S1 <span class="r">done</span></a>
+<a class="pill" href="#S3">S3 <span class="r">runnable</span></a>
+</div>
+<div class="wave"><span class="n">Wave 2</span>
+<a class="pill" href="#S2">S2 <span class="r">runnable</span></a>
+</div>
+<pre class="mermaid">
+flowchart TD
+    S1["S1 export endpoint"]
+    S2["S2 export button"]
+    S3["S3 column list a b"]
+    S1 --> S2
+</pre>
+<h2>Sessions</h2>
+<details class="card" id="S1">
+<summary><span class="id">S1</span><span class="scope">export endpoint</span><span class="cmd">/v-team</span><span class="pill done"><span class="r">done</span></span></summary>
+<div class="body">
+<dl class="facts">
+<dt>repo</dt><dd>/tmp/demo/api</dd>
+<dt>date</dt><dd>2026-11-14</dd>
+<dt>result</dt><dd>commit abc1234, 12 tests pass</dd>
+<dt>brief</dt><dd><code>briefs/S1-core.md</code></dd>
+</dl>
+<pre><code>
+cd /tmp/demo/api &amp;&amp; claude --add-dir /tmp/demo/plans "/v-team /tmp/demo/plans/plan.md#S1"
+</code></pre>
+</div>
+</details>
+<details class="card" id="S3">
+<summary><span class="id">S3</span><span class="scope">column list a | b</span><span class="cmd">/v-do</span><span class="pill"><span class="r">runnable</span></span></summary>
+<div class="body">
+<dl class="facts">
+<dt>repo</dt><dd>/tmp/demo/docs</dd>
+<dt>brief</dt><dd><code>briefs/S3-docs.md</code></dd>
+</dl>
+<pre><code>
+cd /tmp/demo/docs &amp;&amp; claude --add-dir /tmp/demo/plans "/v-do /tmp/demo/plans/plan.md#S3"
+</code></pre>
+<details class="brief"><summary>Brief</summary>
+<p># second-title-marker</p>
+<h3>Left to do</h3>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>#</th><th>action</th><th>file (exact path)</th><th>done when</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>write the s3-body-marker column list</td><td>/tmp/demo/docs/README.md</td><td>the success criterion holds</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Goal</h3>
+<p>Session S3 of csv-export: the column list.</p>
+<pre><code>
+fence-first-line
+## not-a-heading
+# fenced-hash
+</code></pre>
+<h3>After</h3>
+<p>s3-after-marker</p>
+</details>
+</div>
+</details>
+<details class="card" id="S2">
+<summary><span class="id">S2</span><span class="scope">export button</span><span class="cmd">/v-work</span><span class="pill"><span class="r">runnable</span></span></summary>
+<div class="body">
+<dl class="facts">
+<dt>repo</dt><dd>/tmp/demo/admin</dd>
+<dt>depends</dt><dd>S1</dd>
+<dt>brief</dt><dd><code>briefs/S2-screen.md</code></dd>
+</dl>
+<pre><code>
+cd /tmp/demo/admin &amp;&amp; claude --add-dir /tmp/demo/plans "/v-work /tmp/demo/plans/plan.md#S2"
+</code></pre>
+<details class="brief"><summary>Brief</summary>
+<h3>Left to do</h3>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>#</th><th>action</th><th>file (exact path)</th><th>done when</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>build the s2-body-marker button &lt;script&gt;alert(1)&lt;/script&gt;</td><td>/tmp/demo/admin/README.md</td><td>the success criterion holds</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Goal</h3>
+<p>Session S2 of csv-export: the export button.</p>
+<pre class="mermaid">
+flowchart LR
+    A["button"] --> B["download"]
+</pre>
+</details>
+</div>
+</details>
+<h2>Success criteria</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>criterion</th><th>sessions</th><th>verdict</th><th>evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>SC-1</td><td>WHEN an admin clicks Export THE SYSTEM SHALL download a CSV that <code>bin/export-check.sh orders</code> accepts</td><td>S1 S2</td><td></td><td></td></tr>
+<tr><td>SC-2</td><td>WHEN the docs page opens THE SYSTEM SHALL list the CSV columns</td><td>S3</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">Full plan: <code>plan.md</code> · briefs: <code>briefs/</code></p>
+</main>

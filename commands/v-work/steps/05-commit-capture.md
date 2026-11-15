@@ -126,6 +126,12 @@ Act on its line:
 After `passed`, `failed` or `not run`, the `last run` row changed: push it with the routine above,
 `-m "goal last run" <master>`, and act on the push exit code as listed there.
 
+## 5.1b Republish the master page (when §5.1a closed a row)
+
+After §5.1a's pushes, run the `## Publish` routine of
+`$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md` on `<master>`. A refusal from its gate or a
+failed publish never stops the close; each goes into the completion report in one line.
+
 ## 5.2 Vault sync (if applicable)
 
 Unless carried `behaviour.vault_autosync` is `false`, commit and push the vault through the script —

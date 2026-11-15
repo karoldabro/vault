@@ -250,6 +250,29 @@ master_order_check() {
 # master_is_table <header>: true when the section holds a table, which a bullet list does not.
 master_is_table() { [ -n "$1" ]; }
 
+# master_is_vpm <file>: true for a /v-pm master — no arch_spec, the feature-plan tag in an inline list,
+# a Sessions table with at least one row.
+master_is_vpm() {
+    local tags
+    [ -z "$(arch_fm_value "$1" arch_spec)" ] || return 1
+    tags=$(arch_fm_value "$1" tags); tags=${tags#\[}; tags=${tags%\]}; tags=${tags//[[:space:]\"\']/}
+    case ",$tags," in *,feature-plan,*) ;; *) return 1 ;; esac
+    master_is_table "$(table_header "$1" '## Sessions' || true)" && [ -n "$(table_rows "$1" '## Sessions' | head -n 1)" ]
+}
+
+# master_page_kind <plan> [<copy without CR>]: print the page the plan gets, `master`, `human` or
+# `none`. The rule is commands/_shared/master-page.md `## Which plans get a master page`. The copy, when
+# given, is read instead of the plan; the page is always looked for beside the plan.
+master_page_kind() {
+    local plan=$1 src=${2:-$1}
+    if [ -n "$(arch_fm_value "$src" arch_spec)" ]; then printf 'human\n'; return 0; fi
+    if ! master_is_vpm "$src"; then printf 'none\n'; return 0; fi
+    case "$(arch_fm_value "$src" human_plan)" in
+        https://claude.ai/artifact/*) [ -f "${plan%.md}.human.html" ] || { printf 'none\n'; return 0; } ;;
+    esac
+    printf 'master\n'
+}
+
 # cmd_master <plan>
 cmd_master() {
     local plan=${1:-} before=$violations ran=0 so

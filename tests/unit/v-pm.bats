@@ -418,3 +418,37 @@ teardown() {
     grep -q 'Gap loop exhausted' "${S}"
     grep -q 'No baseline' "${S}"
 }
+
+# mcd_lines <file> <start ERE> <end ERE>: the lines from the first match of <start> up to, not
+# including, the next match of <end> (to the end of the file when <end> never matches).
+mcd_lines() {
+    local start rest end
+    start=$(grep -m1 -nE -- "$2" "$1" | cut -d: -f1)
+    [ -n "$start" ] || return 0
+    rest=$(tail -n "+$((start + 1))" "$1")
+    end=$(grep -m1 -nE -- "$3" <<<"$rest" | cut -d: -f1)
+    if [ -n "$end" ]; then sed -n "${start},$((start + end - 1))p" "$1"; else sed -n "${start},\$p" "$1"; fi
+}
+
+# mcd_flat <text>: one line with runs of whitespace squeezed, so a phrase wrapped across lines matches.
+mcd_flat() { tr '\n' ' ' <<<"$1" | tr -s ' '; }
+
+@test "MCD-T11: v-pm capture publishes the master page in §5.3a and reports it; the template holds the key and ADR-033 names the write" {
+    C="${STEPS}/05-capture.md"
+    a=$(grep -m1 -n '^## 5.3 ' "${C}" | cut -d: -f1)
+    b=$(grep -m1 -n '^## 5.3a ' "${C}" | cut -d: -f1)
+    c=$(grep -m1 -n '^## 5.4 ' "${C}" | cut -d: -f1)
+    [ -n "$a" ]
+    [ -n "$b" ]
+    [ -n "$c" ]
+    [ "$a" -lt "$b" ]
+    [ "$b" -lt "$c" ]
+    S=$(mcd_lines "${C}" '^## 5\.3a ' '^## ')
+    [ -n "$S" ]
+    grep -qF 'commands/_shared/human-plan.md' <<<"$S"
+    grep -qF 'the `## Publish` routine' <<<"$(mcd_flat "$S")"
+    grep -qE '^Page: ' <<<"$(mcd_lines "${C}" '^## Required output' '^Mark CAPTURE')"
+    grep -qE '^human_plan:' <<<"$(mcd_lines "${VAULT_ROOT}/templates/feature-plan.md" '^---$' '^---$')"
+    D1=$(mcd_lines "${VAULT_ROOT}/vault/decisions/ADR-033-v-pm-planning-loop.md" '^1\. \*\*Read-only planning' '^2\. ')
+    grep -qF 'Its one write outside the vault is publishing the master page to `human_plan`' <<<"$(mcd_flat "$D1")"
+}

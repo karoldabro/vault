@@ -29,6 +29,10 @@ The plan vault is `~/vault/_features` for multi-repo and the project vault for s
 `git`, never `git add -A`. Exit codes: `$VAULT_FRAMEWORK_PATH/commands/_shared/vault-sync.md`. On exit
 5 (no upstream) say plainly that sessions on another machine cannot see the plan yet.
 
+## 5.3a Publish the master page
+A new plan's frontmatter holds an empty `human_plan:` key from `templates/feature-plan.md`. Run the
+`## Publish` routine of `$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md` on the plan.
+
 ## 5.4 Hand over the run order
 ```bash
 $VAULT_FRAMEWORK_PATH/bin/pm-plan.sh order <plan>
@@ -41,6 +45,7 @@ Print the waves, then the run line of every `runnable` session, copied from its 
 Plan: <absolute plan path>   (<n> sessions, <w> waves)
 ADR candidates: <N found, M written>
 Committed: <plan vault> (<shortsha>)   · pushed: <yes | no — reason>
+Page: <human_plan link | file:plan.human.html — why the publish failed>
 Run now:
   <run line of each wave-1 session>
 ```

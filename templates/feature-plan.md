@@ -6,6 +6,7 @@ repos: [{{repos}}]                   # every repo a session runs in
 status: proposed                     # proposed | approved | executed
 tier: {{tier}}                       # small | medium | large — personas/_shared/planning/README.md
 goal_fit: required                   # bin/gate.sh goal checks Goal fit and Goal cases; templates/master-plan.md
+human_plan:                          # the page link, written by /v-pm capture; commands/_shared/master-page.md
 process_record: plan.trail.md        # findings, options considered, research
 tags: [plan, feature-plan]
 ---

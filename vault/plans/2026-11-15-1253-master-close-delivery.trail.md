@@ -83,3 +83,88 @@ Folded into the Test backlog as T24–T29.
 ## Rejected / deferred
 
 - Online research for the delivery pattern relied on known prior art not fetched this session: per-target backport branches (https://github.com/sorenlouv/backport) and the Bitbucket Cloud pull request API (https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pullrequests/).
+
+## M1 design review, 2026-11-15
+
+Pickup: M1 claimed with `pm-plan.sh set`; `gate.sh goal baseline` noted that the goal script is not written yet. Panel seating: no persona pack resolves for this repo, so the planning group sat: `planning/harness-engineer`, `consumer`, `planning/codebase-fit`, and `planning/goal-fit` for `goal_fit: required`. The plan-time probe panel returned no rows; tier `full`, no auditor started.
+
+Three session decisions were added before the review. A `/v-pm` master is detected by the `feature-plan` tag. A Sessions test alone would refuse every `/v-team` master in an unprofiled repo, because `templates/plan.md:9` writes an empty `human_plan:` key. The master page gets its own skeleton, `templates/master-page.html`. Test titles start `MCD-T<n>`, because T9, T11 and T29 already title other tests.
+
+Round 1. 34 findings; every confirmed BLOCKER and MAJOR applied.
+
+| finding | severity | disposition |
+|---|---|---|
+| goal-1: G-10 to G-13 have no command and pass by exit code before M3 and M4 | MAJOR | applied: commands and pass rules in the `## Test plan` table |
+| goal-2, fit-3, harness-1: `tests/run.sh` reads only its first argument, so MCD-T11 never runs | MAJOR | applied: one run per file in W11, W12, W13 |
+| consumer-1: retry after refusal resends identical content, which the Artifact tool forbids | MAJOR | applied: read the URL first, publish the render unchanged, never merge by hand |
+| consumer-2, harness-4, fit-1: publish routine in three files with three failure paths; no fallback in `/v-pm` | MAJOR | applied: one `## Publish` in `human-plan.md`, `file:` fallback |
+| fit-2: publishing from `/v-pm` contradicts ADR-033 decision 1 | MAJOR | applied: M1-W17 amends it |
+| harness-2: two parallel closes conflict on the committed page and block every later pull | MAJOR | applied: `.gitattributes` `*.human.html merge=union`, re-render after every pull, race test |
+| harness-3: gate and close choose the renderer by two rules | MAJOR | applied: `master_page_kind`, `render-master.sh --kind` |
+| harness-5: refusal returns up to 340 KB of live page into the close | MAJOR | partly applied: briefs only for rows not done, 200 KB budget; the read payload stays unmeasured |
+| consumer-5: `unpublished master page` marker had no reader | MINOR | applied by removal: the next close republishes the whole page |
+| consumer-3, goal-4, goal-5, harness-8: TAP in the judged log; Docker down reads as fail; skip reads as ok | MINOR | applied: TAP to a file, exit 2 without `1..N`, `# skip` fails; G-12 renamed |
+| consumer-4, harness-7: claim and `/v-do` close leave the page stale | MINOR | applied as scope: the next close republishes |
+| harness-6: brief frontmatter and `##` headings render as paragraphs | MINOR | applied: dropped and mapped; fixture in handoff shape |
+| harness-9, goal-3: wrong case id in failure paths; operator merge not listed | MINOR | applied |
+| harness-10: goal line would show `last run` and go stale | MINOR | applied: id and text only |
+| harness-11: a `file:` master is never re-rendered | MINOR | applied: every outcome pushes the page |
+| fit-4: session-gates.md has no `human` row | MINOR | applied: add one row |
+| fit-5: no host golden page | MINOR | applied: `expected.html` |
+| fit-6, fit-7, fit-8, fit-10: reuse assemble, title, `arch_fm_has`, `master_is_table`, table readers, `pm/valid` fixture | MINOR | applied |
+| fit-9, harness-12: one placeholder for two numbers in the TAP pattern | MINOR | applied |
+| goal-6, goal-7 | NIT | goal-6 applied; goal-7 deferred: `bin/goal-trace.sh` runs inside `gate.sh goal`, which every close already runs |
+
+Research: the publish rules come from the Artifact tool contract in this harness; no web source covers it.
+
+Round 2, the last round allowed. One verifier checked the round-1 fixes against the code. 12 findings; every confirmed one applied.
+
+| finding | severity | disposition |
+|---|---|---|
+| verify-1: adjacent Sessions rows still conflict in `plan.md`; the union line only removes the page's own conflict | MAJOR | applied: reason narrowed, adjacent-row case added, existing defect raised as an operator row |
+| verify-2: the capped retry could resend refused content unchanged | MAJOR | applied: publish again only when the render differs; never `force` |
+| verify-3: 10 untagged masters hold a URL and reach a routine with no renderer | MAJOR | applied: kind `none` stops the routine |
+| verify-4: social-platform-replacement publishes its own page to its URL | MAJOR | applied: a URL with no `plan.human.html` reads `none`; migration is an operator row |
+| verify-5: T9 demanded the text T10 forbids | MAJOR | applied: T9 reworded |
+| verify-6: empty-key success, `file:` retry, failed pull and quickstart had no branch | MINOR | applied |
+| verify-7: union-merged bytes do reach origin | MINOR | applied: stated as stale until the next close |
+| verify-8: `gate.sh` never sources `lib/master-render.sh` | MINOR | applied: `master_page_kind` in `lib/master-check.sh` |
+| verify-9: two homes pushed the page at `/v-pm` capture | MINOR | applied: the routine pushes; §5.2a runs after §5.3 |
+| verify-10: order of the missing-file rule and the exit-2 rule | MINOR | applied |
+| verify-11: budgets at their cap; master count unreproducible | NIT | applied: count cites its command |
+| verify-12: the 200 KB budget is unmeasured | MINOR | applied: G-11 asserts the size |
+
+The union experiment: git 2.43.0 honours a committed `*.human.html merge=union` during `pull --rebase --autostash`. Round cap reached; no confirmed finding left open.
+
+## M1 code review, 2026-11-15
+
+Reviewers: `correctness`, and `quality` with the harness lens. 17 findings; every confirmed one applied.
+
+| finding | severity | disposition |
+|---|---|---|
+| corr-1: a `/v-pm` master without a `human_plan` key would get a new artifact at its next close, breaking M3's fixed link | MAJOR | applied: `## Publish` step 1 stops on it; M3-W3 records the link first |
+| qual-1: `tload` was a third Markdown table reader | MAJOR | applied: tables come from `table_header` and `table_rows` as files; the goal row from `goal_field` |
+| corr-2: no tests or fixtures yet | MAJOR | open for the testing loop |
+| corr-3: a CRLF master classified `master` but failed to render | MINOR | applied: `pm-plan.sh order` reads the CR-free copy beside a briefs link |
+| qual-2, qual-3: title, assembly and section splitter copied from `lib/human-render.sh` | MINOR | applied: `human_title_h1`, `human_assemble`, `HUMAN_AWK_SECTIONS`; 20 human pages render the same bytes before and after |
+| qual-4: byte compare, frontmatter write and `.gitattributes` edit left to the model | MINOR | applied: `gate.sh human` decides current; `render-master.sh --record` writes both |
+| qual-5: an empty Sessions table read `master` and failed to render | MINOR | applied: the kind needs one row; a renderer exit 2 stops the routine |
+| qual-6: call sites restated the routine | MINOR | applied: one line each |
+| corr-4: a failed publish to a kept URL waits for the next plan change | MINOR | applied as a stated limit in step 7 |
+| corr-5: a deleted page of a URL-linked master passes silently | MINOR | applied as a stated limit in `master-page.md` |
+| corr-6: quoted tags read `none` | MINOR | applied: quotes stripped; inline list stated |
+| corr-7: every `# ` line of a brief was dropped | NIT | applied: only the first |
+| qual-7, corr-9 | NIT | applied: duplicate check removed where it sat twice in the CLI, comments, §5.3a |
+| corr-8, qual-8: size margin is 1931 bytes on device-sync-tests | NIT | deferred: the page shrinks as rows close; G-11 checks the budget |
+
+## M1 testing, 2026-11-15
+
+Coverage and mutation are unmeasured: no check plugin measures them here. Two writers wrote MCD-T1 to MCD-T11; each test passed three runs in a row and failed under a hand-made break of the code or step text it guards. One reviewer with the `test-behaviorist` and `assertion-auditor` lenses seeded 38 mutants by hand.
+
+| round | finding | disposition |
+|---|---|---|
+| 1 | 18 mutants survived: id attribute guard, the non-master refusal, brief fence and title rules, pill classes, a row with no brief, status normalisation, the Task fallback, the page-longer fallback of the first-difference line, the `--record` anchor, two `## Publish` sentences, URL text in §5.1b | applied: each now fails a test; MCD-T2b, MCD-T2c, MCD-T2d, MCD-T6d and MCD-T6e added |
+| 1 | owner trim and the duplicate-id skip | equivalent: `table_rows` trims every cell; `pm-plan.sh order` refuses a duplicate id first |
+| 1 | MCD-T2 and MCD-T6 tested several behaviours each | applied: split |
+| 1 | the adjacent-row race accepted any failure | applied: exit 1, a stopped rebase, `plan.md` unmerged, the page merged |
+| 1 | the existing v-team human-page test grepped text that moved into `## Publish` | applied: it now checks the links and the routine |

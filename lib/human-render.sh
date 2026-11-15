@@ -337,11 +337,17 @@ function render_all(   k, i, name, nb) {
 function load_sec(k,   i) { NL = cnt[k] + 0; for (i = 1; i <= NL; i++) L[i] = bodyl[k, i] }
 '
 
+# The section splitter every page program starts with: a `## ` line outside a fence opens section k.
+# The program's own rule then stores the line into bodyl[k, cnt[k]].
+HUMAN_AWK_SECTIONS='
+/^```/ { fenced = !fenced }
+!fenced && /^## / { cur = substr($0, 4); sub(/[ \t]+$/, "", cur); if (!(cur in secidx)) { secidx[cur] = ++no; ordn[no] = cur }; k = secidx[cur]; next }
+'
+
 # The plan: every block of templates/human-plan-sections.tsv whose source is plan. Exit 3 means no Task text.
 HUMAN_AWK_PLAN='
 BEGIN { load_tsv("plan") }
-/^```/ { fenced = !fenced }
-!fenced && /^## / { cur = substr($0, 4); sub(/[ \t]+$/, "", cur); if (!(cur in secidx)) { secidx[cur] = ++no; ordn[no] = cur }; k = secidx[cur]; next }
+'"$HUMAN_AWK_SECTIONS"'
 cur != "" { cnt[k]++; bodyl[k, cnt[k]] = $0; if (cur == "Task" && $0 !~ /^[ \t]*$/) task_ok = 1 }
 END {
     if (!task_ok) exit 3
@@ -352,10 +358,16 @@ END {
 # The spec: every block whose source is spec, then the diagrams of the sections the TSV does not list.
 HUMAN_AWK_SPEC='
 BEGIN { load_tsv("spec") }
-/^```/ { fenced = !fenced }
-!fenced && /^## / { cur = substr($0, 4); sub(/[ \t]+$/, "", cur); if (!(cur in secidx)) { secidx[cur] = ++no; ordn[no] = cur }; k = secidx[cur]; next }
+'"$HUMAN_AWK_SECTIONS"'
 no > 0 { cnt[k]++; bodyl[k, cnt[k]] = $0 }
 END { render_all() }
+'
+
+# The plan's title: the first `# ` line after the frontmatter.
+HUMAN_AWK_TITLE='
+NR == 1 && $0 == "---" { fm = 1; next }
+fm && $0 == "---"      { fm = 0; next }
+!fm && /^# /           { print substr($0, 3); exit }
 '
 
 # Fill the skeleton: the title file into <!--TITLE--> and the body file in place of <!--BODY-->.
@@ -388,20 +400,9 @@ human_render() {
     tr -d '\r' < "$spec" > "$specraw"
 
 
-    title=$(awk '
-        NR == 1 && $0 == "---" { fm = 1; next }
-        fm && $0 == "---"      { fm = 0; next }
-        !fm && /^# /           { print substr($0, 3); exit }' "$raw")
-    [ -n "$title" ] || title=$(basename "$plan" .md)
-    printf '%s\n' "$title" > "$tmp/title.txt"
-
+    human_title_h1 "$raw" "$plan" "$tmp"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_PLAN" > "$tmp/plan.awk"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_SPEC" > "$tmp/spec.awk"
-    printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_ASSEMBLE" > "$tmp/assemble.awk"
-
-    : > "$tmp/body.html"
-    printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'BEGIN { getline t < TITLEFILE; print "<h1>" esc(t) "</h1>" }' > "$tmp/h1.awk"
-    awk -v TITLEFILE="$tmp/title.txt" -f "$tmp/h1.awk" >> "$tmp/body.html"
     rc=0
     awk -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/plan.awk" "$raw" \
         >> "$tmp/body.html" || rc=$?
@@ -415,13 +416,25 @@ human_render() {
     printf '%s\n%s\n' "$(basename "$plan")" "$as" > "$tmp/footer.txt"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'NR == 1 { p = $0 } NR == 2 { print "<p class=\"source\">Full plan: <code>" esc(p) "</code> · architecture spec: <code>" esc($0) "</code></p>" }' > "$tmp/footer.awk"
     awk -f "$tmp/footer.awk" "$tmp/footer.txt" >> "$tmp/body.html"
-    awk -v TITLEFILE="$tmp/title.txt" -v BODYFILE="$tmp/body.html" -f "$tmp/assemble.awk" \
-        "$GATE_VAULT_ROOT/templates/human-plan.html" > "$tmp/page.html"
+    human_assemble "$tmp" "$GATE_VAULT_ROOT/templates/human-plan.html" "$plan" "$to_stdout"
+}
 
-    if [ "$to_stdout" = 1 ]; then
-        cat "$tmp/page.html"
-    else
-        page="${plan%.md}.human.html"
-        cat "$tmp/page.html" > "$page"
-    fi
+# human_title_h1 <plan without CR> <plan> <tmp>: write <tmp>/title.txt and start <tmp>/body.html with
+# the <h1>. The title is the plan's first `# ` line, else its file name.
+human_title_h1() {
+    local raw=$1 plan=$2 tmp=$3 title
+    title=$(awk "$HUMAN_AWK_TITLE" "$raw")
+    [ -n "$title" ] || title=$(basename "$plan" .md)
+    printf '%s\n' "$title" > "$tmp/title.txt"
+    printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'BEGIN { getline t < TITLEFILE; print "<h1>" esc(t) "</h1>" }' > "$tmp/h1.awk"
+    awk -v TITLEFILE="$tmp/title.txt" -f "$tmp/h1.awk" > "$tmp/body.html"
+}
+
+# human_assemble <tmp> <skeleton> <plan> <stdout 0|1>: fill the skeleton with <tmp>/title.txt and
+# <tmp>/body.html, then print the page or write it beside the plan.
+human_assemble() {
+    local tmp=$1 skeleton=$2 plan=$3 to_stdout=$4
+    printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_ASSEMBLE" > "$tmp/assemble.awk"
+    awk -v TITLEFILE="$tmp/title.txt" -v BODYFILE="$tmp/body.html" -f "$tmp/assemble.awk" "$skeleton" > "$tmp/page.html"
+    if [ "$to_stdout" = 1 ]; then cat "$tmp/page.html"; else cat "$tmp/page.html" > "${plan%.md}.human.html"; fi
 }

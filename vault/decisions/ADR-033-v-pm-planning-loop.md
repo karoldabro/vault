@@ -34,6 +34,7 @@ session claims at start and closes at the end avoids that failure without forbid
 ## Decision
 
 1. **Read-only planning.** `/v-pm` reads vault and code (Serena, else grep) and writes vault files only.
+   Its one write outside the vault is publishing the master page to `human_plan`.
 2. **A parallel planning panel.** `/v-pm` runs §(c) to §(f) of `commands/v-team/steps/03-propose-loop.md`
    with the reviewers of `personas/_shared/planning/`: solution-architect, codebase-fit, lazy-dev,
    future-scope, system-integration, security-architect, harness-engineer, delivery-planner, plus the

@@ -101,12 +101,20 @@ teardown() {
 
 @test "the human page is rendered, published, recorded and gated in the propose loop and at the approval gate" {
     local f="${VAULT_ROOT}/commands/v-team/steps/03-propose-loop.md"
-    grep -q 'render-human.sh' "${f}"
-    grep -q 'human_plan' "${f}"
-    grep -q 'gate.sh human' "${f}"
-    grep -q 'file:<page name>' "${f}"
-    grep -q 'human-plan.md' "${f}"
-    grep -q 'gate.sh human' "${VAULT_ROOT}/commands/v-team.md"
+    local h="${VAULT_ROOT}/commands/_shared/human-plan.md"
+    local g s p
+    g=$(awk 'index($0, "## (g) Finalise") == 1 {f=1; next} f && /^## / {exit} f' "${f}" | tr '\n' ' ' | tr -s ' ')
+    grep -qF '**Human page.** Run the `## Publish` routine of `$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md`' <<<"$g"
+    s=$(awk 'index($0, "## Step 4 ") == 1 {f=1; next} f && /^## / {exit} f' "${VAULT_ROOT}/commands/v-team.md" | tr '\n' ' ' | tr -s ' ')
+    grep -qF 'gate.sh human <plan>' <<<"$s"
+    grep -qF 'run the `## Publish` routine of `$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md`' <<<"$s"
+    p=$(awk 'index($0, "## Publish") == 1 {f=1; next} f && /^## / {exit} f' "${h}")
+    grep -qF 'bin/render-human.sh <plan>' <<<"$p"
+    grep -qF -- '--record <value>' <<<"$p"
+    grep -qF 'bin/gate.sh human <plan>' <<<"$p"
+    grep -qF '8. Run `bin/gate.sh human <plan>`' <<<"$p"
+    grep -qF 'human_plan' <<<"$p"
+    grep -qF 'file:<page name>' <<<"$p"
 }
 
 @test "the master plan check is wired into the propose loop and the approval gate" {

@@ -113,10 +113,9 @@ limit, or a `## Goal fit` field is missing: fix the master, then present. An old
 `commands/v-pm.md` Step 4.
 
 **Then check the human page:** `$VAULT_FRAMEWORK_PATH/bin/gate.sh human <plan>`. Exit 1 means the page
-is missing, stale or not linked; a page that is not linked needs publishing and a `human_plan` value, as
-in `03-propose-loop.md`. If the plan or the spec changed after the page was made, run
-`bin/render-human.sh <plan>`, publish the file again to the same link, then re-run the gate. The
-decision you present names the page link in one line.
+is missing, stale or not linked: run the `## Publish` routine of
+`$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md`, then re-run the gate. The decision you present
+names the page link in one line.
 
 A gate whose conditions are written after the evidence arrives is a rubber stamp. This one is
 computed from the plan the operator is about to be shown.

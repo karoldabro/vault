@@ -4,8 +4,8 @@
 # Contract: commands/_shared/human-plan.md owns the gate order and the message text. This file
 # implements it and states none of it again.
 #
-# It uses these from gate.sh and lib/arch-check.sh: GATE_VAULT_ROOT, violations, die, arch_fm_value,
-# arch_cleanup.
+# It uses these from gate.sh, lib/arch-check.sh and lib/master-check.sh: GATE_VAULT_ROOT, violations,
+# die, note, arch_fm_value, arch_fm_has, arch_cleanup, master_page_kind.
 
 HUMAN_TMP=""
 
@@ -27,7 +27,7 @@ human_first_diff() {
 
 # cmd_human <plan> [--repo <root>]
 cmd_human() {
-    local plan="" repo="" raw as hp id page name fresh n ok=0
+    local plan="" repo="" raw kind hp id page name fresh n ok=0 render
     while [ $# -gt 0 ]; do
         case "$1" in
             --repo) [ -z "$repo" ] || die "--repo given twice"
@@ -47,8 +47,11 @@ cmd_human() {
     raw="$HUMAN_TMP/plan.raw"
     tr -d '\r' < "$plan" > "$raw"
 
-    as=$(arch_fm_value "$raw" arch_spec)
-    [ -n "$as" ] || return 0
+    kind=$(master_page_kind "$plan" "$raw")
+    [ "$kind" != none ] || return 0
+    if [ "$kind" = master ] && ! arch_fm_has "$raw" human_plan; then
+        note "$plan names no human_plan, so its master page is not checked"; return 0
+    fi
     hp=$(arch_fm_value "$raw" human_plan)
     page="${plan%.md}.human.html"
     name=$(basename "$page")
@@ -64,7 +67,9 @@ cmd_human() {
     if [ ! -f "$page" ]; then human_refuse "$plan" "human page is missing: $page"; return 0; fi
 
     fresh="$HUMAN_TMP/fresh.html"
-    if ! "$GATE_VAULT_ROOT/bin/render-human.sh" "$plan" --repo "$repo" --stdout > "$fresh" 2> "$HUMAN_TMP/err"; then
+    if [ "$kind" = master ]; then render=("$GATE_VAULT_ROOT/bin/render-master.sh" "$plan" --stdout)
+    else render=("$GATE_VAULT_ROOT/bin/render-human.sh" "$plan" --repo "$repo" --stdout); fi
+    if ! "${render[@]}" > "$fresh" 2> "$HUMAN_TMP/err"; then
         n=$(cat "$HUMAN_TMP/err")
         die "render failed: ${n#gate: }"
     fi

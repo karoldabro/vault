@@ -34,6 +34,8 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 | Merge the two config branches M3 and M5 push (`vault-pr-config`) into `origin/main` of device-tests and `origin/master` of digitally-core; `deliver.sh` reads the keys only from there | operator | open | C5, C8 |
 | Confirm the digitally-core names: `develop=dev-{branch}`, `staging=stg-{branch}`, `master={branch}-master`. origin holds 30 `dev-*`, 13 `stg-*` and 8 `*-master` branches | operator | open | M5 |
 | Set the device-sync-tests goal limit and its unit: one `release:gate` run (plan.md:75-79 estimates 64 min of 70) or one APK cycle with the full tier (about 35 h over two nights). The estimate must include the runs the goal needs first | operator | open | M4 |
+| Two closes of adjacent `## Sessions` rows conflict in `plan.md`, so the second `vault-sync.sh pull` aborts; this predates M1 and affects the §5.1a row write. Decide whether to file it with `/v-report` | operator | open | parallel closes in one wave |
+| Migrate `~/vault/_features/social-platform-replacement/` to the framework page: delete `page/` and the publish instruction at `plan.md:104`, then run `bin/render-master.sh`. Until then `--kind` prints `none` for it, because it holds a URL and no `plan.human.html` | operator | open | that master's page at close |
 | After M3 and M5, close the first device-sync-tests session approved on plugin `1.19.0` and the first digitally-core session, and record C7 | operator | open | C7, G-14 |
 
 ## Open questions
@@ -50,8 +52,8 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 | id | criterion | kind | how | check | expect | sessions | verdict | evidence |
 |----|-----------|------|-----|-------|--------|----------|---------|----------|
 | C0 | WHEN `checks/master-close-delivery-goal.sh` runs THE SYSTEM SHALL print `pass` for every scripted case of `## Goal cases` and exit 0 | delivery | command | `checks/master-close-delivery-goal.sh` | 0 | M1, M2, M3, M4, M5 | | |
-| C1 | WHEN `tests/unit/master-page.bats` runs THE SYSTEM SHALL pass T1–T8: the master page renders waves, session cards, briefs and results from `plan.md` with identical bytes each run, and `gate.sh human` refuses a stale master page | behaviour | command | `checks/master-close-delivery-C1.sh` | 0 | M1 | | |
-| C2 | WHEN the step contract tests run THE SYSTEM SHALL pass T9–T11: `/v-pm` publishes the master page at plan creation, and the close re-renders and republishes it from the main session, re-rendering after a refused publish | behaviour | command | `checks/master-close-delivery-C2.sh` | 0 | M1 | | |
+| C1 | WHEN `tests/unit/master-page.bats` runs THE SYSTEM SHALL pass T1–T8: the master page renders waves, session cards, briefs and results from `plan.md` with identical bytes each run, and `gate.sh human` refuses a stale master page | behaviour | command | `checks/master-close-delivery-C1.sh` | 0 | M1 | MET | `checks/master-close-delivery-C1.sh` exited 0 |
+| C2 | WHEN the step contract tests run THE SYSTEM SHALL pass T9–T11: `/v-pm` publishes the master page at plan creation, and the close re-renders and republishes it from the main session, re-rendering after a refused publish | behaviour | command | `checks/master-close-delivery-C2.sh` | 0 | M1 | MET | `checks/master-close-delivery-C2.sh` exited 0 |
 | C3 | WHEN `tests/unit/deliver.bats` runs THE SYSTEM SHALL pass T12–T20, T24–T28 and T30: per-target cut, merge, push and one pull request; `{branch}` pushed as is; protected names refused; conflicts stop with exit 3; reruns open nothing new; the token never reaches output | behaviour | command | `checks/master-close-delivery-C3.sh` | 0 | M2 | | |
 | C4 | WHEN the step contract tests run THE SYSTEM SHALL pass T21–T23 and T29: the session cuts its branch from `pr_base`, the close delivers before closing the row and writes the links into `evidence`, and the approval block names the targets | behaviour | command | `checks/master-close-delivery-C4.sh` | 0 | M2 | | |
 | C5 | WHEN `bin/deliver.sh /home/kdabrow/workspace/digitally/device-tests --plan` and `gate.sh human ~/vault/digitally-core/plans/device-sync-tests/plan.md` run THE SYSTEM SHALL print the target `main` and report the page fresh at an `https://claude.ai/artifact/` link | delivery | command | `checks/master-close-delivery-C5.sh` | 0 | M3 | | |
@@ -65,8 +67,8 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 |-------|-------|----------|
 | goal | C0 | `checks/master-close-delivery-goal.sh` |
 | runtime limit | 10 min | operator default for one framework test run |
-| runtime estimate | 4 min | `tests/run.sh tests/unit/human-plan.bats` took 8.9 s on 2026-11-15 with the image built; three bats files through `tests/run.sh` plus four host commands; an image build adds about 2 min |
-| failure paths | 4 | the bats tests stub `gh` and `curl`, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (`~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79`); G-3 is decided by step text, so only G-13 and G-14 prove the model followed it |
+| runtime estimate | 4 min | `tests/run.sh tests/unit/human-plan.bats` took 8.9 s on 2026-11-15 with the image built; four `tests/run.sh` runs, one per bats file, plus four host commands; an image build adds about 2 min |
+| failure paths | 5 | the bats tests stub `gh` and `curl`, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (`~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79`); G-3 is decided by step text, so only G-11 and G-14 prove the model followed it; G-10 and G-13 pass only after the operator merges `vault-pr-config` (`## Open & deferred` row 3), after M3 and M5 close |
 | goal script | checks/master-close-delivery-goal.sh | |
 | baseline | | |
 | last run | | |
@@ -86,7 +88,7 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 | G-9 | protected branch names refused | 1 | M2 | todo |
 | G-10 | device-tests main target planned | 1 | M3 | todo |
 | G-11 | device-sync-tests page fresh at artifact link | 1 | M3 | todo |
-| G-12 | device-sync-tests goal tables pass | 1 | M4 | todo |
+| G-12 | device-sync-tests goal tables owned | 1 | M4 | todo |
 | G-13 | digitally-core three targets planned | 1 | M5 | todo |
 | G-14 | live close needed no prompt | 1 | operator | todo |
 
@@ -117,11 +119,14 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 
 | decision | reason | record |
 |----------|--------|--------|
-| A `/v-pm` master (`plan.md` with `## Sessions`, no `arch_spec`) gets its page from `bin/render-master.sh`; a plan with `arch_spec` keeps `bin/render-human.sh` | waves, briefs and results do not fit `templates/human-plan-sections.tsv` | Q3 |
-| `lib/master-render.sh` prepends `$HUMAN_AWK_LIB` to its own awk program and reads `pm-plan.sh order`; `bin/render-master.sh` sources `bin/gate.sh` like `render-human.sh` | one escaping and mermaid rule set | `lib/human-render.sh:12-13` |
-| The page is a pure function of `plan.md` and `briefs/`. `human-plan.md` `## Gate order` step 2 gains the master path: no `human_plan` key prints a note, an empty key refuses, a differing `render-master.sh` render refuses. `master-page.md` links to that order and states none of it | one home per rule; 16 older masters keep running | `lib/human-check.sh:3-5` |
-| The close publishes from the main session, never a subagent, after loading `artifact-design`, by passing the `human_plan` URL as `url`. A refused publish means another session published first: pull the vault, re-render, publish again | publishing by URL keeps the link whatever the file path; the newest render reads every pushed row | report `## Consequence` |
-| `/v-pm` capture renders, publishes and writes `human_plan` when it creates the master | the page exists before the first close | Q3 |
+| A `/v-pm` master gets its page from `bin/render-master.sh`. A plan is a `/v-pm` master when it names no `arch_spec`, its frontmatter `tags` hold the exact token `feature-plan`, and `## Sessions` holds a table (`master_is_table`). A master whose `human_plan` is an artifact URL with no `plan.human.html` beside it keeps a page made elsewhere and reads `none`. A plan with `arch_spec` reads `human`; every other plan reads `none`. One function, `master_page_kind` in `lib/master-check.sh`, decides; `bin/render-master.sh --kind <plan>` prints the kind, and `lib/human-check.sh` calls the same function | waves, briefs and results do not fit `templates/human-plan-sections.tsv`; `templates/plan.md` writes an empty `human_plan:` key, so a `## Sessions` test alone would refuse every `/v-team` master in a repo without `arch_profile`; 10 plans with a Sessions table, a URL and no tag exist in agent-control and animation-studio; `social-platform-replacement` publishes its own `page/render.py` page | Q3; `templates/plan.md:9`; `templates/feature-plan.md:9` |
+| `lib/master-render.sh` prepends `$HUMAN_AWK_LIB` to its own awk program, takes wave order and brief paths from `pm-plan.sh order`, reads `scope` and `evidence` with `table_header`, `col_index` and `cell`, and fills the skeleton with `HUMAN_AWK_ASSEMBLE` and the title reader of `lib/human-render.sh`, which moves into a named string. `bin/render-master.sh` sources `bin/gate.sh` like `render-human.sh` | one escaping, mermaid, table and skeleton rule set | `lib/human-render.sh:12-13,361-396`; `bin/pm-plan.sh:43-58` |
+| The master page has its own skeleton, `templates/master-page.html`, with the colour tokens of `templates/human-plan.html` plus wave and card styles. `templates/human-plan.html` stays byte for byte | any change to the human skeleton makes every published human page stale | `lib/human-check.sh:70` |
+| The page is a pure function of `plan.md` and the one brief per row that `pm-plan.sh order` names. It shows a brief by its file name, never by its absolute path. A brief's frontmatter is dropped and its `#`/`##` headings render at one fixed level. A row not `done` shows its whole brief; a `done` row shows its scope, result and run line only, so the device-sync-tests page stays under 200 KB. The goal line shows the goal criterion's id and text, never `baseline` or `last run`. The page reflects the last close or `/v-pm` capture; a claim leaves it stale until the next close. `human-plan.md` `## Gate order` step 2 gains the master path: no `human_plan` key prints a note, an empty key refuses, a differing `render-master.sh` render refuses. `master-page.md` links to that order and states none of it | one home per rule; 16 older masters keep running; the same plan renders the same bytes on every machine | `lib/human-check.sh:3-5`; `bin/pm-plan.sh:91` |
+| One publish routine, `commands/_shared/human-plan.md` `## Publish`, serves `/v-team` propose §(g), the close §5.1b and `/v-pm` capture §5.3a; each links it in one line and restates none of it. Scripts decide everything but the Artifact calls: `render-master.sh --kind` picks the renderer or stops, `gate.sh human` decides that the page is current, and `render-master.sh --record` writes `human_plan` and `.gitattributes`. The model only reads, publishes and reports, from the main session | the Artifact tool refuses the first publish to a link the conversation has not read; the page is generated, so the newest render of the pulled plan is the merged version; the next close republishes the whole page, so a missed publish heals itself | report `## Consequence`; Artifact tool contract; `commands/v-team/steps/03-propose-loop.md:234-243` |
+| The folder of every plan with a page carries `.gitattributes` with `*.human.html merge=union`, written by `render-master.sh --record` when absent and pushed with the page. A folder-level file needs no guess at the vault root. The page then adds no conflict of its own to a rebase. A union-merged page is stale until the next publish routine re-renders it, and `gate.sh human` reports it as stale | `bin/vault-sync.sh` keeps the local commit after a rejected push and aborts a conflicting rebase, so two parallel closes committing different pages would block every later pull on that machine | `bin/vault-sync.sh:20-21,128-131,188-190`; wave 8 of device-sync-tests runs 5 sessions |
+| This plan's test titles start `MCD-T<n>:`. The goal script and the criterion checks first grep `^@test "MCD-T<n>:` in the file the `## Test plan` table names, then match `^ok [0-9]+ MCD-T<n>:` without `# skip` in that file's TAP output. They run `tests/run.sh` once per file, because it reads only its first argument. Bats output goes to a temporary file, never stdout or stderr; a run that printed no `1..N` line is exit 2 | `T9`, `T11` and `T29` already title other plans' tests in `tests/unit/gate.bats` and `tests/unit/v-work.bats` | `grep -n '^@test "T' tests/unit/*.bats` |
+| `/v-pm` capture renders, publishes and writes `human_plan` when it creates the master. Publishing the master page is the one write `/v-pm` makes outside the vault; ADR-033 decision 1 says so | the page exists before the first close | Q3; `vault/decisions/ADR-033-v-pm-planning-loop.md:36` |
 | `VAULT.md` `## definition of done` gains `pr_base: <branch>`, `pr_targets: <target>=<pattern>, ...` (one or more targets, any names, any order) and `pr_protected: <branch>, ...`, where `{branch}` is the session branch. The framework names no environment branch anywhere: base, targets and protected names come only from the repo. Absent `pr_targets`: no branch is cut and nothing is pushed, as today | flows differ per repo and per company: trunk with `main` only, three environments, release branches | Q1, Q2; operator, 2026-11-15 |
 | When `pr_targets` is set, pickup (`commands/_shared/feature-pickup.md` §0.3) and `04-execute.md` §4.1 settle the session branch before the first edit. A dirty worktree refuses. A current branch that is not protected and already contains `origin/<pr_base>` is kept. Otherwise the session cuts `<session id>-<slug>` from `origin/<pr_base>`. It then merges the session branch of each `done` row in its `depends`, read from that row's `evidence` `branch:` entry on origin | operator rule: features start from master; pull requests stay unmerged, so a dependent session needs its predecessors' branches | Q4 |
 | `bin/deliver.sh` takes `--session <session plan>`, which names the master row, scope and `human_plan`. It pushes the session branch itself first and prints `deliver: branch <name>`, which §5.1a writes into `evidence`. It reads `pr_targets` and `pr_base` from `origin/<pr_base>:VAULT.md`, never from the session's working tree. The approval block copies the targets into the session plan's `pr_targets` frontmatter; `deliver.sh` refuses when the two differ | a session branch cut before the key landed still delivers; a commit to `VAULT.md` cannot change targets after approval | `vault/indications/automated-cr-safety.md` |
@@ -139,14 +144,15 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 
 ## Scope & non-goals
 
-Covers sessions of `/v-work` and `/v-team` in a repo with `pr_targets`, and the page of every master holding `human_plan`. Does not merge pull requests, does not push to a protected name, and does not migrate the 16 other masters to a page.
+Covers sessions of `/v-work` and `/v-team` in a repo with `pr_targets`, and the page of every master holding `human_plan`. Does not merge pull requests, does not push to a protected name, and does not migrate the other masters to a page (`ls ~/vault/*/plans/*/plan.md ~/vault/_features/*/plan.md` lists 11, device-sync-tests included). A `/v-do` close and a pickup claim change a master row without republishing; the next `/v-work` or `/v-team` close republishes the whole page.
 
 ## Artifact lifecycles
 
 | artifact | what requires it | who writes it | who reads it | missing or wrong |
 |---|---|---|---|---|
 | `<master folder>/plan.human.html` | the operator before approval and after each close | `bin/render-master.sh` | the operator through `human_plan`; `bin/gate.sh human` | stale: `REFUSED human <plan>: human page is stale` |
-| `human_plan` in master frontmatter | the close republish | `/v-pm` capture | close §5.1b; `lib/human-check.sh` | absent: note; empty: refused |
+| `human_plan` in master frontmatter | the close republish | `/v-pm` capture | close §5.1b; `lib/human-check.sh` | absent: note; empty: refused; `file:plan.human.html` after a failed publish: re-rendered and pushed, never published |
+| `<plan folder>/.gitattributes` line `*.human.html merge=union` | a rebase of two closes' pages | `bin/render-master.sh --record` | git during `vault-sync.sh pull` | absent: a page conflict aborts the pull, and the close reports `vault-sync.sh` exit 1 |
 | `pr_base`, `pr_targets` in `VAULT.md` | session branch, `bin/deliver.sh` | the operator | `bin/deliver.sh` from `origin/<pr_base>`; `bin/gate.sh config` | absent: no push; malformed: `gate.sh config` refuses |
 | `pr_targets` in session plan frontmatter | the drift check | the approval step | `bin/deliver.sh` | differs from origin's `VAULT.md`: exit 1 |
 | `pr_token.<host>/<workspace>` in `~/vault/_global/config.md` | the Bitbucket call | the operator | `lib/forge-pr.sh` | missing, outside `~/.keys/`, or not mode 600: exit 2 before any push |
@@ -157,21 +163,23 @@ Covers sessions of `/v-work` and `/v-team` in a repo with `pr_targets`, and the 
 
 | id | file (exact path) | action | tool | constraint | covers | verification | status |
 |----|-------------------|--------|------|------------|--------|--------------|--------|
-| M1-W1 | `commands/_shared/master-page.md` | new contract: call, page structure (title, need, goal line, waves, one card per session, brief in `<details>`, result from `evidence`, open operator items), determinism; links to `human-plan.md` `## Gate order` | Write | ≤ 100 lines | C1 | T1–T8 | todo |
-| M1-W2 | `lib/master-render.sh` | new `master_render <plan> <stdout>`: `$HUMAN_AWK_LIB` plus its own awk over `pm-plan.sh order` and the briefs | Write | ≤ 220 lines; POSIX awk; `LC_ALL=C` | C1 | T1–T6 | todo |
-| M1-W3 | `bin/render-master.sh` | new CLI `render-master.sh <plan> [--stdout]`, sources `bin/gate.sh`, writes `plan.human.html` | Write | ≤ 50 lines; exit 2 unreadable | C1 | T1 | todo |
-| M1-W4 | `commands/_shared/human-plan.md` | `## Gate order` step 2: a master without `arch_spec` is checked against `render-master.sh` | Edit | the single home of the gate order | C1 | T7, T8 | todo |
-| M1-W5 | `lib/human-check.sh` | implement M1-W4 | Edit | plan with `arch_spec` unchanged | C1 | T7, T8 | todo |
-| M1-W6 | `commands/v-work/steps/05-commit-capture.md` | new §5.1b after §5.1a's push: renderer by `arch_spec`, publish from the main session with `url` = `human_plan` after loading `artifact-design`, on refusal pull, re-render, publish | Edit | ≤ 15 lines | C2 | T9, T10 | todo |
-| M1-W7 | `commands/v-pm/steps/05-capture.md` | render, publish, write `human_plan`, run `gate.sh human` | Edit | ≤ 10 lines | C2 | T11 | todo |
-| M1-W8 | `templates/master-plan.md`, `templates/feature-plan.md` | one `human_plan` rule line linking `master-page.md`; the key in the feature frontmatter | Edit | ≤ 140 lines | C2 | T11 | todo |
-| M1-W9 | `tests/fixtures/master-page/plan.md`, `tests/fixtures/master-page/briefs/S1-a.md`, `tests/fixtures/master-page/briefs/S2-b.md` | two waves, one done row with evidence, a brief holding `<script>` and a mermaid `click` line | Write | no customer data | C1 | T1–T6 | todo |
-| M1-W10 | `tests/unit/master-page.bats` | T1–T8 | Write | — | C1 | `./tests/run.sh tests/unit/master-page.bats` | todo |
-| M1-W11 | `tests/unit/v-work.bats`, `tests/unit/v-pm.bats` | T9–T11 | Edit | grep the step files | C2 | `./tests/run.sh tests/unit/v-work.bats tests/unit/v-pm.bats` | todo |
-| M1-W12 | `checks/master-close-delivery-goal.sh` | goal script: bats files through `tests/run.sh`, Digitally commands on the host; one `pass`/`fail` line per scripted goal case; exit 2 when a path is unreachable | Write | each line holds its `## Goal cases` text | C0 | baseline exit 1 | todo |
-| M1-W13 | `checks/master-close-delivery-C1.sh`, `checks/master-close-delivery-C2.sh` | decide C1, C2 | Write | exit 0 met, 1 not met, 2 cannot run | C1, C2 | each runs | todo |
-| M1-W14 | `vault/architecture/session-gates.md` | `human` row names master pages | Edit | ≤ 200 lines | C1 | D2 | todo |
-| M1-W15 | `.claude-plugin/plugin.json` | `1.18.0` | Edit | minor bump | C1 | `make release-check` | todo |
+| M1-W1 | `commands/_shared/master-page.md` | new contract: call and `--kind`, page structure (title, need, goal line, waves, one card per session, brief in `<details>` for rows not `done`, result from `evidence`, open operator items), brief headings and frontmatter, the 200 KB budget, determinism; links to `human-plan.md` `## Gate order` and `## Publish` | Write | ≤ 100 lines | C1 | T1–T8 | DONE |
+| M1-W2 | `lib/master-render.sh`, `lib/master-check.sh` | `master_page_kind` in `lib/master-check.sh`, which `bin/gate.sh` already sources; new `master_render <plan> <stdout>`: `$HUMAN_AWK_LIB` plus its own awk over `pm-plan.sh order` and the briefs; `pm-plan.sh order` failing is exit 2 | Write | ≤ 220 lines; POSIX awk; `LC_ALL=C` | C1 | T1–T6 | DONE |
+| M1-W16 | `templates/master-page.html` | new skeleton with `<!--TITLE-->` and `<!--BODY-->`, the human page's tokens, light and dark, wave, pill and card styles; no script | Write | ≤ 90 lines | C1 | T1 | DONE |
+| M1-W3 | `bin/render-master.sh` | new CLI `render-master.sh <plan> [--stdout]`, sources `bin/gate.sh`, writes `plan.human.html` | Write | ≤ 50 lines; exit 2 unreadable | C1 | T1 | DONE |
+| M1-W4 | `commands/_shared/human-plan.md` | `## Gate order` step 2: a `/v-pm` master is checked against `render-master.sh`; new `## Publish`, the one publish routine of the Decisions row | Edit | the single home of the gate order and the publish routine | C1, C2 | T7–T10 | DONE |
+| M1-W5 | `lib/human-check.sh` | implement M1-W4 with `master_page_kind`; `arch_fm_has` tells an absent `human_plan` (note) from an empty one (refuse) | Edit | plan with `arch_spec` unchanged | C1 | T7, T8 | DONE |
+| M1-W6 | `commands/v-work/steps/05-commit-capture.md`, `commands/v-team/steps/03-propose-loop.md`, `commands/v-team.md` | new §5.1b after §5.1a's push: run the `## Publish` routine, which stops on kind `none`,, then `gate.sh human <master>`; §(g) and the Step 4 human-page lines link the same routine instead of restating it | Edit | ≤ 8 lines in §5.1b | C2 | T9, T10 | DONE |
+| M1-W7 | `commands/v-pm/steps/05-capture.md` | new §5.3a after §5.3: run the `## Publish` routine and `gate.sh human` | Edit | ≤ 6 lines | C2 | T11 | DONE |
+| M1-W17 | `vault/decisions/ADR-033-v-pm-planning-loop.md` | decision 1 names publishing the master page as the one write outside the vault | Edit | one sentence | C2 | D2 | DONE |
+| M1-W8 | `templates/master-plan.md`, `templates/feature-plan.md` | one `human_plan` rule line linking `master-page.md`; the key in the feature frontmatter | Edit | ≤ 140 lines | C2 | T11 | DONE |
+| M1-W9 | `tests/fixtures/master-page/plan.md`, `tests/fixtures/master-page/briefs/S1-a.md`, `tests/fixtures/master-page/briefs/S2-b.md`, `tests/fixtures/master-page/expected.html` | copied from `tests/fixtures/pm/valid`, plus one done row with evidence, a `\|` cell, an operator row, and briefs in the `templates/handoff.md` shape holding `<script>` and a mermaid `click` line; `expected.html` rendered on the host | Write | no customer data | C1 | T1–T6 | DONE |
+| M1-W10 | `tests/unit/master-page.bats` | MCD-T1 to MCD-T8, including a two-clone union-merge race and the host golden page | Write | — | C1 | `./tests/run.sh tests/unit/master-page.bats` | DONE |
+| M1-W11 | `tests/unit/v-work.bats`, `tests/unit/v-pm.bats` | MCD-T9 to MCD-T11 | Edit | grep the step files | C2 | `./tests/run.sh tests/unit/v-work.bats`, then `./tests/run.sh tests/unit/v-pm.bats` | DONE |
+| M1-W12 | `checks/master-close-delivery-goal.sh` | goal script: bats files through `tests/run.sh`, Digitally commands on the host; one `pass`/`fail` line per scripted goal case; a case passes when every `MCD-T<n>` test the `## Test plan` table maps to it reads `ok`, and G-10 to G-13 by the commands in that table; order: grep the file and each `@test "MCD-T<n>:` title first, and a miss prints `fail` and runs no bats; only a bats run that printed no `1..N` line, or a missing Digitally repo path, is exit 2 | Write | each line holds its `## Goal cases` text; bats output goes to a file and its path is printed on a line with no case text | C0 | baseline exit 1 | DONE |
+| M1-W13 | `checks/master-close-delivery-C1.sh`, `checks/master-close-delivery-C2.sh` | decide C1, C2 | Write | exit 0 met, 1 not met, 2 cannot run | C1, C2 | each runs | DONE |
+| M1-W14 | `vault/architecture/session-gates.md` | add one `human <plan>` row to the subcommand table naming human and master pages | Edit | net +1 line, ≤ 200 lines | C1 | D2 | DONE |
+| M1-W15 | `.claude-plugin/plugin.json` | `1.18.0` | Edit | minor bump | C1 | `make release-check` | DONE |
 | M2-W1 | `bin/deliver.sh` | new `deliver.sh <repo> [<branch>] --session <session plan> [--continue <target>] [--plan]`; a missing or unreadable session plan exits 1 outside `--plan`, behaviour per the Decisions rows; `--plan` prints `<target> <name>` with `{branch}` literal when no branch is given; exits 0 opened, 1 config or protected name, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook | Write | ≤ 220 lines | C3 | T12–T19, T24–T28 | todo |
 | M2-W14 | `bin/deliver.sh`, `commands/_shared/feature-pickup.md`, `lib/master-render.sh` | `--where` per the Decisions row; pickup runs it for `done` dependencies; the page shows the `deployed:` line per card | Edit | read-only: fetch only, no push | C3 | T30 | todo |
 | M2-W2 | `lib/forge-pr.sh` | new `forge_pr_find` and `forge_pr_open` for GitHub and Bitbucket Cloud; token rules per Decisions; GitLab and Bitbucket Server exit 1 `not supported` | Write | ≤ 130 lines | C3 | T15, T16, T20 | todo |
@@ -184,18 +192,18 @@ Covers sessions of `/v-work` and `/v-team` in a repo with `pr_targets`, and the 
 | M2-W9 | `vault-guide.md` | §1.1 documents the `~/vault/_global/config.md` key `pr_token.<host>/<workspace>`; no script writes that file | Edit | — | C3 | T20 | todo |
 | M2-W10 | `tests/unit/deliver.bats` | T12–T20, T24–T28: bare origin with `main`, `develop`, `staging`, `master`; `gh`, `curl`, `qg` stubs logging arguments; stub hooks | Write | the token value never appears in stdout, stderr or argument logs, also under `bash -x` | C3 | `./tests/run.sh tests/unit/deliver.bats` | todo |
 | M2-W11 | `tests/unit/v-work.bats`, `tests/unit/v-team.bats`, `tests/unit/gate.bats` | T21–T23, T29 | Edit | — | C4 | `./tests/run.sh tests/unit` | todo |
-| M2-W12 | `checks/master-close-delivery-C3.sh`, `checks/master-close-delivery-C4.sh` | decide C3, C4 | Write | — | C3, C4 | each runs | todo |
+| M2-W12 | `checks/master-close-delivery-C3.sh`, `checks/master-close-delivery-C4.sh` | decide C3, C4 | Write | — | C0, C3, C4 | each runs | todo |
 | M2-W13 | `.claude-plugin/plugin.json` | `1.19.0` | Edit | minor bump | C3 | `make release-check` | todo |
 | M3-W1 | `/home/kdabrow/workspace/digitally/device-tests/VAULT.md` | `pr_base: main`, `pr_targets: main={branch}`, `pr_setup_command: pnpm install --frozen-lockfile` | Edit | on branch `vault-pr-config` cut from `origin/main`, pushed for the operator's merge; local `main` untouched | C5 | `deliver.sh --plan` | todo |
 | M3-W2 | `/home/kdabrow/workspace/digitally/device-tests` local `main` | open one pull request from `catchup-local-main` holding the 4 unpushed commits; write its link into the S4b and S7a0 rows' `evidence` | Bash | `deliver.sh` refuses `main` itself | C5 | pull request link | todo |
-| M3-W3 | `~/vault/digitally-core/plans/device-sync-tests/plan.human.html` | render with `bin/render-master.sh`, publish with `url` https://claude.ai/artifact/GUQCb5PiXLSo6gtCv51zTE, set `human_plan` | Write | the returned URL equals that link; `operator-steps.html` stays | C5, C7 | `gate.sh human` | todo |
+| M3-W3 | `~/vault/digitally-core/plans/device-sync-tests/plan.human.html` | render with `bin/render-master.sh`, run `bin/render-master.sh <plan> --record https://claude.ai/artifact/GUQCb5PiXLSo6gtCv51zTE`, then the `## Publish` routine of `commands/_shared/human-plan.md`; the routine stops on a master without the key, so the record comes first | Bash | the returned URL equals that link; `operator-steps.html` stays | C5, C7 | `gate.sh human` | todo |
 | M3-W4 | `~/vault/digitally-core/plans/device-sync-tests/plan-page.html` | delete once M3-W3's URL check passed | Bash | through `vault-sync.sh push` | C5 | file gone | todo |
-| M3-W5 | `checks/master-close-delivery-C5.sh` | decide C5 | Write | — | C5 | runs | todo |
+| M3-W5 | `checks/master-close-delivery-C5.sh` | decide C5 | Write | — | C0, C5 | runs | todo |
 | M4-W1 | `~/vault/digitally-core/plans/device-sync-tests/plan.md` | `/v-pm reconcile`: `goal_fit: required`, `## Goal fit` with SC0, its script and the operator's limit, `## Goal cases` from catalogue counts, every case owned | Edit | estimate cites plan.md:75-79 | C6 | `gate.sh goal` | todo |
 | M4-W2 | `~/vault/digitally-core/checks/dst-goal.sh` | SC0 goal script: `pnpm release:gate --tier release` in device-tests, one line per goal case | Write | exit 0/1/2 | C6 | `gate.sh goal` | todo |
-| M4-W3 | `checks/master-close-delivery-C6.sh` | decide C6 | Write | — | C6 | runs | todo |
+| M4-W3 | `checks/master-close-delivery-C6.sh` | decide C6 | Write | — | C0, C6 | runs | todo |
 | M5-W1 | `/home/kdabrow/workspace/digitally-core/VAULT.md` | by hand in the device-tests shape (`vault_path: ~/vault/digitally-core`, `slug: digitally-core`, every definition-of-done key; `vault-init.sh` refuses an existing vault), then `pr_base: master`, `pr_targets: develop=dev-{branch}, staging=stg-{branch}, master={branch}-master`, `pr_setup_command` | Write | names as confirmed by the operator | C8 | `gate.sh config` | todo |
-| M5-W2 | `checks/master-close-delivery-C8.sh` | decide C8 | Write | — | C8 | runs | todo |
+| M5-W2 | `checks/master-close-delivery-C8.sh` | decide C8 | Write | — | C0, C8 | runs | todo |
 
 ## Sequencing & dependencies
 
@@ -205,7 +213,7 @@ M1 and M2 both edit `commands/v-work/steps/05-commit-capture.md`, so M2 starts a
 
 | id | repo | scope | command | status | depends | date | evidence |
 |----|------|-------|---------|--------|---------|------|----------|
-| M1 | /home/kdabrow/workspace/vault | master page renderer, stale check and close republish: M1-W1 to M1-W15, criteria C1, C2 | /v-team | doing | | 2026-11-15 | |
+| M1 | /home/kdabrow/workspace/vault | master page renderer, stale check and close republish: M1-W1 to M1-W17, criteria C1, C2 | /v-team | doing | | 2026-11-15 | |
 | M2 | /home/kdabrow/workspace/vault | session branch, per-target pull requests and where each session landed: M2-W1 to M2-W14, criteria C3, C4 | /v-team | todo | M1 | | |
 | M3 | /home/kdabrow/workspace/digitally/device-tests | device-tests targets and the device-sync-tests page: M3-W1 to M3-W5, criteria C5, C7; split: other repo | /v-work | todo | M1, M2 | | |
 | M4 | /home/kdabrow/workspace/digitally/device-tests | device-sync-tests goal tables: M4-W1 to M4-W3, criterion C6; split: outside wait | /v-pm reconcile | todo | | | |
@@ -224,44 +232,43 @@ M1 and M2 both edit `commands/v-work/steps/05-commit-capture.md`, so M2 starts a
 
 ## Test plan
 
-bats in the repo's container (`./tests/run.sh`). Renderer tests compare bytes against expected fixtures. Delivery tests run against a local bare origin and stubs of `gh`, `curl` and `qg`; no test reaches a real forge. Contract tests grep the step files.
+bats in the repo's container (`./tests/run.sh`). Each test title starts `MCD-T<n>:`. Renderer tests compare bytes against expected fixtures.
+
+| goal case | tests that decide it |
+|-----------|----------------------|
+| G-1 | MCD-T1 to MCD-T6 in `tests/unit/master-page.bats` |
+| G-2 | MCD-T7, MCD-T8 in `tests/unit/master-page.bats` |
+| G-3 | MCD-T9, MCD-T10 in `tests/unit/v-work.bats`; MCD-T11 in `tests/unit/v-pm.bats` |
+| G-4 | MCD-T12, MCD-T13 in `tests/unit/deliver.bats`; MCD-T16 in the same file |
+| G-5 | MCD-T17 in `tests/unit/deliver.bats` |
+| G-6 | MCD-T14, MCD-T15 in `tests/unit/deliver.bats` |
+| G-7 | MCD-T22 in `tests/unit/v-work.bats` |
+| G-8 | MCD-T29 in `tests/unit/v-work.bats` |
+| G-9 | MCD-T25 in `tests/unit/deliver.bats` |
+| G-10 | `bin/deliver.sh /home/kdabrow/workspace/digitally/device-tests --plan` exits 0 and prints a line starting `main ` |
+| G-11 | `bin/gate.sh human ~/vault/digitally-core/plans/device-sync-tests/plan.md` prints `human: ok` with no `note`, its `human_plan` starts `https://claude.ai/artifact/`, and `bin/render-master.sh <plan> --stdout \| wc -c` is under 204800 |
+| G-12 | `bin/gate.sh goal` on the same plan exits 0 with no `note`, and `bin/goal-trace.sh` prints `owned N/N` |
+| G-13 | `bin/deliver.sh /home/kdabrow/workspace/digitally-core --plan` exits 0 and prints lines starting `develop `, `staging ` and `master ` | Delivery tests run against a local bare origin and stubs of `gh`, `curl` and `qg`; no test reaches a real forge. Contract tests grep the step files.
 
 ## Test design dossier
 
-| case | input | expect |
-|------|-------|--------|
-| render | fixture master, two waves | waves in `pm-plan.sh order` order; one card per row; `evidence` on the done row; brief in `<details>` |
-| determinism | render twice; another `TZ` and working directory | identical bytes |
-| escaping | brief with `<script>`, mermaid `click`, `\|` in a cell | escaped; `click` dropped; one pipe |
-| gate human | master without key; empty key; fresh page; edited plan | note; refuse; ok; refuse naming the line |
-| targets | three targets, clean merges | three branches cut from each target, first parent on the target, three pushes, three `POST`s with title and description |
-| `{branch}` | session branch checked out in another worktree | branch pushed unchanged, one pull request, caller HEAD unchanged |
-| no fixed names | repo whose base is `trunk` and only target `qa`; `pr_protected: prod` | `trunk`, `qa`, `prod` refused as session names; `main` accepted as an ordinary name |
-| protected | branch `main` with `main={branch}`; `+{branch}`; `{branch}:master`; name equal to a target | exit 1, zero pushes on the bare origin |
-| reuse | name on origin; open pull request; leftover worktree of another branch | merge into it; no second `POST`; refuse the foreign worktree |
-| conflict | `staging` edits the same line | exit 3 naming file and worktree; `develop` already opened; `--continue staging` opens the third |
-| config | no key; pattern without `{branch}`; target absent on origin; session `VAULT.md` lacks the key that origin has; approval copy differs | no push; refuse; exit 1; origin's key used; exit 1 |
-| token | file outside `~/.keys/`; mode 644; host not `bitbucket.org`; good file under `bash -x` | exit 2, no read, no request; value absent from all output |
-| hooks | vault-guard `pre-push` with `qg`; without `qg`; merge hook refusing | `qg run push` per branch; exit 5; exit 6 |
-| drift | target behind the session base by 30 commits, `pr_drift_warn: 20` | drift line printed and in the description |
-| where | session merged into `develop` only; framework repo with no `pr_targets` | `deployed: develop yes`, `staging no`, `master no`; `deployed: main yes` |
-| session branch | session on `main`; on a feature branch containing base; dirty worktree; one `done` dependency | cut from `origin/<pr_base>`; kept; refused; dependency branch merged |
+The cases behind the Test backlog: `2026-11-15-1253-master-close-delivery.tests.md`.
 
 ## Test backlog
 
 | id | source | kind | target (exact path) | intent | priority | disposition |
 |----|--------|------|---------------------|--------|----------|-------------|
-| T1 | render | unit | `bin/render-master.sh` | page beside the plan; `--stdout` writes nothing | must | |
-| T2 | render | unit | `lib/master-render.sh` | waves, cards, results, briefs | must | |
-| T3 | determinism | unit | `lib/master-render.sh` | same bytes across runs, `TZ`, working directory | must | |
-| T4 | escaping | unit | `lib/master-render.sh` | `<script>` escaped, `click` dropped | must | |
-| T5 | render | unit | `lib/master-render.sh` | goal line for an opted-in master | should | |
-| T6 | render | unit | `lib/master-render.sh` | open operator items shown | should | |
-| T7 | gate human | unit | `lib/human-check.sh` | note without key; empty key refused | must | |
-| T8 | gate human | unit | `lib/human-check.sh` | stale master page refused with its line | must | |
-| T9 | republish | contract | `commands/v-work/steps/05-commit-capture.md` | renderer by `arch_spec`; publish by URL from the main session | must | |
-| T10 | republish | contract | `commands/v-work/steps/05-commit-capture.md` | refused publish: pull, re-render, publish | must | |
-| T11 | v-pm capture | contract | `commands/v-pm/steps/05-capture.md` | page published, `human_plan` written | must | |
+| T1 | render | unit | `bin/render-master.sh` | page beside the plan; `--stdout` writes nothing | must | implement |
+| T2 | render | unit | `lib/master-render.sh` | waves, cards, results, briefs | must | implement |
+| T3 | determinism | unit | `lib/master-render.sh` | same bytes across runs, `TZ`, working directory, and equal to `expected.html` | must | implement |
+| T4 | escaping | unit | `lib/master-render.sh` | `<script>` escaped, `click` dropped, no brief frontmatter key or literal `## ` on the page | must | implement |
+| T5 | render | unit | `lib/master-render.sh` | goal line for an opted-in master | should | implement |
+| T6 | render | unit | `lib/master-check.sh` | open operator items shown; `--kind` prints each kind of the dossier; the race rows of the dossier | must | implement |
+| T7 | gate human | unit | `lib/human-check.sh` | note without key; empty key refused; a `/v-team` master without `arch_spec` stays silent | must | implement |
+| T8 | gate human | unit | `lib/human-check.sh` | stale master page refused with its line | must | implement |
+| T9 | republish | contract | `commands/v-work/steps/05-commit-capture.md` | §5.1b follows §5.1a's push and links `## Publish` in one line; a refusal never stops the close; it holds no renderer, skip or URL text | must | implement |
+| T10 | republish | contract | `commands/_shared/human-plan.md` | `## Publish` stops on kind `none`, reads before it publishes, never merges by hand, never passes `force`, publishes again only when the render differs, writes `.gitattributes`, falls back to `file:`; §(g), §5.1b and §5.3a link it and restate none of it | must | implement |
+| T11 | v-pm capture | contract | `commands/v-pm/steps/05-capture.md` | page published, `human_plan` written | must | implement |
 | T12 | targets | unit | `bin/deliver.sh` | one branch per target, feature merged, pushed | must | |
 | T13 | targets | unit | `bin/deliver.sh` | first parent of the merge is the target tip | must | |
 | T14 | reuse | unit | `bin/deliver.sh` | existing name reused; foreign worktree refused | must | |

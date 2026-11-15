@@ -953,7 +953,7 @@ main() {
     exit 0
 }
 
-# Run only when executed. Sourced by bin/render-human.sh, which reuses the helpers above.
+# Run only when executed. Sourced by bin/render-human.sh and bin/render-master.sh, which reuse the helpers above.
 if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
     main "$@"
 fi

@@ -14,9 +14,13 @@ commands/_shared/master-page.md                 new, M1 contract for the master 
 commands/_shared/human-plan.md                  existing, M1 gate order for master pages
 lib/master-render.sh                            new, M1 renderer functions
 bin/render-master.sh                            new, M1 CLI
+templates/master-page.html                      new, M1 page skeleton
 lib/human-check.sh                              existing, M1 stale check for master pages
 commands/v-work/steps/05-commit-capture.md      existing, M2 delivery at the end of §5.1, M1 §5.1b republish
 commands/v-pm/steps/05-capture.md               existing, M1 first publish
+commands/v-team/steps/03-propose-loop.md        existing, M1 links the publish routine
+commands/v-team.md                              existing, M1 links the publish routine
+vault/decisions/ADR-033-v-pm-planning-loop.md   existing, M1 the one write outside the vault
 templates/feature-plan.md                       existing, M1 human_plan key
 templates/master-plan.md                        existing, M1 human_plan rule line
 commands/v-work/steps/04-execute.md             existing, M2 session branch from pr_base
@@ -35,6 +39,7 @@ vault/architecture/session-gates.md             existing, M1 human row
 tests/fixtures/master-page/plan.md              new, M1
 tests/fixtures/master-page/briefs/S1-a.md       new, M1
 tests/fixtures/master-page/briefs/S2-b.md       new, M1
+tests/fixtures/master-page/expected.html        new, M1 host golden page
 tests/unit/master-page.bats                     new, M1
 tests/unit/deliver.bats                         new, M2
 tests/unit/v-work.bats                          existing
@@ -59,10 +64,14 @@ checks/master-close-delivery-C8.sh              new, M5
 | commands/_shared/master-page.md | yes | owns the master page structure and determinism; links to the gate order in human-plan.md | on-demand |
 | lib/master-render.sh | yes | renders a master plan and its briefs to HTML | never-by-agent |
 | bin/render-master.sh | yes | writes plan.human.html beside a master plan | never-by-agent |
-| commands/_shared/human-plan.md | no | owns the gate order, now including master pages | on-demand |
+| templates/master-page.html | yes | the master page skeleton with its styles | never-by-agent |
+| commands/_shared/human-plan.md | no | owns the gate order, now including master pages, and the one publish routine | on-demand |
 | lib/human-check.sh | no | refuses a stale or unlinked page | never-by-agent |
 | commands/v-work/steps/05-commit-capture.md | no | runs delivery and republishes the master page at close | on-demand |
 | commands/v-pm/steps/05-capture.md | no | publishes the master page when the plan is created | on-demand |
+| commands/v-team/steps/03-propose-loop.md | no | links the publish routine for the human page | on-demand |
+| commands/v-team.md | no | links the publish routine at the approval gate | on-demand |
+| vault/decisions/ADR-033-v-pm-planning-loop.md | no | allows the master page publish as /v-pm's one write outside the vault | on-demand |
 | templates/feature-plan.md | no | carries the human_plan key | on-demand |
 | templates/master-plan.md | no | states what human_plan means on a master | on-demand |
 | commands/v-work/steps/04-execute.md | no | cuts the session branch from pr_base when pr_targets is set | on-demand |
@@ -81,6 +90,7 @@ checks/master-close-delivery-C8.sh              new, M5
 | tests/fixtures/master-page/plan.md | yes | a two-wave master for the renderer tests | never-by-agent |
 | tests/fixtures/master-page/briefs/S1-a.md | yes | a brief with hostile content | never-by-agent |
 | tests/fixtures/master-page/briefs/S2-b.md | yes | a second brief | never-by-agent |
+| tests/fixtures/master-page/expected.html | yes | the page rendered on the host, compared in the container | never-by-agent |
 | tests/unit/master-page.bats | yes | tests T1–T8 | never-by-agent |
 | tests/unit/deliver.bats | yes | tests T12–T20, T24–T28 | never-by-agent |
 | tests/unit/v-work.bats | no | tests T9, T10, T22, T29 | never-by-agent |
@@ -118,6 +128,8 @@ flowchart LR
 | interface | method | params | returns | throws | layer |
 |-----------|--------|--------|---------|--------|-------|
 | bin/render-master.sh | render | plan: path, stdout: flag | exit 0 written, 2 unreadable | - | cli |
+| bin/render-master.sh | kind | plan: path | `master`, `human` or `none` | - | cli |
+| bin/render-master.sh | record | plan: path, value: string | `page: recorded` line; exit 2 on a value that is no artifact URL or `file:` page name | - | cli |
 | lib/master-render.sh | master_render | plan: path, stdout: int | HTML on stdout or file | die on unreadable plan | lib |
 | bin/gate.sh | human | plan: path | `human: ok <page>`, a note, or `REFUSED human <plan>:` lines | - | cli |
 | bin/deliver.sh | deliver | repo: path, branch: string, session: path, continue: string, plan: flag | `deliver: <target> <url>` lines; exit 0 opened, 1 config or protected name, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook | - | cli |
@@ -128,7 +140,8 @@ flowchart LR
 
 | trigger | loads | tokens-max |
 |---------|-------|------------|
-| a session closes | commands/v-work/steps/05-commit-capture.md the end of §5.1 and §5.1b | 2000 |
+| a session closes | commands/v-work/steps/05-commit-capture.md the end of §5.1 and §5.1b, and commands/_shared/human-plan.md ## Publish | 2500 |
+| the publish routine reads the artifact | the live page the Artifact tool returns, not opened | 60000 |
 | /v-pm capture creates a master | commands/_shared/master-page.md | 2500 |
 | deliver.sh exits 3 | the conflicted files in the named worktree | 20000 |
 
@@ -143,6 +156,11 @@ flowchart LR
 | read a VAULT.md key | lib/arch-check.sh vault_key | reuse | cmd_config moves onto it instead of a third reader |
 | validate a forge host | lib/forge-detect.sh forge_validate_host | reuse | refuses IP literals and empty hosts before a token is read |
 | stale page refusal | lib/human-check.sh | extend | same gate order, a second renderer |
+| fill the page skeleton and read the title | lib/human-render.sh HUMAN_AWK_ASSEMBLE | reuse | the title reader moves into a named string beside it |
+| absent against empty frontmatter key | lib/arch-check.sh arch_fm_has | reuse | tells a note from a refusal |
+| is the plan a master | lib/master-check.sh master_is_table | reuse | the test lib/goal-run.sh already applies; master_page_kind sits beside it, so bin/gate.sh needs no new source line |
+| read Sessions cells | bin/gate.sh table_header col_index cell | reuse | the readers bin/pm-plan.sh load_sessions uses |
+| a two-wave master with briefs | tests/fixtures/pm/valid | extend | copied, then given a done row and hostile briefs |
 
 ## Size budgets
 
@@ -153,6 +171,7 @@ flowchart LR
 | bin/deliver.sh | 220 |
 | lib/forge-pr.sh | 130 |
 | commands/_shared/master-page.md | 100 |
+| templates/master-page.html | 90 |
 
 ## Config points
 

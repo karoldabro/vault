@@ -9,7 +9,10 @@
 
      Opt-in: every rule marked [goal_fit] applies only when the frontmatter holds
      `goal_fit: required`. A master without the key gets one `note` line from `gate.sh goal` and
-     nothing else. -->
+     nothing else.
+
+     Page: a `/v-pm` master's `human_plan` links the page `bin/render-master.sh` writes; the close
+     republishes it. Rules: commands/_shared/master-page.md. -->
 
 ## Goal fit
 <!-- [goal_fit] Whether finishing every session meets the operator's goal. One row per field; every
