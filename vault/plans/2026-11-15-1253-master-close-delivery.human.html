@@ -69,10 +69,10 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <tbody>
 <tr><td>goal</td><td>C0</td><td><code>checks/master-close-delivery-goal.sh</code></td></tr>
 <tr><td>runtime limit</td><td>10 min</td><td>operator default for one framework test run</td></tr>
-<tr><td>runtime estimate</td><td>4 min</td><td><code>tests/run.sh tests/unit/human-plan.bats</code> took 8.9 s on 2026-11-15 with the image built; four <code>tests/run.sh</code> runs, one per bats file, plus four host commands; an image build adds about 2 min</td></tr>
-<tr><td>failure paths</td><td>5</td><td>the bats tests stub <code>gh</code> and <code>curl</code>, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (<code>~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79</code>); G-3 is decided by step text, so only G-11 and G-14 prove the model followed it; G-10 and G-13 pass only after the operator merges <code>vault-pr-config</code> (<code>## Open &amp; deferred</code> row 3), after M3 and M5 close</td></tr>
+<tr><td>runtime estimate</td><td>4 min</td><td><code>checks/master-close-delivery-goal.sh</code> took 55 s on 2026-11-15 with 3 of 5 bats files; <code>deliver.bats</code> and <code>session-branch.bats</code> add about 25 git-fixture tests at about 2 s each; an image build adds about 2 min</td></tr>
+<tr><td>failure paths</td><td>6</td><td>the bats tests stub <code>gh</code> and <code>curl</code>, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (<code>~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79</code>); G-3 is decided by step text, so only G-11 and G-14 prove the model followed it; G-10 and G-13 pass only after the operator merges <code>vault-pr-config</code> (<code>## Open &amp; deferred</code> row 3), after M3 and M5 close; the conflict path and the evidence line are followed by the model from step text, so only T22, T38 and G-14 show it read them</td></tr>
 <tr><td>goal script</td><td>checks/master-close-delivery-goal.sh</td><td></td></tr>
-<tr><td>baseline</td><td></td><td></td></tr>
+<tr><td>baseline</td><td>2026-11-15 exit 1</td><td><code>checks/master-close-delivery-goal.sh</code></td></tr>
 <tr><td>last run</td><td></td><td></td></tr>
 </tbody>
 </table>
@@ -136,7 +136,7 @@ flowchart TD
 </thead>
 <tbody>
 <tr><td>C-1</td><td>master page renderer and its check</td><td>M1</td><td>M2, M3</td><td><code>bin/render-master.sh &lt;plan&gt; [--stdout]</code> writes <code>plan.human.html</code>; <code>bin/gate.sh human &lt;plan&gt;</code> refuses a stale page of a master holding <code>human_plan</code>; close §5.1b republishes by URL</td></tr>
-<tr><td>C-2</td><td>per-target delivery</td><td>M2</td><td>M3, M5</td><td><code>VAULT.md</code> keys <code>pr_base</code>, <code>pr_targets: &lt;target&gt;=&lt;pattern&gt;, ...</code> with <code>{branch}</code>, <code>pr_setup_command</code>, <code>pr_drift_warn</code>; <code>~/vault/_global/config.md</code> key <code>pr_token.&lt;host&gt;/&lt;workspace&gt;</code>; <code>bin/deliver.sh &lt;repo&gt; [&lt;branch&gt;] --session &lt;session plan&gt; [--continue &lt;target&gt;] [--plan]</code> prints <code>deliver: branch &lt;name&gt;</code> and <code>deliver: &lt;target&gt; &lt;url&gt;</code>; exits 0–6 as M2-W1</td></tr>
+<tr><td>C-2</td><td>per-target delivery</td><td>M2</td><td>M3, M5</td><td><code>VAULT.md</code> keys <code>pr_base</code>, <code>pr_targets: &lt;target&gt;=&lt;pattern&gt;, ...</code> with <code>{branch}</code>, <code>pr_protected</code>, <code>pr_setup_command</code>, <code>pr_drift_warn</code>, read from <code>origin/&lt;origin HEAD&gt;</code>; <code>~/vault/_global/config.md</code> key <code>pr_token.&lt;host&gt;/&lt;workspace&gt;</code>; <code>bin/session-branch.sh &lt;repo&gt; &lt;master&gt;#&lt;id&gt;</code>; <code>bin/deliver.sh &lt;repo&gt; [&lt;branch&gt;] --session &lt;session plan&gt; [--continue &lt;target&gt; [--draft]] [--plan [--record &lt;session plan&gt;]] [--where &lt;master&gt;#&lt;id&gt;]</code> ends with <code>evidence: &lt;sha&gt;; branch: &lt;name&gt;; &lt;target&gt; &lt;url&gt;; ...</code>; exits 0–7 as M2-W1</td></tr>
 </tbody>
 </table>
 </div>
@@ -159,6 +159,8 @@ commands/v-work/steps/04-execute.md             existing, M2 session branch from
 commands/_shared/feature-pickup.md              existing, M2 session branch at claim
 vault-guide.md                                  existing, M2 pr_token global key
 bin/deliver.sh                                  new, M2 per-target branches and pull requests
+bin/session-branch.sh                           new, M2 session branch before the first edit
+lib/pr-config.sh                                new, M2 one reader of the delivery keys
 lib/forge-pr.sh                                 new, M2 forge calls
 templates/VAULT.md                              existing, M2 pr_base, pr_targets, pr_setup_command, pr_drift_warn
 bin/gate.sh                                     existing, M2 config check of pr_targets
@@ -174,12 +176,15 @@ tests/fixtures/master-page/briefs/S2-b.md       new, M1
 tests/fixtures/master-page/expected.html        new, M1 host golden page
 tests/unit/master-page.bats                     new, M1
 tests/unit/deliver.bats                         new, M2
+tests/unit/session-branch.bats                  new, M2
+tests/unit/master-close-checks.bats             new, M2
 tests/unit/v-work.bats                          existing
 tests/unit/v-pm.bats                            existing
 tests/unit/v-team.bats                          existing
 tests/unit/gate.bats                            existing
 checks/master-close-delivery-goal.sh            new, M1
 checks/master-close-delivery-C1.sh              new, M1
+checks/master-close-delivery-tests.sh           new, M1; M2 fails a not-ok line
 checks/master-close-delivery-C2.sh              new, M1
 checks/master-close-delivery-C3.sh              new, M2
 checks/master-close-delivery-C4.sh              new, M2
@@ -209,9 +214,17 @@ flowchart LR
 <li><code>bin/render-master.sh.record(plan: path, value: string): `page: recorded` line; exit 2 on a value that is no artifact URL or `file:` page name</code></li>
 <li><code>lib/master-render.sh.master_render(plan: path, stdout: int): HTML on stdout or file</code>, throws <code>die on unreadable plan</code></li>
 <li><code>bin/gate.sh.human(plan: path): `human: ok &lt;page&gt;`, a note, or `REFUSED human &lt;plan&gt;:` lines</code></li>
-<li><code>bin/deliver.sh.deliver(repo: path, branch: string, session: path, continue: string, plan: flag): `deliver: &lt;target&gt; &lt;url&gt;` lines; exit 0 opened, 1 config or protected name, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook</code></li>
-<li><code>lib/forge-pr.sh.forge_pr_find(platform: string, host: string, path: string, source: string, target: string): url or empty</code></li>
-<li><code>lib/forge-pr.sh.forge_pr_open(platform: string, host: string, path: string, source: string, target: string, title: string): url; exit 1 on a forge error</code></li>
+<li><code>bin/deliver.sh.deliver(repo: path, branch: string, session: path, continue: string, draft: flag): `deliver:` lines, then `evidence: &lt;sha&gt;; branch: &lt;name&gt;; &lt;target&gt; &lt;url&gt;; ...`; exit 0 opened, 1 config, pin, protected name or collision, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook, 7 origin unreadable</code></li>
+<li><code>bin/deliver.sh.plan(repo: path, record: path): `&lt;target&gt; &lt;name&gt;` lines and the Impact line; `--record` writes `pr_base`, `pr_targets`, `pr_protected` into the session plan</code></li>
+<li><code>bin/deliver.sh.where(row: `&lt;master&gt;#&lt;id&gt;`): `deployed: &lt;target&gt; yes|no|unknown` lines</code></li>
+<li><code>bin/session-branch.sh.settle(repo: path, row: `&lt;master&gt;#&lt;id&gt;` or name: string): `session-branch: kept|cut &lt;name&gt;`; exit 1 refused, 2 unreadable, 3 conflict, 7 origin unreadable</code></li>
+<li><code>lib/pr-config.sh.pr_config_read(repo: path): the five keys from `origin/&lt;origin HEAD&gt;:VAULT.md`; exit 1 base mismatch or unparsable, 7 origin unreadable</code></li>
+<li><code>lib/pr-config.sh.pr_targets_parse(value: string, branch: string): `&lt;target&gt; &lt;name&gt;` pairs; exit 1 malformed</code></li>
+<li><code>lib/pr-config.sh.evidence_field(cell: string, key: string): the value after `&lt;key&gt;:` up to `;`; exit 1 absent</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_token_check(platform: string, host: string, path: string): exit 0 usable, 2 refused</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_find(platform: string, host: string, path: string, source: string, target: string): url and title, or empty</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_open(platform: string, host: string, path: string, source: string, target: string, title: string, description: file, draft: flag): url; exit 1 on a forge error</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_state(platform: string, host: string, path: string, source: string, target: string): `open`, `merged`, `declined` or `none`</code></li>
 </ul>
 <p class="source">Full plan: <code>2026-11-15-1253-master-close-delivery.md</code> · architecture spec: <code>2026-11-15-1253-master-close-delivery.arch.md</code></p>
 </main>
