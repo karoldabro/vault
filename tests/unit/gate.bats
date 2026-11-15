@@ -1702,3 +1702,28 @@ goal_refused() {
     mkdir -p "${TMP}/repo"; printf 'session_max_changes: 8\n' > "${TMP}/repo/VAULT.md"
     ( cd / && "${GATE_SH}" master "${TMP}/f/plan.md" )
 }
+
+# config_with <pr_targets line or empty>: a complete VAULT.md, plus the pr_targets line when given.
+config_with() {
+    {
+        printf 'dod_profile: code\ntest_command: pytest\nlint_command: ruff check .\ndelivery_command: make ship\n'
+        [ -z "$1" ] || printf '%s\n' "$1"
+    } > "${TMP}/VAULT.md"
+}
+
+@test "MCD-T21: config refuses each malformed pr_targets and passes an absent or well-formed one" {
+    config_with ''
+    run "${GATE_SH}" config "${TMP}"
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    config_with 'pr_targets: develop=dev-{branch}, main={branch}  # two targets'
+    run "${GATE_SH}" config "${TMP}"
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    local bad
+    for bad in 'develop' 'develop=dev-x' 'main=+{branch}' 'main={branch}:master' \
+               'develop={branch}, develop=d-{branch}' 'a..b={branch}' 'develop=dev {branch}' ','; do
+        config_with "pr_targets: ${bad}"
+        run "${GATE_SH}" config "${TMP}"
+        [ "$status" -eq 1 ] || { echo "accepted: ${bad}"; return 1; }
+        [[ "$output" == *"VAULT.md pr_targets is malformed"* ]] || { echo "${bad}: $output"; return 1; }
+    done
+}

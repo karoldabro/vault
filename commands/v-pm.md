@@ -91,6 +91,7 @@ the stated defaults; and anything still open. Always say in plain words when the
 rounds with items open, and name any minority finding the plan did not apply. Name the plan path.
 Print the goal line in this form, every time, as one of the lines that are never cut:
 `Goal: <SC id> · owned N/M · runtime <estimate> of <limit> · first failure path: <text>`.
+For each repo, run `$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --plan` and put its `Impact:` line in the impact.
 
 - Approval → Step 5 · Feedback → revise the plan, re-run the check, present again · Rejection → end.
 

@@ -157,3 +157,54 @@ teardown() { rm -rf "${T}"; }
     [ "$status" -eq 1 ]
     [ "$(grep -c 'pm: ok' <<<"$output")" -eq 0 ]
 }
+
+# deliver_line: run bin/deliver.sh against a local origin with a gh stub and print its last line. The
+# repo declares two targets, develop through a cut branch and main as the session branch itself.
+deliver_line() {
+    # shellcheck source=../fixtures/delivery/git.bash
+    . "${VAULT_ROOT}/tests/fixtures/delivery/git.bash"
+    W="${T}/d"; mkdir -p "$W/bin" "$W/home"
+    export HOME="$W/home" XDG_STATE_HOME="$W/state" PATH="$W/bin:$PATH"
+    cat > "$W/bin/gh" <<'GH'
+#!/usr/bin/env bash
+case "$1 $2" in
+    "auth status"|"pr list") exit 0 ;;
+    "pr create") h="" b=""
+        while [ $# -gt 0 ]; do case $1 in --head) h=$2 ;; --base) b=$2 ;; esac; shift; done
+        echo "https://github.com/o/r/pull/$h-into-$b" ;;
+    *) exit 1 ;;
+esac
+GH
+    chmod +x "$W/bin/gh"
+    mk_origin $'pr_base: main\npr_targets: develop=dev-{branch}, main={branch}'
+    git -C "$W/seed" push -q origin main:develop
+    mk_clone c
+    git -C "$W/c" switch -q -c S1-core
+    printf 'work\n' > "$W/c/w.txt"; git -C "$W/c" add w.txt; git -C "$W/c" commit -qm "add work"
+    printf -- '---\nslug: S1\n---\n# session\n' > "$W/session.md"
+    "${VAULT_ROOT}/bin/deliver.sh" "$W/c" --plan --record "$W/session.md" >/dev/null || return 1
+    local out; out=$("${VAULT_ROOT}/bin/deliver.sh" "$W/c" --session "$W/session.md") || { echo "$out"; return 1; }
+    tail -n1 <<<"$out"
+}
+
+@test "MCD-T31: set refuses a newline and leaves the plan unchanged; a delivery line lands in one cell and reads back" {
+    cp "${PLAN}" "${T}/before.md"
+    run "${PP}" set "${PLAN}" S1 $'evidence=evidence: abc; branch: x\ndevelop https://example.invalid/1'
+    [ "$status" -eq 2 ] || { echo "$output"; return 1; }
+    [[ "$output" == *"refuses a value holding a newline"* ]]
+    cmp "${T}/before.md" "${PLAN}"
+
+    line=$(deliver_line) || { echo "deliver_line failed: $line"; return 1; }
+    sha=$(git -C "${T}/d/c" rev-parse --short=12 S1-core)
+    [[ "$line" == "evidence: ${sha}; branch: S1-core; develop https://github.com/o/r/pull/dev-S1-core-into-develop; main https://github.com/o/r/pull/S1-core-into-main" ]] || { echo "line: $line"; return 1; }
+    run "${PP}" set "${PLAN}" S1 status=done date=2026-11-15 "evidence=${line}"
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    row=$(grep '^| S1 |' "${PLAN}")
+    [[ "$row" == *"pull/dev-S1-core-into-develop"*"pull/S1-core-into-main"* ]] || { echo "row: $row"; return 1; }
+    [ "$(grep -c 'pull/S1-core-into-main' "${PLAN}")" -eq 1 ]
+    page=$("${VAULT_ROOT}/bin/render-master.sh" "${PLAN}" --stdout)
+    grep -qF 'pull/dev-S1-core-into-develop' <<<"$page"
+    grep -qF 'pull/S1-core-into-main' <<<"$page"
+    br=$(bash -c '. "$1/bin/gate.sh"; evidence_field "$(master_row "$2" S1 evidence)" branch' _ "${VAULT_ROOT}" "${PLAN}")
+    [ "$br" = S1-core ] || { echo "branch read back: $br"; return 1; }
+}

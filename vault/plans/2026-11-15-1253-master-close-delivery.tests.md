@@ -53,30 +53,30 @@ Each row is one case; `## Test backlog` below names the test that covers it.
 | T9 | republish | contract | `commands/v-work/steps/05-commit-capture.md` | §5.1b follows §5.1a's push and links `## Publish` in one line; a refusal never stops the close; it holds no renderer, skip or URL text | must | implement |
 | T10 | republish | contract | `commands/_shared/human-plan.md` | `## Publish` stops on kind `none`, reads before it publishes, never merges by hand, never passes `force`, publishes again only when the render differs, writes `.gitattributes`, falls back to `file:`; §(g), §5.1b and §5.3a link it and restate none of it | must | implement |
 | T11 | v-pm capture | contract | `commands/v-pm/steps/05-capture.md` | page published, `human_plan` written | must | implement |
-| T12 | targets | unit | `bin/deliver.sh` | one branch per target, feature merged, pushed | must | |
-| T13 | targets | unit | `bin/deliver.sh` | first parent of the merge is the target tip | must | |
-| T14 | reuse | unit | `bin/deliver.sh` | existing name reused; foreign worktree refused | must | |
-| T15 | reuse | unit | `lib/forge-pr.sh` | open pull request found; no second `POST` | must | |
-| T16 | forge | unit | `lib/forge-pr.sh` | GitHub and Bitbucket calls with title and description; GitLab not supported | must | |
-| T17 | conflict | unit | `bin/deliver.sh` | the conflict rows of the dossier | must | |
-| T18 | config | unit | `bin/deliver.sh` | config rows of the dossier; `--plan` touches nothing | must | |
-| T19 | push refused | unit | `bin/deliver.sh` | exit 4 | must | |
-| T20 | token | unit | `lib/forge-pr.sh` | token rows of the dossier | must | |
-| T21 | config gate | unit | `bin/gate.sh` | malformed `pr_targets` refused; absent passes | must | |
-| T22 | close delivery | contract | `commands/v-work/steps/05-commit-capture.md` | delivery ends §5.1 as a background call; §5.1a passes the `evidence:` line, also the bare `evidence: <sha>` of a repo without `pr_targets`; one action per exit 1–7; at most 3 fix-and-rerun tries, then `--draft` | must | |
-| T23 | approval | contract | `commands/v-team.md` | Impact line names targets; approval copies them | must | |
-| T24 | `{branch}` | unit | `bin/deliver.sh` | pushed unchanged; caller HEAD unchanged | must | |
-| T25 | protected | unit | `bin/deliver.sh` | every protected and no-fixed-names case of the dossier; zero pushes | must | |
-| T26 | hooks | unit | `bin/deliver.sh` | the hooks rows of the dossier | must | |
-| T27 | drift | unit | `bin/deliver.sh` | drift line and description | should | |
-| T28 | worktree | unit | `bin/deliver.sh` | empty `HOME` refused; removal by `git worktree remove` | must | |
-| T30 | where | unit | `bin/deliver.sh` | `--where` rows of the dossier; no push recorded on the bare origin | must | |
-| T29 | session branch | unit | `bin/session-branch.sh` | the session-branch rows of the dossier on a bare origin | must | |
-| T31 | evidence | unit | `bin/pm-plan.sh` | the evidence rows of the dossier | must | |
-| T32 | rerun | unit | `bin/deliver.sh` | the rerun rows of the dossier | must | |
-| T33 | conflict | unit | `bin/deliver.sh` | hook refusal and conflict told apart; `--continue` concludes the merge | must | |
-| T34 | config | unit | `lib/pr-config.sh` | base from origin HEAD; pinned keys; exit 7 | must | |
-| T35 | forge | unit | `lib/forge-pr.sh` | the hostile-names and collision rows of the dossier; `gh` gets `--repo` | must | |
-| T36 | goal reader | unit | `checks/master-close-delivery-tests.sh` | the goal-reader row of the dossier | must | |
-| T37 | config | unit | `lib/pr-config.sh` | the one-parser row of the dossier | must | |
-| T38 | session branch | contract | `commands/v-work/steps/04-execute.md` | §4.1 runs `bin/session-branch.sh` with one action per exit 0, 1, 2, 3, 7; §0.3 links §4.1 | must | |
+| T12 | targets | unit | `bin/deliver.sh` | one branch per target, feature merged, pushed | must | implement |
+| T13 | targets | unit | `bin/deliver.sh` | first parent of the merge is the target tip | must | implement |
+| T14 | reuse | unit | `bin/deliver.sh` | existing name reused; foreign worktree refused | must | implement |
+| T15 | reuse | unit | `lib/forge-pr.sh` | open pull request found; no second `POST` | must | implement |
+| T16 | forge | unit | `lib/forge-pr.sh` | GitHub and Bitbucket calls with title and description; GitLab not supported | must | implement |
+| T17 | conflict | unit | `bin/deliver.sh` | the conflict rows of the dossier | must | implement |
+| T18 | config | unit | `bin/deliver.sh` | config rows of the dossier; `--plan` touches nothing | must | implement |
+| T19 | push refused | unit | `bin/deliver.sh` | exit 4 | must | implement |
+| T20 | token | unit | `lib/forge-pr.sh` | token rows of the dossier | must | implement |
+| T21 | config gate | unit | `bin/gate.sh` | malformed `pr_targets` refused; absent passes | must | implement |
+| T22 | close delivery | contract | `commands/v-work/steps/05-commit-capture.md` | delivery ends §5.1 as a background call; §5.1a passes the `evidence:` line, also the bare `evidence: <sha>` of a repo without `pr_targets`; one action per exit 1–7; at most 3 fix-and-rerun tries, then `--draft` | must | implement |
+| T23 | approval | contract | `commands/v-team.md` | Impact line names targets; approval copies them | must | implement |
+| T24 | `{branch}` | unit | `bin/deliver.sh` | pushed unchanged; caller HEAD unchanged | must | implement |
+| T25 | protected | unit | `bin/deliver.sh` | every protected and no-fixed-names case of the dossier; zero pushes | must | implement |
+| T26 | hooks | unit | `bin/deliver.sh` | the hooks rows of the dossier | must | implement |
+| T27 | drift | unit | `bin/deliver.sh` | drift line and description | should | implement |
+| T28 | worktree | unit | `bin/deliver.sh` | empty `HOME` refused; removal by `git worktree remove` | must | implement |
+| T30 | where | unit | `bin/deliver.sh` | `--where` rows of the dossier; no push recorded on the bare origin | must | implement |
+| T29 | session branch | unit | `bin/session-branch.sh` | the session-branch rows of the dossier on a bare origin | must | implement |
+| T31 | evidence | unit | `bin/pm-plan.sh` | the evidence rows of the dossier | must | implement |
+| T32 | rerun | unit | `bin/deliver.sh` | the rerun rows of the dossier | must | implement |
+| T33 | conflict | unit | `bin/deliver.sh` | hook refusal and conflict told apart; `--continue` concludes the merge | must | implement |
+| T34 | config | unit | `lib/pr-config.sh` | base from origin HEAD; pinned keys; exit 7 | must | implement |
+| T35 | forge | unit | `lib/forge-pr.sh` | the hostile-names and collision rows of the dossier; `gh` gets `--repo` | must | implement |
+| T36 | goal reader | unit | `checks/master-close-delivery-tests.sh` | the goal-reader row of the dossier | must | implement |
+| T37 | config | unit | `lib/pr-config.sh` | the one-parser row of the dossier | must | implement |
+| T38 | session branch | contract | `commands/v-work/steps/04-execute.md` | §4.1 runs `bin/session-branch.sh` with one action per exit 0, 1, 2, 3, 7; §0.3 links §4.1 | must | implement |

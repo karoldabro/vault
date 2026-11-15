@@ -140,3 +140,65 @@ before() {
         absent 'merge=union' "$T"
     done
 }
+
+# bullet <text> <exit label>: the bullet line of <text> that starts with `- **<label>**`, with its wrapped lines.
+bullet() { span "$1" "^- \\*\\*$2\\*\\*" '^(- |$)'; }
+
+@test "MCD-T22: delivery ends §5.1 in the background, §5.1a writes its evidence line unchanged, and each exit 1-7 has its action" {
+    S=$(section "${CLOSE}" '## 5.1 ')
+    [ -n "$S" ]
+    F=$(flat "$S")
+    # delivery is the last part of §5.1, after the commit, as a background call
+    before "$F" 'Commit with a conventional message' '**Delivery** ends §5.1'
+    grep -qF 'bin/deliver.sh <repo> --session <session plan>' <<<"$F"
+    grep -qF 'run_in_background' <<<"$(span "$S" 'Delivery\*\* ends' '^```bash')"
+    grep -qF 'Keep its last line, `evidence: ...`, for §5.1a' <<<"$F"
+    # exit 0 covers a repo without pr_targets
+    grep -qF 'nothing to deliver in a repo without `pr_targets`' <<<"$(bullet "$S" 0)"
+    # exit 3: resolve, stage, test, at most 3 fix-and-rerun tries, then --continue, else --draft
+    E3=$(flat "$(bullet "$S" 3)")
+    grep -qF 'stage them with a pathspec' <<<"$E3"
+    grep -qF 'run `pr_setup_command` and `test_command` there' <<<"$E3"
+    grep -qF 'at most 3 times' <<<"$E3"
+    grep -qF -- '--continue <target>' <<<"$E3"
+    grep -qF -- 'add `--draft`' <<<"$E3"
+    grep -qF '`untested resolution <target>`' <<<"$E3"
+    grep -qF '`failing resolution <target>`' <<<"$E3"
+    # exits 1, 2, 4, 5, 6, 7: one reason each, recorded, and the close goes on
+    E=$(flat "$(bullet "$S" '1, 2, 4, 5, 6, 7')")
+    [ -n "$E" ]
+    grep -qF '`pull request not opened: <reason>` in `## Open & deferred`' <<<"$E"
+    grep -qF 'config, token, push refused, gated push, merge hook or origin unreadable' <<<"$E"
+    grep -qF 'Exit 5 also records the two-step push command' <<<"$E"
+    grep -qF 'The close goes on' <<<"$E"
+    # §5.1a writes the line unchanged, and names the bare line of a repo without pr_targets
+    A=$(flat "$(section "${CLOSE}" '## 5.1a ')")
+    grep -qF '"evidence=<line>"' <<<"$A"
+    grep -qF "\`<line>\` is the delivery's last line, passed unchanged" <<<"$A"
+    grep -qF '`evidence: <sha>; branch: <name>;`' <<<"$A"
+    grep -qE '`evidence: <sha>`[^;]*pr_targets' <<<"$A"
+}
+
+@test "MCD-T38: §4.1 runs session-branch.sh with one action per exit 0, 1, 2, 3, 7, and pickup §0.3 links it" {
+    EXEC="${VAULT_ROOT}/commands/v-work/steps/04-execute.md"
+    S=$(section "${EXEC}" '## 4.1 Branch')
+    [ -n "$S" ]
+    F=$(flat "$S")
+    grep -qF 'bin/session-branch.sh <repo> <master>#<id>' <<<"$F"
+    grep -qF -- '`--name <session plan slug>`' <<<"$F"
+    before "$F" 'session-branch.sh' 'PROBE_BASE=$(git rev-parse HEAD)'
+    grep -qF 'go on, on the branch its last line names' <<<"$(flat "$(bullet "$S" 0)")"
+    grep -qF 'stop the session and show the operator the printed reason' <<<"$(flat "$(bullet "$S" '1\*\* or \*\*2')")"
+    E3=$(flat "$(bullet "$S" 3)")
+    grep -qF 'git add <paths>' <<<"$E3"
+    grep -qF 'run the script again' <<<"$E3"
+    grep -qF 'stop the session and say so' <<<"$(flat "$(bullet "$S" 7)")"
+    grep -qF 'Never create or switch a branch any other way' <<<"$F"
+    P=$(section "${PICKUP}" '## 0.3 ')
+    [ -n "$P" ]
+    grep -qF '`commands/v-work/steps/04-execute.md` §4.1' <<<"$P"
+    absent 'session-branch.sh' "$P"
+    PF=$(flat "$P")
+    grep -qF 'For each `done` row in `depends`, run `$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --where <plan>#<dep>`' <<<"$PF"
+    grep -qF 'print its `deployed:` lines' <<<"$PF"
+}

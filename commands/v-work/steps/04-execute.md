@@ -13,8 +13,19 @@ engineering.
 
 ## 4.1 Branch
 
-`/v-work` never creates branches. Work on the branch already checked out (captured in §2.8),
-including `main`. Record `PROBE_BASE=$(git rev-parse HEAD)` before the first edit; §4.7 and §4.8 read it. If isolation is wanted the user branches manually. Do not run `git checkout -b`.
+Before the first edit, run
+`$VAULT_FRAMEWORK_PATH/bin/session-branch.sh <repo> <master>#<id>`, or `--name <session plan slug>`
+for a session without a master row. It changes nothing in a repo whose origin `VAULT.md` sets no
+`pr_targets`. Act on its exit:
+
+- **0** — go on, on the branch its last line names.
+- **1** or **2** — stop the session and show the operator the printed reason.
+- **3** — a dependency's branch conflicts: resolve the files it lists in this worktree, stage them
+  with `git add <paths>`, and run the script again; it concludes the merge itself.
+- **7** — origin cannot be read: stop the session and say so.
+
+Never create or switch a branch any other way. Record `PROBE_BASE=$(git rev-parse HEAD)` after the
+script and before the first edit; §4.7 and §4.8 read it.
 
 ## 4.2 File editing rules
 

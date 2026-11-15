@@ -58,6 +58,16 @@ delivery_command: {{delivery_command}}
      and `<name>.md` pair to this repo's `arch-profiles/`. `none`: no spec is required. An absent line
      means `none`, so no existing repo is refused for lacking it. -->
 # arch_profile: none
+<!-- Optional. Where a session's work goes at close. bin/deliver.sh reads these keys from origin's
+     default branch, never from a working tree, so they act only once committed there. `{branch}` is the
+     session branch. Absent pr_targets: no branch is cut and the close pushes nothing.
+     Examples: trunk `main={branch}` · one integration branch `develop={branch}` · three environments
+     `develop=dev-{branch}, staging=stg-{branch}, master={branch}-master`. -->
+# pr_base: main                        # the branch sessions start from; must be origin's default branch
+# pr_targets: main={branch}            # <target>=<pattern>, ...: one pull request into each target
+# pr_protected: release                # names a session branch may never take, beside base and targets
+# pr_setup_command: pnpm install --frozen-lockfile   # run in a delivery worktree before tests or merge hooks
+# pr_drift_warn: 20                    # a pull request carrying more base commits says so in its description
 
 ## probes
 <!-- Which `probes/registry.tsv` `stack` ids this repo treats as applicable, written by

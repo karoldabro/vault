@@ -216,7 +216,9 @@ gate (the happy-path bias this counters must not gate its own activation).
 
 ## (g) Finalise
 
-Mark the plan `status: proposed` and set `process_record` to the sidecar filename. **`rounds` and
+Mark the plan `status: proposed` and set `process_record` to the sidecar filename. Run
+`$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --plan --record <plan>`, which pins the delivery targets in
+the plan's frontmatter. **`rounds` and
 `convergence` are process state and live in the sidecar, not in the plan's frontmatter.** Then run
 v-work `03-propose.md` **§3b dedupe** for the plan artifact and any implied feature/ADR docs, and run
 `bin/doc-lint.sh <plan>` — a finding here means the plan is carrying something that belongs in the

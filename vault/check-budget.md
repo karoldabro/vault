@@ -123,5 +123,5 @@ session to remember, and compliance falls as that count rises.
 |------|-------|--------------|
 | read the communication contract before writing output | `commands/_shared/communication.md` | no hook fires before a model writes prose; `bin/output-lint.sh` measures the reply afterwards instead |
 | a criterion decided by observation | `vault/architecture/session-gates.md` | no artifact carries the signal; the operator decides it against the failing condition the row names |
-| leave pushing to the operator | `commands/v-work/steps/05-commit-capture.md` | unmeasurable as written: a push the operator asked for and a push taken unprompted leave the same trace, so no check can separate them |
+| push the code repo only through `bin/deliver.sh` | `commands/v-work/steps/05-commit-capture.md` | a push made by hand and a push made by `bin/deliver.sh` leave the same trace on origin, so no check can separate them |
 | the campaign operating rules | `commands/v-loop/campaign-rules.md` and `commands/v-loop/adapters/*.md` | a campaign runs against an arena that is not this repo, so nothing here can observe whether a rule held. The one rule that needed a counter — a cap on concurrent agents — was reworded to "two agents together only when the conflict sets are disjoint", which a session decides from the ledger row it is writing. Revisit when a run violates one |

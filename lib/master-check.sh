@@ -159,8 +159,7 @@ master_scope_check() {
         [[ $id =~ ^[-:\ ]+$ ]] && continue
         ids+=("$id"); status[$id]=$(cell "$row" "$i_st"); scope[$id]=$(cell "$row" "$i_sc")
         repo[$id]=""; [ -n "$i_rp" ] && repo[$id]=$(cell "$row" "$i_rp")
-        rp=${repo[$id]%/}; case "$rp" in "~"/*) rp="$HOME/${rp#\~/}" ;; ""|/*) ;; *) rp="$(dirname "$plan")/$rp" ;; esac
-        repo[$id]=$rp
+        repo[$id]=$(master_repo_path "$plan" "${repo[$id]}")
     done < <(table_rows <(master_src "$plan") '## Sessions')
 
     for id in "${ids[@]}"; do
@@ -287,4 +286,34 @@ cmd_master() {
     [ "$ran" -eq 1 ] || return 0
     if [ "$violations" -eq "$before" ]; then printf 'master: ok %s\n' "$plan"; fi
     return 0
+}
+
+# evidence_field <cell> <key>: the value after `<key>:` in a `; `-joined evidence cell; 1 when absent.
+evidence_field() {
+    local part
+    while IFS= read -r part; do
+        part=$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<<"$part")
+        case "$part" in "$2:"*) part=${part#"$2:"}; printf '%s' "${part# }"; return 0 ;; esac
+    done < <(tr ';' '\n' <<<"$1")
+    return 1
+}
+
+# master_row <master> <id> <column>: one cell of a Sessions row; 1 when the row or the column is missing.
+master_row() {
+    local h ci ki row
+    h=$(table_header "$1" '## Sessions' || true); [ -n "$h" ] || return 1
+    ki=$(col_index "$h" id); ci=$(col_index "$h" "$3"); [ -n "$ki" ] && [ -n "$ci" ] || return 1
+    while IFS= read -r row; do
+        [ "$(cell "$row" "$ki")" = "$2" ] || continue
+        cell "$row" "$ci"; return 0
+    done < <(table_rows "$1" '## Sessions')
+    return 1
+}
+
+# master_repo_path <master> <repo cell>: the cell as a path; a relative one resolves against the
+# master's folder, and an empty one stays empty.
+master_repo_path() {
+    local rp=${2%/}
+    case "$rp" in "~"/*) rp="$HOME/${rp#\~/}" ;; ""|/*) ;; *) rp="$(dirname "$1")/$rp" ;; esac
+    printf '%s' "$rp"
 }

@@ -45,6 +45,10 @@ Write `doing` and today's date with the row-write routine of
 `$VAULT_FRAMEWORK_PATH/commands/v-work/steps/05-commit-capture.md` §5.1a:
 `pm-plan.sh set <plan> <id> status=doing date=<today>`, between a pull and a push of the plan's vault.
 
+The session branch is settled by `commands/v-work/steps/04-execute.md` §4.1, before the first edit.
+For each `done` row in `depends`, run `$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --where <plan>#<dep>`
+and print its `deployed:` lines: they say which targets already hold that work, read from git.
+
 ## 0.4 Load the brief as the task
 Read the brief `briefs/<id>-<slug>.md` beside the plan, then `plan.md`, `requirements.md` and, for a
 multi-repo plan, `contracts.md`.

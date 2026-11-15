@@ -23,7 +23,10 @@ say() { if [ "$1" = 0 ]; then printf 'pass %s\n' "$2"; else printf 'fail %s\n' "
 targets() {
     local repo=$1 out t; shift
     [ -x "$root/bin/deliver.sh" ] || return 1
-    out=$("$root/bin/deliver.sh" "$repo" --plan 2>/dev/null) || return 1
+    local rc=0
+    out=$("$root/bin/deliver.sh" "$repo" --plan 2>/dev/null) || rc=$?
+    [ "$rc" -ne 7 ] || { printf 'origin unreadable: %s\n' "$repo"; exit 2; }
+    [ "$rc" -eq 0 ] || return 1
     for t in "$@"; do grep -q "^$t " <<<"$out" || return 1; done
 }
 page_fresh() {
@@ -50,7 +53,7 @@ mcd_ok deliver.bats 12 13 16; say $? 'one pull request per target'
 mcd_ok deliver.bats 17; say $? 'conflict stops and resumes'
 mcd_ok deliver.bats 14 15; say $? 'rerun opens no second pull request'
 mcd_ok v-work.bats 22; say $? 'close writes pull request links'
-mcd_ok v-work.bats 29; say $? 'session branch cut from base'
+mcd_ok session-branch.bats 29; say $? 'session branch cut from base'
 mcd_ok deliver.bats 25; say $? 'protected branch names refused'
 targets "$dt" main; say $? 'device-tests main target planned'
 page_fresh; say $? 'device-sync-tests page fresh at artifact link'

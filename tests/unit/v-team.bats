@@ -310,3 +310,33 @@ teardown() {
     grep -q 'the master.s goal line in the form of `commands/v-pm.md` Step 4' "${VAULT_ROOT}/commands/v-work/steps/03-propose.md"
     grep -q 'tell the operator to run `/v-pm reconcile <feature>` on the master' "${VAULT_ROOT}/commands/v-work/steps/03-propose.md"
 }
+
+# t23_section <file> <heading prefix>: the lines of one section, up to the next heading of level 2 or 3.
+t23_section() { awk -v h="$2" 'index($0, h) == 1 {f=1; next} f && /^##+ / {exit} f' "$1"; }
+t23_flat() { tr '\n' ' ' <<<"$1" | tr -s ' '; }
+t23_absent() { if grep -qF -- "$1" <<<"$2"; then echo "unexpected: $1"; return 1; fi; }
+
+@test "MCD-T23: the approval Impact line copies deliver.sh --plan in the four step files, and a protected base is never named as pushed" {
+    local c="${VAULT_ROOT}/commands"
+    F=$(t23_flat "$(cat "${c}/v-team.md")")
+    grep -qF 'The `Impact` line carries the `Impact:` line that `03-propose-loop.md` §(g) printed' <<<"$F"
+    F=$(t23_flat "$(t23_section "${c}/v-team/steps/03-propose-loop.md" '## (g) Finalise')")
+    grep -qF 'bin/deliver.sh <repo> --plan --record <plan>`, which pins the delivery targets' <<<"$F"
+    F=$(t23_flat "$(t23_section "${c}/v-work/steps/03-propose.md" '### Layer 1')")
+    grep -qF 'bin/deliver.sh <repo> --plan --record <plan>` and copy its `Impact:` line into the `Impact` line' <<<"$F"
+    F=$(t23_flat "$(t23_section "${c}/v-pm.md" '### Step 4')")
+    grep -qF 'bin/deliver.sh <repo> --plan` and put its `Impact:` line in the impact' <<<"$F"
+
+    # --plan on the checked-out protected base names the session branch, never main
+    # shellcheck source=../fixtures/delivery/git.bash
+    . "${VAULT_ROOT}/tests/fixtures/delivery/git.bash"
+    W="${TEST_HOME}/mcd-t23"; mkdir -p "$W"
+    export XDG_STATE_HOME="$W/state"
+    mk_origin $'pr_base: main\npr_targets: develop=dev-{branch}, main={branch}\npr_protected: prod'
+    mk_clone c
+    printf -- '---\nslug: S1\n---\n# p\n' > "$W/plan.md"
+    run "${VAULT_ROOT}/bin/deliver.sh" "$W/c" --plan --record "$W/plan.md"
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    grep -qxF 'Impact: the close pushes the session branch and opens pull requests into develop, main' <<<"$output"
+    t23_absent 'pushes main' "$output"
+}

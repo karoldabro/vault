@@ -63,7 +63,28 @@ another session running in the same repo.
 sidecar when `/v-team` wrote one. A plan left unstaged is a plan the next session cannot read.
 
 Commit with a conventional message (`feat`/`fix`/`refactor`/`test`/`docs`/`chore`), and add a body
-when the "why" is not obvious. Leave pushing to the operator.
+when the "why" is not obvious. Push the code repo only through `bin/deliver.sh`; the vault pushes
+through `vault-sync.sh` in §5.1a.
+
+**Delivery** ends §5.1. Run it as a background Bash call (`run_in_background`) and act on its exit
+notification, because a gated push can outlast a foreground call:
+
+```bash
+$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --session <session plan>
+```
+
+Keep its last line, `evidence: ...`, for §5.1a. A rerun without `--continue` resumes: it reuses pushed
+branches and open pull requests. Act on the exit:
+
+- **0** — delivered, or nothing to deliver in a repo without `pr_targets`.
+- **3** — a conflict. In the worktree it names, resolve the listed files and stage them with a pathspec,
+  then run `pr_setup_command` and `test_command` there. Fix and rerun the tests at most 3 times. Then
+  run `deliver.sh <repo> --session <session plan> --continue <target>`. When the tests cannot run, or
+  still fail after the third try, add `--draft` and record `untested resolution <target>` or
+  `failing resolution <target>` in the session plan's `## Open & deferred`.
+- **1, 2, 4, 5, 6, 7** — record `pull request not opened: <reason>` in `## Open & deferred`, with the
+  reason config, token, push refused, gated push, merge hook or origin unreadable. Exit 5 also records
+  the two-step push command it printed. The close goes on.
 
 After the commit lands (before `/v-capture`), honor any carried `post_commit` hook — e.g. "remind to
 move the Jira ticket to In Review" (it never transitions anything itself; instruction-only). See
@@ -90,9 +111,13 @@ One routine writes a master row; `commands/_shared/feature-pickup.md` §0.3 clai
 
 ```bash
 $VAULT_FRAMEWORK_PATH/bin/vault-sync.sh pull <master's vault>
-$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh set <master> <id> status=done date=<today> evidence=<code commit sha>
+$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh set <master> <id> status=done date=<today> "evidence=<line>"
 $VAULT_FRAMEWORK_PATH/bin/vault-sync.sh push <master's vault> -m "close <id>" <master> <any brief this session appended>
 ```
+
+`<line>` is the delivery's last line, passed unchanged: `evidence: <sha>; branch: <name>;` and one
+`<target> <url>` per opened pull request. `evidence: <sha>` alone is the line of a repo without
+`pr_targets`; pass it the same way. Without a delivery line, it is the code commit sha. A session plan without `session_of` puts the line in the completion report.
 
 Also write each success criterion's `verdict` and `evidence` whose `sessions` cell names this id and
 whose other sessions are all `done`. Then run `$VAULT_FRAMEWORK_PATH/bin/gate.sh master <master>`.

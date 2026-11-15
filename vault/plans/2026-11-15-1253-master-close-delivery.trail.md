@@ -176,63 +176,105 @@ Coverage and mutation are unmeasured: no check plugin measures them here. Two wr
 
 ## M2 findings & dispositions
 
-### Round 1
-
-Reviewers: harness architect, consumer, security architect, skeptic, goal fit. Persona pack: none resolved for this repo; fallback seating.
-
-| finding | severity | grounding | disposition |
-|---|---|---|---|
-| newline-joined `deliver:` lines keep only the first line in `evidence`, every gate passes | BLOCKER | confirmed | applied: one `evidence:` line, `table_set` refuses a newline, T31 |
-| no cap on fix-and-rerun after a resolved conflict fails its tests | BLOCKER | confirmed | applied: 3 tries, then `--draft` and `failing resolution`, T22 |
-| `pr_base` needed before `origin/<pr_base>:VAULT.md` can be read | MAJOR | confirmed | applied: base from origin HEAD in `lib/pr-config.sh`, T34 |
-| `pr_base` and `pr_protected` not pinned at approval | MAJOR | confirmed | applied: `--plan --record` pins three keys |
-| branch names and subjects can rewrite the Bitbucket query or body | MAJOR | confirmed | applied: `jq --arg`, `--data-urlencode`, T35 |
-| writer `deliver: branch` and reader `branch:` disagree | MAJOR | confirmed | applied: one `branch:` token, `evidence_field` |
-| exits 1, 2, 5, 6 have no close action | MAJOR | confirmed | applied: one action per exit 1–7 |
-| forge interface lacks description, draft, state, token preflight | MAJOR | confirmed | applied: four functions, `--draft` |
-| session-branch logic in step prose, G-8 decided by a grep | MAJOR | confirmed | applied: `bin/session-branch.sh`, T29 as a unit test |
-| two parsers of `pr_targets` | MAJOR | confirmed | applied: `pr_targets_parse`, T37 |
-| foreground deliver dies at 10 minutes on a gated repo | MAJOR | confirmed | applied: background call |
-| a conflict resolution cannot be committed under the staging hook | MAJOR | confirmed | applied: `--continue` concludes the merge |
-| rerun hits a leftover local branch, a stale branch, an unfinished merge | MAJOR | confirmed | applied: `worktree add -B` from origin on derived names, T32 |
-| hook refusal and conflict share exit 1 | MAJOR | confirmed | applied: `ls-files -u` classifies, `merge --abort`, T33 |
-| dependency merge ignores repo and missing branches | MAJOR | confirmed | applied: same-repo only, exit 1 naming the row |
-| "contains base" drops resumed operator branches | MAJOR | confirmed | applied: keep a branch sharing history |
-| `mcd_ok` passes on one ok among same-titled tests | MAJOR | confirmed | applied: fail on `not ok`, one test per id, T36 |
-| curlrc, realpath prefix, empty HOME | MINOR | confirmed / advisory | applied |
-| `-B`, `--force`, `reset --hard` unruled | MINOR | advisory | applied: `-B` only at worktree creation on a derived name; the trade-off against the skeptic's realign is resolved that way |
-| name collision across masters | MINOR | advisory | applied: title prefix check |
-| `gh` may pick an `upstream` remote | MINOR | advisory | applied: `--repo` |
-| `--where` says `no` for a squash merge or unreadable forge | MINOR | confirmed | applied: `yes` on merged state, `unknown` |
-| drift formula undefined | MINOR | confirmed | applied: merge-base formula |
-| renderer edit for `deployed:` breaks purity | MINOR | confirmed | applied: dropped from M2-W14 |
-| model types the Impact line and frontmatter copy | MINOR | advisory | applied: `--plan --record` |
-| unreachable origin reads as `fail` | MINOR | advisory | applied: exit 7, goal exit 2 |
-| runtime evidence a proxy | MINOR | confirmed | applied: measured 55 s |
-| test file per id, slug, sanitising, absolute path in description | NIT | confirmed / advisory | applied |
-| digitally-core holds no vault-guard hooks | MAJOR | confirmed | applied: verified-state line corrected |
-
-### Round 2
-
-Reviewer: one combined verifier of the round-1 fixes. All twelve findings applied.
-
-| finding | severity | grounding | disposition |
-|---|---|---|---|
-| `pm-plan.sh set` turns a `table_set` refusal into exit 1 "has no row" | MAJOR | confirmed | applied: `cmd_set` refuses the newline, T31 in `pm-plan.bats` |
-| clones without `refs/remotes/origin/HEAD` read as origin unreadable | MAJOR | confirmed | applied: `ls-remote --symref` fallback |
-| no outcome for a repo without `pr_targets` | MAJOR | confirmed | applied: exit 0, `evidence: <sha>` |
-| no outcome for a session plan with no pinned keys | MAJOR | confirmed | applied: exit 1 `config (unpinned)` |
-| `--continue` commit refused by `pre-commit` would abort the resolution | MAJOR | confirmed | applied: exit 6 keeping the index |
-| `--continue` scope over the remaining targets undefined | MAJOR | confirmed | applied: runs the rest, lists every URL |
-| `--where <session plan>` has no source at pickup | MAJOR | confirmed | applied: `--where <master>#<id>` |
-| `pr-config.sh` exit 2 collides with the token exit | MINOR | confirmed | applied: no exit 2 in the library |
-| standalone session has no id or evidence row | MINOR | advisory | applied: frontmatter `slug`, completion report |
-| worktree path shared by same-named repos | MINOR | advisory | applied: common git dir check |
-| merge refused before it starts has no class | MINOR | confirmed | applied: exit 6 naming the files |
-| §4.1 has no action per session-branch exit | MINOR | advisory | applied: one action per exit |
-
+Round 1: Reviewers: harness architect, consumer, security architect, skeptic, goal fit. Persona pack: none resolved for this repo; fallback seating.
+Round 2: Reviewer: one combined verifier of the round-1 fixes. All twelve findings applied.
 Round cap reached; no confirmed finding left open.
+
+| round | finding | severity | grounding | disposition |
+|---|---|---|---|---|
+| 1 | newline-joined `deliver:` lines keep only the first line in `evidence`, every gate passes | BLOCKER | confirmed | applied: one `evidence:` line, `table_set` refuses a newline, T31 |
+| 1 | no cap on fix-and-rerun after a resolved conflict fails its tests | BLOCKER | confirmed | applied: 3 tries, then `--draft` and `failing resolution`, T22 |
+| 1 | `pr_base` needed before `origin/<pr_base>:VAULT.md` can be read | MAJOR | confirmed | applied: base from origin HEAD in `lib/pr-config.sh`, T34 |
+| 1 | `pr_base` and `pr_protected` not pinned at approval | MAJOR | confirmed | applied: `--plan --record` pins three keys |
+| 1 | branch names and subjects can rewrite the Bitbucket query or body | MAJOR | confirmed | applied: `jq --arg`, `--data-urlencode`, T35 |
+| 1 | writer `deliver: branch` and reader `branch:` disagree | MAJOR | confirmed | applied: one `branch:` token, `evidence_field` |
+| 1 | exits 1, 2, 5, 6 have no close action | MAJOR | confirmed | applied: one action per exit 1–7 |
+| 1 | forge interface lacks description, draft, state, token preflight | MAJOR | confirmed | applied: four functions, `--draft` |
+| 1 | session-branch logic in step prose, G-8 decided by a grep | MAJOR | confirmed | applied: `bin/session-branch.sh`, T29 as a unit test |
+| 1 | two parsers of `pr_targets` | MAJOR | confirmed | applied: `pr_targets_parse`, T37 |
+| 1 | foreground deliver dies at 10 minutes on a gated repo | MAJOR | confirmed | applied: background call |
+| 1 | a conflict resolution cannot be committed under the staging hook | MAJOR | confirmed | applied: `--continue` concludes the merge |
+| 1 | rerun hits a leftover local branch, a stale branch, an unfinished merge | MAJOR | confirmed | applied: `worktree add -B` from origin on derived names, T32 |
+| 1 | hook refusal and conflict share exit 1 | MAJOR | confirmed | applied: `ls-files -u` classifies, `merge --abort`, T33 |
+| 1 | dependency merge ignores repo and missing branches | MAJOR | confirmed | applied: same-repo only, exit 1 naming the row |
+| 1 | "contains base" drops resumed operator branches | MAJOR | confirmed | applied: keep a branch sharing history |
+| 1 | `mcd_ok` passes on one ok among same-titled tests | MAJOR | confirmed | applied: fail on `not ok`, one test per id, T36 |
+| 1 | curlrc, realpath prefix, empty HOME | MINOR | confirmed / advisory | applied |
+| 1 | `-B`, `--force`, `reset --hard` unruled | MINOR | advisory | applied: `-B` only at worktree creation on a derived name; the trade-off against the skeptic's realign is resolved that way |
+| 1 | name collision across masters | MINOR | advisory | applied: title prefix check |
+| 1 | `gh` may pick an `upstream` remote | MINOR | advisory | applied: `--repo` |
+| 1 | `--where` says `no` for a squash merge or unreadable forge | MINOR | confirmed | applied: `yes` on merged state, `unknown` |
+| 1 | drift formula undefined | MINOR | confirmed | applied: merge-base formula |
+| 1 | renderer edit for `deployed:` breaks purity | MINOR | confirmed | applied: dropped from M2-W14 |
+| 1 | model types the Impact line and frontmatter copy | MINOR | advisory | applied: `--plan --record` |
+| 1 | unreachable origin reads as `fail` | MINOR | advisory | applied: exit 7, goal exit 2 |
+| 1 | runtime evidence a proxy | MINOR | confirmed | applied: measured 55 s |
+| 1 | test file per id, slug, sanitising, absolute path in description | NIT | confirmed / advisory | applied |
+| 1 | digitally-core holds no vault-guard hooks | MAJOR | confirmed | applied: verified-state line corrected |
+| 2 | `pm-plan.sh set` turns a `table_set` refusal into exit 1 "has no row" | MAJOR | confirmed | applied: `cmd_set` refuses the newline, T31 in `pm-plan.bats` |
+| 2 | clones without `refs/remotes/origin/HEAD` read as origin unreadable | MAJOR | confirmed | applied: `ls-remote --symref` fallback |
+| 2 | no outcome for a repo without `pr_targets` | MAJOR | confirmed | applied: exit 0, `evidence: <sha>` |
+| 2 | no outcome for a session plan with no pinned keys | MAJOR | confirmed | applied: exit 1 `config (unpinned)` |
+| 2 | `--continue` commit refused by `pre-commit` would abort the resolution | MAJOR | confirmed | applied: exit 6 keeping the index |
+| 2 | `--continue` scope over the remaining targets undefined | MAJOR | confirmed | applied: runs the rest, lists every URL |
+| 2 | `--where <session plan>` has no source at pickup | MAJOR | confirmed | applied: `--where <master>#<id>` |
+| 2 | `pr-config.sh` exit 2 collides with the token exit | MINOR | confirmed | applied: no exit 2 in the library |
+| 2 | standalone session has no id or evidence row | MINOR | advisory | applied: frontmatter `slug`, completion report |
+| 2 | worktree path shared by same-named repos | MINOR | advisory | applied: common git dir check |
+| 2 | merge refused before it starts has no class | MINOR | confirmed | applied: exit 6 naming the files |
+| 2 | §4.1 has no action per session-branch exit | MINOR | advisory | applied: one action per exit |
+
 
 ## M2 test design
 
 The generators did not run for M2: the dossier was written at planning and both rounds' proposed tests were folded into it as cases and T31–T38.
+
+## M2 code review
+
+Round 1: Reviewers: correctness, security, architect and quality.
+Round 2: Reviewer: one combined verifier of the round-1 fixes; all 18 hold.
+
+| round | finding | severity | grounding | disposition |
+|---|---|---|---|---|
+| 1 | §4.1 exit 3 asks for a pathspec commit git refuses during a merge; the rerun then stops on a dirty tree | MAJOR | confirmed | applied: `session-branch.sh` concludes a resolved merge itself; §4.1 says stage and rerun |
+| 1 | a dependency's repo matched by path string, so a symlink or linked worktree skipped every merge | MAJOR | confirmed | applied: compare `--git-common-dir` |
+| 1 | a `branch:` value starting with `-` reached `git fetch` as `--upload-pack` | MAJOR | confirmed | applied: `pr_refname_ok` and full `refs/heads/` refs |
+| 1 | `{branch}` pattern pushed before the collision check | MAJOR | confirmed | applied: every collision checked before the first push |
+| 1 | approval Impact named the checked-out base branch | MAJOR | confirmed | applied: a protected branch prints `the session branch` |
+| 1 | unauthenticated `gh` passed the token check and pushed first | MINOR | confirmed | applied: `gh auth status` |
+| 1 | `&` in a branch name expanded under bash 5.2 `patsub_replacement` | MINOR | confirmed | applied: quoted replacement |
+| 1 | `--where` read `no` or `unknown` where the forge said merged | MINOR | confirmed | applied: forge asked whenever git says not landed |
+| 1 | relative `XDG_STATE_HOME` or `HOME` put the worktree inside the repo | MINOR | confirmed | applied: relative XDG ignored, relative HOME refused |
+| 1 | FIFO, control characters and a symlinked `~/.keys` passed the token check | MINOR | confirmed | applied: regular file, token alphabet, no symlinked root |
+| 1 | `pr_setup_command` unpinned | NIT | advisory | applied: pinned with the other keys |
+| 1 | BBQL backslash, unvalidated Bitbucket path, curl globbing | NIT | advisory | applied |
+| 1 | merge classification written twice | MINOR | confirmed | applied: `pr_merge` in `lib/pr-config.sh` |
+| 1 | row readers in the key reader | MINOR | advisory | applied: `master_row`, `evidence_field` in `lib/master-check.sh` |
+| 1 | push rule forbade the vault push | MINOR | advisory | applied: scoped to the code repo |
+| 1 | two homes for the pin step in `/v-team` | MINOR | confirmed | applied: Step 4 links §(g) |
+| 1 | unrelated branch leaked git's exit 128 | NIT | advisory | applied: merge-base checked once, exit 1 |
+| 1 | `ls-remote` unreachable read as absent | NIT | advisory | applied: exit 7 |
+| 1 | `brief_of` and `realp` repeated from `pm-plan.sh` | MINOR | confirmed | rejected: one-line helpers; a shared library for them adds more than it removes |
+| 2 | a resolved merge on a protected branch or detached HEAD was concluded by `session-branch.sh` | MINOR | confirmed | applied: concludes only on an unprotected branch |
+| 2 | a relative `repo` cell resolved against the working directory, and an unreadable one skipped the merge | MINOR | confirmed | applied: `master_repo_path` shared with `lib/master-check.sh`; an unreadable repo exits 2 |
+
+
+## M2 testing
+
+### Round 1
+
+Writers: two, on `deliver.bats` and on every other file. Reviewers: test behaviour with edge cases, and assertions with flakiness. Coverage and mutation unmeasured: no check plugin is declared. Every kept test failed against a seeded break.
+
+| finding | label | disposition |
+|---|---|---|
+| 17 seeded breaks survived: protected cut name, force push, two-line token, setup command run and pin, draft, missing dependency branch, `doing` dependency, colon in the collision prefix, drift boundary, non-numeric drift, mode 400, exit 7, orphan branch, refusing `qg`, unknown `--continue` target, unreadable `--where` tip, pickup `--where` line | missing-test | round 2 |
+| the `mcd_ran` cache untested | missing-test | round 2 |
+| `qg` found on the host PATH; gh stub accepts any subcommand; three config cases assert only the exit code; T29 one test for eleven cases | weak-test | round 2 |
+| empty `XDG_STATE_HOME` refused in the plan, ignored in the code | — | plan row corrected to the XDG behaviour |
+| `set +x` in `fp_curl`; the ancestor check after `--continue` | equivalent: the token never sits in a variable or argument; a merge commit always has the session tip as a parent | recorded |
+
+No flake in 3 runs of each changed file, also under `--network none`.
+
+### Round 2
+
+Writers: the same two groups. Every round-1 missing-test and weak-test item now has a test that fails against its seeded break. No production bug surfaced. The `prod` branch case keeps a name only `pr_protected` guards, because an ordinary name with an emptied list delivers by design. Stop: coverage and mutation are unmeasured and every kept test passed the per-test gate.

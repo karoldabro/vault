@@ -54,6 +54,12 @@ authoritative. The two modes exclude each other — see `INSTALL.md`.
 2. **`~/vault/_global/config.md`** → `vault_home`, the global default chosen at install.
 3. **Built-in default** `~/vault/<slug>/`, slug from `coupled-groups.md` or the repo basename.
 
+**Pull request token** — `~/vault/_global/config.md` key `pr_token.<host>/<workspace>`, for example
+`pr_token.bitbucket.org/godigitally: ~/.keys/digitally/bitbucket-pr.token`, names the file
+`bin/deliver.sh` sends to Bitbucket Cloud as a bearer token. The operator writes it; no script does. The
+file must resolve under `~/.keys/`, be owned by the operator, have mode 400 or 600 and hold one line.
+GitHub needs no key: `gh` uses its own login.
+
 `VAULT.md` is optional, sits at the repo root, and templates from
 `$VAULT_FRAMEWORK_PATH/templates/VAULT.md`. Every command reads its five sections once at start
 (`01-analyze.md` §1.4) and carries them forward. Unknown keys are ignored; no `VAULT.md` means every

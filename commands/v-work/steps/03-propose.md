@@ -246,7 +246,9 @@ brief, even when everything else is dropped:
 - for a plan with `session_of`, the master's goal line in the form of `commands/v-pm.md` Step 4.
 
 **Never ask for approval without the `Impact` line.** Approving a change means authorizing that blast
-radius; a summary that hides it converts the gate into a rubber stamp.
+radius; a summary that hides it converts the gate into a rubber stamp. Run
+`$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --plan --record <plan>` and copy its `Impact:` line into
+the `Impact` line: it pins the targets the close pushes to.
 
 ### Layer 2 — to the plan artifact (not printed)
 

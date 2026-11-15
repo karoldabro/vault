@@ -85,6 +85,11 @@ if [ -r "${GATE_VAULT_ROOT}/lib/master-check.sh" ]; then
 fi
 
 # `cmd_goal`: the sessions of an opted-in master plan own every case of the operator's goal.
+if [ -r "${GATE_VAULT_ROOT}/lib/pr-config.sh" ]; then
+    # shellcheck source=../lib/pr-config.sh
+    . "${GATE_VAULT_ROOT}/lib/pr-config.sh"
+fi
+
 if [ -r "${GATE_VAULT_ROOT}/lib/goal-check.sh" ]; then
     # shellcheck source=../lib/goal-check.sh
     . "${GATE_VAULT_ROOT}/lib/goal-check.sh"
@@ -605,6 +610,11 @@ cmd_config() {
                 refuse "${key} is marked absent with no reason"
         fi
     done
+
+    if command -v pr_targets_parse >/dev/null 2>&1 && val=$(pr_value "$vm" pr_targets); then
+        local err
+        err=$(pr_targets_parse "$val" 2>&1 >/dev/null) || refuse "VAULT.md pr_targets is malformed: ${err#pr-config: }"
+    fi
 
     plugin_keys "$vm"
 }

@@ -205,6 +205,8 @@ cmd_set() {
         col=${assign%%=*}
         [ "$col" != "$assign" ] || die "set takes <column>=<value>, got '$assign'"
         [ "$col" != id ] || die "set cannot change a row's id"
+        # One table cell holds one line; a newline would keep only the first line and drop the rest.
+        case "$assign" in *$'\n'*) die "set refuses a value holding a newline in column '$col'; join the parts with '; '" ;; esac
     done
     exec 9<"$PLAN"; flock 9
     header=$(table_header "$PLAN" '## Sessions' || true)

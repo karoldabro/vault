@@ -136,7 +136,8 @@ in one line; never require opening it to decide.
 - any stated safe-default assumption, so it can still be corrected here.
 
 **Never present an option without its consequence, and never ask for approval without the `Impact`
-line** — approving authorizes everything it touches.
+line** — approving authorizes everything it touches. The `Impact` line carries the `Impact:` line
+that `03-propose-loop.md` §(g) printed.
 
 - Approval ("looks good", "go", "yes", "approved") → Step 5
 - Feedback → revise the plan (re-loop if needed), present again

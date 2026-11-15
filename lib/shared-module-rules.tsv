@@ -39,7 +39,7 @@ ground first	critic-panel.md §(a)
 (default|hard max).{0,20}(3|5).{0,20}(critics|agents)	personas/_resolution.md §2, referenced by critic-panel.md §(b)
 ask everything.{0,20}(up front|in the first exchange).{0,40}never	elicitation.md
 do not invent a third	elicitation.md
-leave pushing to the operator	v-work 05-commit-capture.md §5.1
+push the code repo only through `?bin/deliver\.sh	v-work 05-commit-capture.md §5.1
 commit with a pathspec	vault-sync.md §2 + scripts/staging-hook.sh
 never raw git against a vault	vault-sync.md
 declared (values|identifiers) are consumed	bin/gate.sh readers
