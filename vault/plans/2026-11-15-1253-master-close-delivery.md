@@ -70,7 +70,7 @@ Repairs `vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-promp
 | runtime estimate | 4 min | `tests/run.sh tests/unit/human-plan.bats` took 8.9 s on 2026-11-15 with the image built; four `tests/run.sh` runs, one per bats file, plus four host commands; an image build adds about 2 min |
 | failure paths | 5 | the bats tests stub `gh` and `curl`, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (`~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79`); G-3 is decided by step text, so only G-11 and G-14 prove the model followed it; G-10 and G-13 pass only after the operator merges `vault-pr-config` (`## Open & deferred` row 3), after M3 and M5 close |
 | goal script | checks/master-close-delivery-goal.sh | |
-| baseline | | |
+| baseline | 2026-11-15 exit 1 | `checks/master-close-delivery-goal.sh` |
 | last run | | |
 
 ## Goal cases
