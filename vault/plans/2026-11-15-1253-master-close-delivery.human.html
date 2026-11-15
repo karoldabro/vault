@@ -1,0 +1,210 @@
+<title>2026-11-15-1253-master-close-delivery — plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+</style>
+
+<main>
+<h1>2026-11-15-1253-master-close-delivery — plan</h1>
+<h2>Task</h2>
+<p>Closing a session of a master plan needs no operator prompt after approval. The close re-renders the master plan's operator page from <code>plan.md</code> and republishes it to the same link. The close also opens one pull request per environment the repo declares. For each target it cuts a branch from that target and merges the session branch into it. It resolves conflicts, pushes, and opens or reuses the pull request. A session in such a repo starts its own branch from the base branch, so there is always a session branch to deliver.</p>
+<p>Five sessions. M1 builds the master page renderer and the close-time republish. M2 builds the session branch and the per-environment pull requests. M3 applies both to device-tests and its device-sync-tests page. M5 onboards digitally-core with its three targets. M4 puts the device-sync-tests plan under the goal checks, which closes the first report.</p>
+<p>Repairs <code>vault/reports/2026-11-07-1401-plan-state-and-delivery-need-manual-prompts.md</code>, and closes <code>vault/reports/2026-11-07-1400-plans-pass-gates-without-reaching-the-goal.md</code> by applying its built checks to the plan it was found on.</p>
+<h2>Checks you run yourself</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>criterion</th><th>check</th></tr>
+</thead>
+<tbody>
+<tr><td>C7</td><td>WHEN the first device-sync-tests session approved on plugin <code>1.19.0</code>, and the first digitally-core session, close THE SYSTEM SHALL change the page at their <code>human_plan</code> link and open their pull requests with no operator prompt after approval</td><td>no-command: a published Artifact and a forge pull request are seen by the operator. Fails when the operator had to ask for either</td></tr>
+</tbody>
+</table>
+</div>
+<h2>Goal fit</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>field</th><th>value</th><th>evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>goal</td><td>C0</td><td><code>checks/master-close-delivery-goal.sh</code></td></tr>
+<tr><td>runtime limit</td><td>10 min</td><td>operator default for one framework test run</td></tr>
+<tr><td>runtime estimate</td><td>4 min</td><td><code>tests/run.sh tests/unit/human-plan.bats</code> took 8.9 s on 2026-11-15 with the image built; three bats files through <code>tests/run.sh</code> plus four host commands; an image build adds about 2 min</td></tr>
+<tr><td>failure paths</td><td>4</td><td>the bats tests stub <code>gh</code> and <code>curl</code>, so a real Bitbucket rejection first shows in G-14 and C7; M3 and M5 cannot open pull requests without the operator's token row; M4 waits on the runtime-limit row, and an honest full-tier estimate over 70 min refuses C6 (<code>~/vault/digitally-core/plans/device-sync-tests/plan.md:75-79</code>); G-3 is decided by step text, so only G-13 and G-14 prove the model followed it</td></tr>
+<tr><td>goal script</td><td>checks/master-close-delivery-goal.sh</td><td></td></tr>
+<tr><td>baseline</td><td></td><td></td></tr>
+<tr><td>last run</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<h2>Goal cases</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>case</th><th>count</th><th>owner</th><th>status</th></tr>
+</thead>
+<tbody>
+<tr><td>G-1</td><td>master page renders</td><td>1</td><td>M1</td><td>todo</td></tr>
+<tr><td>G-2</td><td>stale master page refused</td><td>1</td><td>M1</td><td>todo</td></tr>
+<tr><td>G-3</td><td>close republishes master page</td><td>1</td><td>M1</td><td>todo</td></tr>
+<tr><td>G-4</td><td>one pull request per target</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-5</td><td>conflict stops and resumes</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-6</td><td>rerun opens no second pull request</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-7</td><td>close writes pull request links</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-8</td><td>session branch cut from base</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-9</td><td>protected branch names refused</td><td>1</td><td>M2</td><td>todo</td></tr>
+<tr><td>G-10</td><td>device-tests main target planned</td><td>1</td><td>M3</td><td>todo</td></tr>
+<tr><td>G-11</td><td>device-sync-tests page fresh at artifact link</td><td>1</td><td>M3</td><td>todo</td></tr>
+<tr><td>G-12</td><td>device-sync-tests goal tables pass</td><td>1</td><td>M4</td><td>todo</td></tr>
+<tr><td>G-13</td><td>digitally-core three targets planned</td><td>1</td><td>M5</td><td>todo</td></tr>
+<tr><td>G-14</td><td>live close needed no prompt</td><td>1</td><td>operator</td><td>todo</td></tr>
+</tbody>
+</table>
+</div>
+<h2>Sessions</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>scope</th><th>depends</th></tr>
+</thead>
+<tbody>
+<tr><td>M1</td><td>master page renderer, stale check and close republish: M1-W1 to M1-W15, criteria C1, C2</td><td></td></tr>
+<tr><td>M2</td><td>session branch, per-target pull requests and where each session landed: M2-W1 to M2-W14, criteria C3, C4</td><td>M1</td></tr>
+<tr><td>M3</td><td>device-tests targets and the device-sync-tests page: M3-W1 to M3-W5, criteria C5, C7; split: other repo</td><td>M1, M2</td></tr>
+<tr><td>M4</td><td>device-sync-tests goal tables: M4-W1 to M4-W3, criterion C6; split: outside wait</td><td></td></tr>
+<tr><td>M5</td><td>onboard digitally-core with three targets: M5-W1, M5-W2, criteria C8, C7; split: other repo</td><td>M2</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="mermaid">
+flowchart TD
+    M1["M1 master page renderer, stale check and close"]
+    M2["M2 session branch, per-target pull requests and"]
+    M3["M3 device-tests targets and the device-sync-tests"]
+    M4["M4 device-sync-tests goal tables: M4-W1 to M4-W3,"]
+    M5["M5 onboard digitally-core with three targets:"]
+    M1 --> M2
+    M1 --> M3
+    M2 --> M3
+    M2 --> M5
+</pre>
+<h2>Cross-session contracts</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>contract</th><th>produced by</th><th>consumed by</th><th>shape</th></tr>
+</thead>
+<tbody>
+<tr><td>C-1</td><td>master page renderer and its check</td><td>M1</td><td>M2, M3</td><td><code>bin/render-master.sh &lt;plan&gt; [--stdout]</code> writes <code>plan.human.html</code>; <code>bin/gate.sh human &lt;plan&gt;</code> refuses a stale page of a master holding <code>human_plan</code>; close §5.1b republishes by URL</td></tr>
+<tr><td>C-2</td><td>per-target delivery</td><td>M2</td><td>M3, M5</td><td><code>VAULT.md</code> keys <code>pr_base</code>, <code>pr_targets: &lt;target&gt;=&lt;pattern&gt;, ...</code> with <code>{branch}</code>, <code>pr_setup_command</code>, <code>pr_drift_warn</code>; <code>~/vault/_global/config.md</code> key <code>pr_token.&lt;host&gt;/&lt;workspace&gt;</code>; <code>bin/deliver.sh &lt;repo&gt; [&lt;branch&gt;] --session &lt;session plan&gt; [--continue &lt;target&gt;] [--plan]</code> prints <code>deliver: branch &lt;name&gt;</code> and <code>deliver: &lt;target&gt; &lt;url&gt;</code>; exits 0–6 as M2-W1</td></tr>
+</tbody>
+</table>
+</div>
+<h2>File tree</h2>
+<pre><code>
+commands/_shared/master-page.md                 new, M1 contract for the master page
+commands/_shared/human-plan.md                  existing, M1 gate order for master pages
+lib/master-render.sh                            new, M1 renderer functions
+bin/render-master.sh                            new, M1 CLI
+lib/human-check.sh                              existing, M1 stale check for master pages
+commands/v-work/steps/05-commit-capture.md      existing, M2 delivery at the end of §5.1, M1 §5.1b republish
+commands/v-pm/steps/05-capture.md               existing, M1 first publish
+templates/feature-plan.md                       existing, M1 human_plan key
+templates/master-plan.md                        existing, M1 human_plan rule line
+commands/v-work/steps/04-execute.md             existing, M2 session branch from pr_base
+commands/_shared/feature-pickup.md              existing, M2 session branch at claim
+vault-guide.md                                  existing, M2 pr_token global key
+bin/deliver.sh                                  new, M2 per-target branches and pull requests
+lib/forge-pr.sh                                 new, M2 forge calls
+templates/VAULT.md                              existing, M2 pr_base, pr_targets, pr_setup_command, pr_drift_warn
+bin/gate.sh                                     existing, M2 config check of pr_targets
+commands/v-team.md                              existing, M2 Impact line
+commands/v-work/steps/03-propose.md             existing, M2 Impact line
+commands/v-pm.md                                existing, M2 Impact line
+lib/shared-module-rules.tsv                     existing, M2 push rule
+vault/check-budget.md                           existing, M2 push rule row
+vault/architecture/session-gates.md             existing, M1 human row
+tests/fixtures/master-page/plan.md              new, M1
+tests/fixtures/master-page/briefs/S1-a.md       new, M1
+tests/fixtures/master-page/briefs/S2-b.md       new, M1
+tests/unit/master-page.bats                     new, M1
+tests/unit/deliver.bats                         new, M2
+tests/unit/v-work.bats                          existing
+tests/unit/v-pm.bats                            existing
+tests/unit/v-team.bats                          existing
+tests/unit/gate.bats                            existing
+checks/master-close-delivery-goal.sh            new, M1
+checks/master-close-delivery-C1.sh              new, M1
+checks/master-close-delivery-C2.sh              new, M1
+checks/master-close-delivery-C3.sh              new, M2
+checks/master-close-delivery-C4.sh              new, M2
+checks/master-close-delivery-C5.sh              new, M3
+checks/master-close-delivery-C6.sh              new, M4
+checks/master-close-delivery-C8.sh              new, M5
+.claude-plugin/plugin.json                      existing, 1.18.0 then 1.19.0
+</code></pre>
+<h2>Data flow</h2>
+<pre class="mermaid">
+flowchart LR
+    C["session close"] -->|"commit sha"| D["bin/deliver.sh"]
+    V["origin pr_base VAULT.md"] -->|"targets, patterns"| D
+    K["global config pr_token"] -->|"token file path"| F
+    D -->|"cut, merge, push"| O["origin target branches"]
+    D -->|"source, target"| F["lib/forge-pr.sh"]
+    F -->|"pull request url"| D
+    D -->|"deliver lines"| R["pm-plan.sh set evidence"]
+    R -->|"pushed plan.md"| M["bin/render-master.sh"]
+    M -->|"plan.human.html"| P["Artifact publish to human_plan"]
+    M -->|"fresh render"| G["gate.sh human"]
+</pre>
+<h2>Interfaces</h2>
+<ul>
+<li><code>bin/render-master.sh.render(plan: path, stdout: flag): exit 0 written, 2 unreadable</code></li>
+<li><code>lib/master-render.sh.master_render(plan: path, stdout: int): HTML on stdout or file</code>, throws <code>die on unreadable plan</code></li>
+<li><code>bin/gate.sh.human(plan: path): `human: ok &lt;page&gt;`, a note, or `REFUSED human &lt;plan&gt;:` lines</code></li>
+<li><code>bin/deliver.sh.deliver(repo: path, branch: string, session: path, continue: string, plan: flag): `deliver: &lt;target&gt; &lt;url&gt;` lines; exit 0 opened, 1 config or protected name, 2 token, 3 conflict, 4 push refused, 5 gated push, 6 merge hook</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_find(platform: string, host: string, path: string, source: string, target: string): url or empty</code></li>
+<li><code>lib/forge-pr.sh.forge_pr_open(platform: string, host: string, path: string, source: string, target: string, title: string): url; exit 1 on a forge error</code></li>
+</ul>
+<p class="source">Full plan: <code>2026-11-15-1253-master-close-delivery.md</code> · architecture spec: <code>2026-11-15-1253-master-close-delivery.arch.md</code></p>
+</main>
