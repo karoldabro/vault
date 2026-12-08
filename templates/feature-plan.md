@@ -37,7 +37,7 @@ tags: [plan, feature-plan]
 |----|-----------|----------|---------|----------|
 
 ## Goal fit
-<!-- Field rules: templates/master-plan.md `## Goal fit`. Intake writes `goal` and `runtime limit`;
+<!-- Field rules: templates/master-plan.md `## Goal fit`. Intake writes `goal`, and `runtime limit` as 15 min `derived` unless the operator named one;
      the planning panel fills the rest from the goal-fit reviewer. -->
 
 | field | value | evidence |

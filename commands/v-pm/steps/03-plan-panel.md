@@ -57,6 +57,12 @@ path, such as `checks/<feature>-goal.sh`, and put writing that script in the `##
 session that first builds the goal command: the script holds the real arguments and the repo the
 command runs in.
 
+**Runtime over a derived limit.** An estimate at or under `runtime limit` needs nobody. When the
+goal-fit reviewer's estimate exceeds a limit with evidence `derived`, ask the operator once:
+`The goal check takes about <estimate>, over the default limit of <limit>. Accept <estimate> as the
+limit, or cut the goal?` An accepted estimate becomes the limit with evidence `operator`; a cut goal
+goes back to intake's goal line. An estimate over an `operator` limit is cut, or the operator raises it.
+
 ## (c) Seat the panel
 Select reviewers with `$VAULT_FRAMEWORK_PATH/personas/_resolution.md` §2.3, capped by the tier
 (`personas/_shared/planning/README.md` `## Scale tiers`). Spawn them in parallel, one message, each as

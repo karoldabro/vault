@@ -389,9 +389,12 @@ teardown() {
 }
 
 
-@test "T14: intake asks for the goal and runtime limit, the template opts in, and step 4 prints the goal line" {
+@test "T14: intake asks for the goal, derives the runtime limit, the template opts in, and step 4 prints the goal line" {
     grep -q '^\*\*The goal\.\*\*' "${STEPS}/01-intake.md"
-    grep -q 'runtime limit' "${STEPS}/01-intake.md"
+    grep -qF '`runtime limit` as `15 min` with evidence `derived`' "${STEPS}/01-intake.md"
+    grep -qF 'Never ask the operator for a runtime limit' "${STEPS}/01-intake.md"
+    ! grep -q 'How long may one run' "${STEPS}/01-intake.md"
+    grep -qF 'over the default limit of <limit>' "${STEPS}/03-plan-panel.md"
     grep -q '^goal_fit: required' "${VAULT_ROOT}/templates/feature-plan.md"
     grep -q '^## Goal fit$' "${VAULT_ROOT}/templates/feature-plan.md"
     grep -q '^## Goal cases$' "${VAULT_ROOT}/templates/feature-plan.md"

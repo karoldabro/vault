@@ -23,8 +23,9 @@
                         in the criterion text, and its first word is no document path (.md .json
                         .yaml .yml .csv .txt). With a `how` column the row reads `command`; with a
                         `kind` column it reads `delivery`.
-     runtime limit    — value: `<number> min` or `<number> h`, set by the operator at intake: the most
-                        one run of the goal command, with the runs it needs first, may take.
+     runtime limit    — value: `<number> min` or `<number> h`: the most one run of the goal command,
+                        with the runs it needs first, may take. evidence: `derived` for the 15 min
+                        default intake writes, or `operator` for a limit the operator set.
      runtime estimate — value: same form. evidence: where the estimate comes from (a measured run, a
                         per-case time times the case count). An estimate over the limit is refused;
                         cut the goal or raise the limit, and say which in `## Open & deferred`.

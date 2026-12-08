@@ -110,9 +110,9 @@ cmd_goal() {
     fi
 
     lim=$(goal_field "$file" 'runtime limit' value); est=$(goal_field "$file" 'runtime estimate' value)
-    if ! ml=$(goal_minutes "$lim"); then goal_refuse "$file" "runtime limit '$lim' is not <number> min or <number> h; ask the operator for it" 'runtime limit'
+    if ! ml=$(goal_minutes "$lim"); then goal_refuse "$file" "runtime limit '$lim' is not <number> min or <number> h; write the 15 min default with evidence derived" 'runtime limit'
     elif ! me=$(goal_minutes "$est"); then goal_refuse "$file" "runtime estimate '$est' is not <number> min or <number> h" 'runtime estimate'
-    elif awk -v e="$me" -v l="$ml" 'BEGIN { exit !(e + 0 > l + 0) }'; then goal_refuse "$file" "runtime estimate $est is over the limit $lim; cut the goal or have the operator raise the limit" 'runtime estimate'
+    elif awk -v e="$me" -v l="$ml" 'BEGIN { exit !(e + 0 > l + 0) }'; then goal_refuse "$file" "runtime estimate $est is over the limit $lim; cut the goal, or ask the operator to accept the estimate as the limit" 'runtime estimate'
     fi
     [ -n "$(goal_field "$file" 'runtime estimate' evidence)" ] || goal_refuse "$file" "runtime estimate names no source" 'runtime estimate'
 

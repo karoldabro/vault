@@ -42,13 +42,14 @@ its `<observable>` names that command in backticks. Send exactly this, filled in
 
 ```
 Which line means the need is met? Drafted: <SC id> — WHEN <trigger> THE SYSTEM SHALL <observable naming `<command>`>.
-How long may one run of `<command>` take, including the runs it needs first? Reply in minutes or hours.
-Reply "yes" with a limit, or give your own line and limit.
+Reply "yes", or give your own line.
 ```
 
-Repeat the ask until both are answered; a missing limit is refused like a missing criterion, never
-defaulted. Write the answers into the plan's `## Goal fit` rows `goal` and `runtime limit`;
-`templates/master-plan.md` owns the field rules.
+Repeat the ask until the goal is answered. Never ask the operator for a runtime limit: write
+`runtime limit` as `15 min` with evidence `derived`. When the operator names a limit unasked, write it
+with evidence `operator`. Write both rows into the plan's `## Goal fit`; `templates/master-plan.md`
+owns the field rules, and `03-plan-panel.md` asks the operator only when the estimate exceeds a
+derived limit.
 
 ## 1.3 Definition of done
 The plan carries four default lines, DD-1 to DD-4, from `$VAULT_FRAMEWORK_PATH/templates/feature-plan.md`:

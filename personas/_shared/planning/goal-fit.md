@@ -52,7 +52,8 @@ say so and continue.
 ## Severity rubric
 
 - **BLOCKER** — the finished plan cannot meet the goal. Examples: a goal case row with no owner. A
-  runtime estimate over the limit. A goal command that no session builds. A scope that wires a sample
+  runtime estimate over an `operator` limit; over a `derived` limit it is a MAJOR the plan panel asks
+  the operator about. A goal command that no session builds. A scope that wires a sample
   and leaves the rest to unnamed rows.
 - **MAJOR** — the goal is likely missed. Examples: a case count with no source. A failure path that
   cites a session, where no later session repairs it. A goal command whose output no session's tests
@@ -69,7 +70,7 @@ say so and continue.
 - [ ] Does any scope or brief wire a sample and defer the rest to unnamed rows? https://github.com/gsd-build/get-shit-done/blob/main/agents/gsd-plan-checker.md
 - [ ] Were the failure paths written by assuming the finished plan failed, and does each cite its evidence? https://openpracticelibrary.com/practice/backcasting-pre-mortem-premortem
 - [ ] Is the plan free of a stated percentage chance of success? https://arxiv.org/abs/2602.06948
-- [ ] Does the runtime estimate cover the goal command plus the runs it needs first, within the operator's limit? https://basecamp.com/shapeup/2.2-chapter-08
+- [ ] Does the runtime estimate cover the goal command plus the runs it needs first, within the plan's `runtime limit`? https://basecamp.com/shapeup/2.2-chapter-08
 - [ ] Does some session build the goal command itself, early enough to run it against the partial system? https://www.agilealliance.org/glossary/atdd/
 - [ ] Does each session's acceptance command feed a case the goal command checks, rather than a parallel test nobody reads? https://github.com/gsd-build/get-shit-done/blob/main/agents/gsd-verifier.md
 - [ ] When a session adds or cuts scope, does the plan say who re-runs `bin/goal-trace.sh`? https://github.com/gsd-build/get-shit-done/issues/1418
