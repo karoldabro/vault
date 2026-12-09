@@ -405,11 +405,14 @@ human_render() {
     raw="$tmp/plan.md"; specraw="$tmp/spec.md"
     tr -d '\r' < "$plan" > "$raw"
 
+    # A plan without arch_spec renders from the plan alone; `gate.sh arch` refuses it where the repo
+    # declares an arch_profile.
     as=$(arch_fm_value "$raw" arch_spec)
-    [ -n "$as" ] || die "plan names no arch_spec"
-    if [[ $as == /* ]]; then spec=$as; else spec="$(dirname "$plan")/$as"; fi
-    [ -f "$spec" ] && [ -r "$spec" ] || die "arch_spec names a file that does not exist: $as"
-    tr -d '\r' < "$spec" > "$specraw"
+    if [ -n "$as" ]; then
+        if [[ $as == /* ]]; then spec=$as; else spec="$(dirname "$plan")/$as"; fi
+        [ -f "$spec" ] && [ -r "$spec" ] || die "arch_spec names a file that does not exist: $as"
+        tr -d '\r' < "$spec" > "$specraw"
+    fi
     [ "$fmt" != md ] || md=1
 
     human_title_h1 "$raw" "$plan" "$tmp" "$fmt"
@@ -421,14 +424,16 @@ human_render() {
     [ "$rc" -ne 3 ] || die "plan has no text under ## Task"
     [ "$rc" -ne 4 ] || die "templates/human-plan-sections.tsv names an unknown mode"
     [ "$rc" -eq 0 ] || die "the renderer failed on $plan"
-    awk -v MD="$md" -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/spec.awk" "$specraw" \
-        >> "$tmp/body.html" || rc=$?
-    [ "$rc" -ne 4 ] || die "templates/human-plan-sections.tsv names an unknown mode"
-    [ "$rc" -eq 0 ] || die "the renderer failed on $spec"
+    if [ -n "$as" ]; then
+        awk -v MD="$md" -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/spec.awk" "$specraw" \
+            >> "$tmp/body.html" || rc=$?
+        [ "$rc" -ne 4 ] || die "templates/human-plan-sections.tsv names an unknown mode"
+        [ "$rc" -eq 0 ] || die "the renderer failed on $spec"
+    fi
     printf '%s\n%s\n' "$(basename "$plan")" "$as" > "$tmp/footer.txt"
-    printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'NR == 1 { p = $0 } NR == 2 { print "<p class=\"source\">Full plan: <code>" esc(p) "</code> · architecture spec: <code>" esc($0) "</code></p>" }' > "$tmp/footer.awk"
+    printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'NR == 1 { p = $0 } NR == 2 { s = ($0 == "") ? "" : " · architecture spec: <code>" esc($0) "</code>"; print "<p class=\"source\">Full plan: <code>" esc(p) "</code>" s "</p>" }' > "$tmp/footer.awk"
     if [ "$fmt" = md ]; then
-        awk 'NR == 1 { p = $0 } NR == 2 { print "Full plan: `" p "` · architecture spec: `" $0 "`" }' "$tmp/footer.txt" >> "$tmp/body.html"
+        awk 'NR == 1 { p = $0 } NR == 2 { print "Full plan: `" p "`" (($0 == "") ? "" : " · architecture spec: `" $0 "`") }' "$tmp/footer.txt" >> "$tmp/body.html"
         human_assemble_md "$tmp" "$plan" "$to_stdout"; return 0
     fi
     awk -f "$tmp/footer.awk" "$tmp/footer.txt" >> "$tmp/body.html"

@@ -455,3 +455,14 @@ hosts() {
     run render --format pdf
     [ "$status" -eq 2 ]
 }
+
+@test "render: a plan that names no arch_spec renders from the plan alone, in both formats" {
+    stage
+    sed '/^arch_spec:/d' "${PLAN}" > "${TMP}/noarch.md"; cp "${TMP}/noarch.md" "${PLAN}"
+    render --format md --stdout > "${TMP}/page.md"
+    grep -qxF '# fixture — plan' "${TMP}/page.md"
+    grep -qxF 'Full plan: `plan.md`' "${TMP}/page.md"
+    absent 'architecture spec' "${TMP}/page.md"
+    render --stdout > "${TMP}/page.html"
+    grep -qF '<p class="source">Full plan: <code>plan.md</code></p>' "${TMP}/page.html"
+}
