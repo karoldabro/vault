@@ -56,7 +56,7 @@ the goal criterion is narrowed with the operator; it never stays unowned. Name t
 path from the plan's checks root, the git top level of the plan's folder. When the vault lives in the
 code repo, the path is `vault/plans/checks/<feature>-goal.sh`; otherwise `checks/<feature>-goal.sh`.
 Put writing that script in the `## Left to do` of the session that first builds the goal command: the
-script holds the real arguments and the repo the command runs in.
+script holds the real arguments and the repo the command runs in. When `FACTORY_RUN_ID` is set, write the script yourself in this step instead: no factory session may write the plan's folder.
 
 **Runtime over a derived limit.** An estimate at or under `runtime limit` needs nobody. When the
 goal-fit reviewer's estimate exceeds a limit with evidence `derived`, ask the operator once:
