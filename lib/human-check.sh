@@ -5,9 +5,43 @@
 # implements it and states none of it again.
 #
 # It uses these from gate.sh, lib/arch-check.sh and lib/master-check.sh: GATE_VAULT_ROOT, violations,
-# die, note, arch_fm_value, arch_fm_has, arch_cleanup, master_page_kind.
+# die, note, arch_fm_value, arch_fm_has, arch_cleanup, master_page_kind, vault_key.
 
 HUMAN_TMP=""
+HUMAN_PROBLEM=""
+
+# human_config: the global config file that lists human_plan_hosts. VAULT_HOME redirects it in a test.
+human_config() { printf '%s/_global/config.md' "${VAULT_HOME:-$HOME/vault}"; }
+
+# human_host_listed <host>: true when human_plan_hosts names the host, ignoring case. The value is a
+# list split on commas and spaces, with optional brackets and quotes.
+human_host_listed() {
+    local want v h hosts
+    want=${1,,}
+    v=$(vault_key "$(human_config)" human_plan_hosts) || return 1
+    v=${v#[}; v=${v%]}
+    read -ra hosts <<<"${v//[,\"\']/ }"
+    for h in "${hosts[@]}"; do [ "${h,,}" = "$want" ] && return 0; done
+    return 1
+}
+
+# human_plan_ok <value> <page name>: true when human_plan takes the value. Otherwise HUMAN_PROBLEM holds
+# the refusal text. Rule: commands/_shared/human-plan.md `## Gate order` step 4.
+human_plan_ok() {
+    local hp=$1 name=$2 id rest host
+    HUMAN_PROBLEM="human_plan must be an https://claude.ai/artifact/<id> URL, an http(s) URL on a host in human_plan_hosts, or file:<page name>"
+    case "$hp" in
+        https://claude.ai/artifact/*) id=${hp#https://claude.ai/artifact/}; [[ $id =~ ^[A-Za-z0-9]+$ ]] && return 0 ;;
+        file:*)                       [ "${hp#file:}" = "$name" ] && return 0 ;;
+        http://*|https://*)
+            rest=${hp#*://}; host=${rest%%[/?#]*}
+            [[ $host =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ && ! $hp =~ [[:space:]] ]] || return 1
+            host=${host%%:*}
+            human_host_listed "$host" && return 0
+            HUMAN_PROBLEM="human_plan host $host is not listed in human_plan_hosts of $(human_config)" ;;
+    esac
+    return 1
+}
 
 human_cleanup() { [ -z "$HUMAN_TMP" ] || rm -rf "$HUMAN_TMP"; }
 
@@ -27,7 +61,7 @@ human_first_diff() {
 
 # cmd_human <plan> [--repo <root>]
 cmd_human() {
-    local plan="" repo="" raw kind hp id page name fresh n ok=0 render
+    local plan="" repo="" raw kind hp page name fresh n render
     while [ $# -gt 0 ]; do
         case "$1" in
             --repo) [ -z "$repo" ] || die "--repo given twice"
@@ -57,13 +91,7 @@ cmd_human() {
     name=$(basename "$page")
 
     if [ -z "$hp" ]; then human_refuse "$plan" "plan names no human_plan"; return 0; fi
-    case "$hp" in
-        https://claude.ai/artifact/*) id=${hp#https://claude.ai/artifact/}; [[ $id =~ ^[A-Za-z0-9]+$ ]] && ok=1 ;;
-        file:*)                       [ "${hp#file:}" = "$name" ] && ok=1 ;;
-    esac
-    if [ "$ok" != 1 ]; then
-        human_refuse "$plan" "human_plan must be an https://claude.ai/artifact/<id> URL or file:<page name>"; return 0
-    fi
+    if ! human_plan_ok "$hp" "$name"; then human_refuse "$plan" "$HUMAN_PROBLEM"; return 0; fi
     if [ ! -f "$page" ]; then human_refuse "$plan" "human page is missing: $page"; return 0; fi
 
     fresh="$HUMAN_TMP/fresh.html"

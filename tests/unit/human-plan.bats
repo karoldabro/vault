@@ -402,3 +402,56 @@ vbscript:x' "${SPEC}"
     [[ "$output" == *"arch: ok"* ]]
     [[ "$output" == *"human: ok"* ]]
 }
+
+# hosts <value> — a global config under ${TMP}/vh whose human_plan_hosts is the value; VAULT_HOME points
+# the gate at it, so the real ~/vault/_global/config.md is never read.
+hosts() {
+    mkdir -p "${TMP}/vh/_global"
+    printf -- '---\ntype: machine-config\n---\n\n## config\nhuman_plan_hosts: %s\n' "$1" > "${TMP}/vh/_global/config.md"
+    export VAULT_HOME="${TMP}/vh"
+}
+
+@test "human: an http URL on a host human_plan_hosts lists passes, and the same URL is refused naming the host when it is absent" {
+    stage; render
+    sed "s|^human_plan:.*|human_plan: http://affine.local/workspace/w1/d1|" "${FX}/human/plan.md" > "${PLAN}"
+    export VAULT_HOME="${TMP}/no-config"
+    run human
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"human_plan host affine.local is not listed in human_plan_hosts"* ]]
+    hosts 'other.lan, affine.local'
+    run human
+    [ "$status" -eq 0 ]
+    [ "$output" = "human: ok ${PAGE}" ]
+    hosts 'other.lan'
+    run human
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"host affine.local is not listed"* ]]
+    hosts 'affine.local'
+    for v in "http://affine.local@evil.com/x" "http://evil.com/affine.local"; do
+        sed "s|^human_plan:.*|human_plan: ${v}|" "${FX}/human/plan.md" > "${PLAN}"
+        run human; [ "$status" -eq 1 ]; [[ "$output" == *"human_plan"* ]]
+    done
+    sed "s|^human_plan:.*|human_plan: https://affine.local:3010/w/d|" "${FX}/human/plan.md" > "${PLAN}"
+    run human; [ "$status" -eq 0 ]
+    printf 'stale\n' >> "${PAGE}"
+    run human; [ "$status" -eq 1 ]; [[ "$output" == *"human page is stale"* ]]
+}
+
+@test "render: --format md prints the html page's blocks in the same order as markdown, and equals the golden md" {
+    stage
+    render --format md --stdout > "${TMP}/page.md"
+    cmp "${TMP}/page.md" "${FX}/human/expected.md"
+    [ ! -e "${TMP}/plans/plan.human.md" ]
+    render --stdout > "${TMP}/page.html"
+    diff <(sed -n 's|^<h2>\(.*\)</h2>$|\1|p' "${TMP}/page.html" | sed 's/&amp;/\&/g') <(sed -n 's/^## //p' "${TMP}/page.md")
+    grep -qxF '# fixture — plan' "${TMP}/page.md"
+    grep -qxF '| S2 | second | S1 |' "${TMP}/page.md"
+    grep -qxF '```mermaid' "${TMP}/page.md"
+    grep -qxF '    S1 --> S2' "${TMP}/page.md"
+    grep -qxF -- '- needs the operator: approve the fixture.' "${TMP}/page.md"
+    for t in '<h2>' '<table' '<pre' 'nothing else' 'kwfixture' 'Decisions'; do absent "$t" "${TMP}/page.md"; done
+    render --format md
+    cmp "${TMP}/plans/plan.human.md" "${FX}/human/expected.md"
+    run render --format pdf
+    [ "$status" -eq 2 ]
+}

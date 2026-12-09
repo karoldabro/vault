@@ -62,6 +62,8 @@ multi-repo plan, `contracts.md`.
   `session_of: <absolute plan path>#<id>` into the session plan.
 
 ## 0.4a Goal baseline — a plan with `goal_fit: required` only
+Skip this step when `FACTORY_RUN_ID` is set: the factory records the baseline itself.
+
 While the `baseline` row of the plan's `## Goal fit` is empty, record the first goal run. The run can
 take up to the plan's runtime limit, so start it as a background Bash call (`run_in_background`) and
 wait for its exit notification; a foreground call dies after 10 minutes.

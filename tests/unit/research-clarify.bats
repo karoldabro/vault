@@ -19,17 +19,21 @@ setup() {
     grep -qi 'clarify'               "${PROPOSE}"
     grep -q  'AskUserQuestion'       "${PROPOSE}"
     grep -qi 'assumption'            "${PROPOSE}"
-    # only plan-changing doubts warrant a question — not busywork
-    grep -qi 'plan-changing\|would change the design' "${PROPOSE}"
+    # only a doubt whose answer hits an owner topic warrants a question — not busywork
+    grep -qi 'hits an owner topic' "${PROPOSE}"
 }
 
-@test "clarify gate hard-blocks on a fork with no safe default (always waits)" {
-    grep -qi 'do not paper over\|don.t paper over\|paper over real ambiguity' "${PROPOSE}"
-    # a plan-changing fork with no safe default HALTS until the user answers — never guessed
+@test "clarify gate hard-blocks on an owner question (always waits) and settles the rest as recorded defaults" {
+    # an owner question HALTS until the user answers — never guessed
     grep -qi 'always waits\|halts the lifecycle\|wait for the answer' "${PROPOSE}"
-    grep -qi 'unanswered fork\|never fall back to a guess' "${PROPOSE}"
-    # stated safe-default assumptions are still surfaced at the approval gate
+    grep -qi 'unanswered owner question' "${PROPOSE}"
+    # every other doubt is decided and recorded, and the defaults are still surfaced at the approval gate
+    grep -qi 'record the default' "${PROPOSE}"
     grep -qi 'flag.*approval gate\|approval gate' "${PROPOSE}"
+    # the topic list is stated once, in the shared module, and only referenced here
+    grep -qF 'commands/_shared/owner-topics.md' "${PROPOSE}"
+    [ "$(grep -c '^| `[a-z_]*` |' "${VAULT_ROOT}/commands/_shared/owner-topics.md")" -eq 12 ]
+    if grep -q 'public_contract' "${PROPOSE}"; then echo "owner-topic list restated in ${PROPOSE}"; return 1; fi
 }
 
 @test "shared PROPOSE has an external-research gate (§3a.0b) with the anti-hallucination framing" {
@@ -78,7 +82,7 @@ setup() {
 
 @test "clarify gate has an ask-gate that decides WHETHER to ask, not just how" {
     grep -qi 'ask gate\|whether to ask'                  "${PROPOSE}"
-    grep -qi 'changes what actually gets built'          "${PROPOSE}"
+    grep -qi 'answer would hit an owner topic'           "${PROPOSE}"
     # naming each option's consequence is the precondition for asking at all
     grep -qi 'cannot name the consequence'               "${PROPOSE}"
     # question shape

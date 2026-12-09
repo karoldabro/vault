@@ -6,8 +6,9 @@ reads before approving. A script writes the page from the plan and the spec. A m
 
 ## Call and output
 
-`bin/render-human.sh <plan> [--repo <root>] [--stdout]` writes the page beside the plan. With
-`--stdout` it prints the same bytes and writes nothing. `--repo` is accepted so `bin/gate.sh human` can
+`bin/render-human.sh <plan> [--repo <root>] [--stdout] [--format html|md]` writes the page beside the
+plan. With `--stdout` it prints the same bytes and writes nothing. `--format md` writes
+`<plan name>.human.md` instead, for a markdown host: § Markdown output. `--repo` is accepted so `bin/gate.sh human` can
 pass it on; the page does not depend on it. Exit 2 means the plan is unreadable, has no text under
 `## Task`, a file the renderer needs is missing, or the section list names an unknown mode.
 
@@ -69,6 +70,16 @@ Constructs that render: table, bullet list, numbered list, paragraph, bold, code
 indented bullet is an item of the same flat list. Any other line renders as an escaped paragraph.
 `\|` in a cell is one pipe. A kept Sessions table with a `depends` column is followed by its graph.
 
+## Markdown output
+
+`--format md` keeps the blocks, their order and every mode of the HTML page. The title is a `# ` line,
+each block heading a `## ` line, and a `###` heading stays `###`. Prose, bullets, numbered items, code
+spans and bold pass through as written. A table is a markdown table of the kept columns, with each `|`
+in a cell written as `\|`. A mermaid block, the session graph and the `er` diagram are each a
+` ```mermaid ` fence, and another kept fence is a plain ` ``` ` fence. The footer is one line. The
+mermaid line filter of § Escaping applies; HTML escaping does not. Outside a fence, blank lines collapse
+to one. The gate never checks the markdown page.
+
 ## Escaping
 
 - Cells and prose escape `&`, `<` and `>`. A code span becomes `<code>` and `**x**` becomes
@@ -101,8 +112,12 @@ newline. The same plan and spec give the same bytes on every `awk`.
    note `<plan> names no human_plan, so its master page is not checked`, exit 0. The kinds are in
    `commands/_shared/master-page.md`; the renderer of step 6 follows the kind.
 3. `human_plan` is empty: refuse.
-4. `human_plan` is neither `https://claude.ai/artifact/<id>` with an id of letters and digits, nor
-   `file:` followed by the page's file name: refuse.
+4. `human_plan` is none of `https://claude.ai/artifact/<id>` with an id of letters and digits, an
+   `http://` or `https://` URL whose host is listed in `human_plan_hosts`, and `file:` followed by the
+   page's file name: refuse. `human_plan_hosts` is a key of `~/vault/_global/config.md`, or of
+   `$VAULT_HOME/_global/config.md` when `VAULT_HOME` is set. Its value lists host names, split on commas
+   or spaces and matched without case. A port is allowed; a URL with a user part is refused. A URL on a
+   listed host is checked like an artifact URL: only its shape and the local page.
 5. The page is missing: refuse.
 6. A fresh render, compared with `cmp` against the page, differs: refuse. The renderer failing is exit 2.
 
@@ -112,7 +127,8 @@ to stderr.
 | defect | `<problem>` text |
 |--------|------------------|
 | step 3 | plan names no human_plan |
-| step 4 | human_plan must be an https://claude.ai/artifact/`<id>` URL or file:`<page name>` |
+| step 4 | human_plan must be an https://claude.ai/artifact/`<id>` URL, an http(s) URL on a host in human_plan_hosts, or file:`<page name>` |
+| step 4, an unlisted host | human_plan host `<host>` is not listed in human_plan_hosts of `<config path>` |
 | step 5 | human page is missing: `<path>` |
 | step 6 | human page is stale: first difference at line `<N>` |
 
@@ -126,7 +142,7 @@ runs in the main session, never in a subagent, because only the main session hol
    no `human_plan` key: nothing is rendered, published or pushed. `/v-pm` capture writes the key.
 2. Run `bin/vault-sync.sh pull <vault>`. On a failure, say so in one line and go on with the local plan.
 3. Run `bin/gate.sh human <plan>`. Exit 0 with an artifact URL in `human_plan` means the published page
-   is current: stop. Otherwise render with the kind's renderer, `bin/render-master.sh <plan>` or
+   is current: stop. Exit 0 with a URL on a listed host means another tool publishes that page: stop. Otherwise render with the kind's renderer, `bin/render-master.sh <plan>` or
    `bin/render-human.sh <plan>`. A renderer exit 2: report its line and stop.
 4. Load the `artifact-design` skill.
 5. `human_plan` is an `https://claude.ai/artifact/` URL: call the Artifact tool with `action: read` on
@@ -138,7 +154,7 @@ runs in the main session, never in a subagent, because only the main session hol
    intent `other`, then publish the page file without `url`.
 7. Run `bin/render-master.sh <plan> --record <value>` for every kind. The value is the URL step 6
    returned, the URL already held, or `file:<page name>` after a failed publish or with no Artifact
-   tool. A failed publish also gets one line to the operator. The next run retries a `file:` value,
+   tool. `--record` takes the values step 4 of § Gate order takes. A failed publish also gets one line to the operator. The next run retries a `file:` value,
    and a kept URL whose publish failed is published by the next close that changes the plan. `--record`
    also adds `*.human.html merge=union` to the plan folder's `.gitattributes`, so two closes never
    conflict on a page; a union-merged page stays stale until the next run renders it again.
@@ -148,5 +164,6 @@ runs in the main session, never in a subagent, because only the main session hol
 
 ## What the gate does not prove
 
-It does not compare the published Artifact with the local page, and a URL proves only its shape. A
+It does not compare the published Artifact, or a page on a listed host, with the local page, and a URL
+proves only its shape. A
 page opened as a local file shows diagrams as source text, because the page holds no script.

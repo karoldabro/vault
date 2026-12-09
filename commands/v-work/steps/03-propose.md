@@ -27,22 +27,17 @@ expensive mistake in the lifecycle. Before §3a.1:
    compat — anything the ANALYZE restatement + LOAD CONTEXT did not settle.
 3. **Route each doubt:**
    - Answerable from vault / code / §3a.0b research → **answer it yourself**; don't ask.
-   - Would change the design **and** has no safe default → **ask the user** via `AskUserQuestion` and
-     **wait for the answer** (batch all such questions into one call; lead each with a recommended
-     option). Do not design, draft, or proceed past an unanswered fork.
-   - Has an obvious safe default → state the default explicitly and proceed.
-4. Do **not** paper over real ambiguity by guessing. When a direction or technology choice is genuinely
-   open, ask — a question is cheaper than a wrong plan. Equally, don't manufacture questions whose
-   answers are already in context or obvious; only genuine, plan-changing doubts warrant one.
+   - One of its answers hits an owner topic → **ask the user** via `AskUserQuestion` and **wait for the
+     answer** (batch all such questions into one call; lead each with a recommended option). Do not
+     design, draft, or proceed past an unanswered owner question.
+   - Every other doubt → decide it and record the default, as the owner-topic rule says.
 
 #### The ask gate — decide *whether* to ask before deciding *how*
 
-Ask only when **both** hold:
-1. the answer changes what actually gets built, **and**
-2. you cannot settle it yourself from the vault, the code, or §3a.0b research.
-
-Otherwise state your default and move on. **If you cannot name the consequence of each option, you
-do not understand the choice well enough to ask about it** — go find out, then ask or decide.
+Ask only when an answer would hit an owner topic. The topics and the rule for settling every other
+question are in `$VAULT_FRAMEWORK_PATH/commands/_shared/owner-topics.md`.
+**If you cannot name the consequence of each option, you do not understand the choice well enough to
+ask about it** — go find out, then ask or decide.
 
 #### How to shape the question (full rules: `_shared/communication.md`)
 
@@ -58,10 +53,9 @@ do not understand the choice well enough to ask about it** — go find out, then
 A badly framed question does not come back as "I don't know" — it comes back as a confident wrong
 answer that is indistinguishable from a real decision. That is worse than not asking.
 
-**A plan-changing question with no safe default halts the lifecycle** — the clarify gate **always waits**
-for the user; never fall back to a guess on a fork that by definition has no safe default. (Doubts that
-*did* have a safe default never reach this gate — they were stated and passed in step 3.) Those stated
-safe defaults are still **flagged at the approval gate** so they can be corrected there.
+**An owner question halts the lifecycle** — the clarify gate **always waits** for the user. Doubts that
+hit no owner topic never reach this gate; they were decided in step 3. Those recorded defaults are still
+**flagged at the approval gate** so they can be corrected there.
 
 ### 3a.0b External research (ground the design; reduce hallucination)
 

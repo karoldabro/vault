@@ -119,8 +119,7 @@ END {
 master_record() {
     local plan=$1 val=$2 ga page
     page=$(basename "${plan%.md}.human.html")
-    [[ $val =~ ^https://claude\.ai/artifact/[A-Za-z0-9]+$ ]] || [ "$val" = "file:$page" ] ||
-        die "--record takes https://claude.ai/artifact/<id> or file:$page, got '$val'"
+    human_plan_ok "$val" "$page" || die "--record refused '$val': $HUMAN_PROBLEM"
     frontmatter_put "$plan" human_plan "$val" || die "$plan has no frontmatter"
     ga="$(dirname "$plan")/.gitattributes"
     grep -qxF '*.human.html merge=union' "$ga" 2>/dev/null || printf '*.human.html merge=union\n' >> "$ga"

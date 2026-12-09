@@ -12,8 +12,8 @@ order and the publish routine (`## Publish`). This file owns what differs.
 `bin/render-master.sh <plan> [--stdout]` writes `plan.human.html` beside the plan. With `--stdout` it
 prints the same bytes and writes nothing. `bin/render-master.sh <plan> --kind` prints the kind of page
 the plan gets: `master`, `human` or `none`. `bin/render-master.sh <plan> --record <value>` writes
-`human_plan` and the `.gitattributes` line of `human-plan.md` `## Publish`; it takes only an artifact
-URL or `file:<page name>`. Exit 2 means the plan is unreadable, is no `/v-pm` master, has an empty
+`human_plan` and the `.gitattributes` line of `human-plan.md` `## Publish`; it takes the values
+`human-plan.md` § Gate order step 4 takes. Exit 2 means the plan is unreadable, is no `/v-pm` master, has an empty
 `## Sessions` table, `bin/pm-plan.sh order` refused it, or `--record` got another value.
 
 ## Which plans get a master page
@@ -24,7 +24,7 @@ URL or `file:<page name>`. Exit 2 means the plan is unreadable, is no `/v-pm` ma
 |------|------|
 | names an `arch_spec` | `human`: `bin/render-human.sh` writes its page |
 | frontmatter `tags`, an inline list, hold the token `feature-plan`, and `## Sessions` holds a row | `master` |
-| the same, with an `https://claude.ai/artifact/` `human_plan` and no `plan.human.html` beside it | `none`: another tool owns that page |
+| the same, with an `https://claude.ai/artifact/` URL or a URL on a listed host in `human_plan` and no `plan.human.html` beside it | `none`: another tool owns that page |
 | any other plan, a `/v-team` master without `arch_spec` included | `none` |
 
 ## Page structure
@@ -65,5 +65,5 @@ stale until the next close republishes it.
 
 ## What the kind rule does not catch
 
-A master linked to an artifact URL whose `plan.human.html` was deleted reads `none`, so
+A master linked to an artifact URL, or a URL on a listed host, whose `plan.human.html` was deleted reads `none`, so
 `bin/gate.sh human` passes it silently. Restore the page with `bin/render-master.sh <plan>`.

@@ -52,3 +52,4 @@ a .?done.? row shows no more of its brief	master-page.md Page structure
 a repo registry is read only under	probe-kit.md Registry
 an auditor reads rows\. it adds none	plan-probes.md Auditors
 refuses? a session whose dependenc(y|ies) (is|are) not .?done	feature-pickup.md §0.2
+a plan question reaches the operator only when one of its answers	owner-topics.md

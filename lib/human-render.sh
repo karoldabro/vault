@@ -94,6 +94,8 @@ function cells(line, arr,   s, n, i) {
 }
 function want(name) { return colsel == "*" || index(" " tolower(colsel) " ", " " tolower(name) " ") > 0 }
 function emit(s) { OUT = OUT s "\n" }
+# mdc: a markdown table cell, its pipes escaped again.
+function mdc(s) { return subst(s, "|", "\\|") }
 function tok(s,   out, i, c, ok) {
     ok = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_"
     out = ""
@@ -131,20 +133,20 @@ function strip_params(ln,   out, i, c, inq, d, prev) {
 function flush_para() {
     if (para == "") return
     if (mode == "task" && index(para, "Keywords:") > 0) { para = substr(para, 1, index(para, "Keywords:") - 1); sub(/[ \t]+$/, "", para) }
-    if (para != "" && keep_item(para)) { emit("<p>" inline(para) "</p>"); shown++ }
+    if (para != "" && keep_item(para)) { emit(MD ? para "\n" : "<p>" inline(para) "</p>"); shown++ }
     para = ""
 }
 function flush_item() {
     if (item == "") return
     if (keep_item(item)) {
-        if (kind != "" && !lopen) { emit("<" kind ">"); lopen = 1 }
-        emit("<li>" inline(item) "</li>"); shown++
+        if (kind != "" && !lopen) { if (!MD) emit("<" kind ">"); lopen = 1 }
+        emit(MD ? ((kind == "ol") ? "1. " : "- ") item : "<li>" inline(item) "</li>"); shown++
     }
     item = ""
 }
-function close_list() { flush_item(); if (kind != "" && lopen) emit("</" kind ">"); kind = ""; lopen = 0 }
+function close_list() { flush_item(); if (kind != "" && lopen) emit(MD ? "" : "</" kind ">"); kind = ""; lopen = 0 }
 function emit_graph(   i, j, n, d, id, key, sc, lbl, dep, seen, node) {
-    emit("<pre class=\"mermaid\">")
+    emit(MD ? "```mermaid" : "<pre class=\"mermaid\">")
     emit("flowchart TD")
     split("", node)
     for (i = 1; i <= gn; i++) {
@@ -169,11 +171,11 @@ function emit_graph(   i, j, n, d, id, key, sc, lbl, dep, seen, node) {
             emit("    " safe_id(d) " --> " safe_id(id))
         }
     }
-    emit("</pre>")
+    emit(MD ? "```\n" : "</pre>")
 }
 function close_table() {
     if (!tbl) return
-    if (topen) { emit("</tbody>"); emit("</table>"); emit("</div>") }
+    if (topen) { if (MD) emit(""); else { emit("</tbody>"); emit("</table>"); emit("</div>") } }
     tbl = 0; topen = 0
     if (tolower(secname) == "sessions" && gdcol > 0 && gicol > 0 && gn > 0) emit_graph()
 }
@@ -182,7 +184,7 @@ function table_row(line,   n, i, s, cn, want_c, mc) {
     n = cells(line, C)
     if (!tbl) {
         tbl = 1; tstage = 1; topen = 0; nh = n; gn = 0; gicol = 0; gscol = 0; gdcol = 0; mcol = 0
-        thead = "<tr>"
+        thead = "<tr>"; mh = "|"; ms = "|"
         cn = split(mcols, want_c, "|")
         for (i = 1; i <= n; i++) {
             H[i] = tolower(C[i])
@@ -190,7 +192,7 @@ function table_row(line,   n, i, s, cn, want_c, mc) {
             if (H[i] == "id") gicol = i
             if (H[i] == "scope") gscol = i
             if (H[i] == "depends") gdcol = i
-            if (sel[i]) thead = thead "<th>" esc(C[i]) "</th>"
+            if (sel[i]) { thead = thead "<th>" esc(C[i]) "</th>"; mh = mh " " mdc(C[i]) " |"; ms = ms " --- |" }
         }
         for (mc = 1; mc <= cn && !mcol; mc++) for (i = 1; i <= n; i++) if (H[i] == tolower(want_c[mc])) { mcol = i; break }
         thead = thead "</tr>"
@@ -206,10 +208,14 @@ function table_row(line,   n, i, s, cn, want_c, mc) {
         if (mcol > 0) { if (!hasword(C[mcol])) return }
         else if (!hasword(line)) return
     }
-    if (!topen) { emit("<div class=\"scroll\">"); emit("<table>"); emit("<thead>"); emit(thead); emit("</thead>"); emit("<tbody>"); topen = 1 }
-    s = "<tr>"
-    for (i = 1; i <= ((n > nh) ? n : nh); i++) if (i > nh || sel[i]) s = s "<td>" inline(C[i]) "</td>"
-    emit(s "</tr>"); shown++
+    if (!topen) {
+        if (MD) { emit(mh); emit(ms) }
+        else { emit("<div class=\"scroll\">"); emit("<table>"); emit("<thead>"); emit(thead); emit("</thead>"); emit("<tbody>") }
+        topen = 1
+    }
+    s = MD ? "|" : "<tr>"
+    for (i = 1; i <= ((n > nh) ? n : nh); i++) if (i > nh || sel[i]) s = s (MD ? " " mdc(C[i]) " |" : "<td>" inline(C[i]) "</td>")
+    emit(MD ? s : s "</tr>"); shown++
     if (gicol > 0 && gdcol > 0) {
         gn++; gid[gn] = C[gicol]; gdep[gn] = C[gdcol]
         gscope[gn] = (gscol > 0) ? C[gscol] : ""
@@ -227,21 +233,29 @@ function er_row(n,   t, k, r) {
 }
 function er_emit(   i, j, t) {
     if (ne == 0) { if (HW != "") { OUT = OUT HW; shown++ }; return }
-    emit("<pre class=\"mermaid\">"); emit("erDiagram")
+    emit(MD ? "```mermaid" : "<pre class=\"mermaid\">"); emit("erDiagram")
     for (i = 1; i <= nrel; i++) emit(rel[i])
     for (i = 1; i <= ne; i++) {
         t = entn[i]; emit("    " t " {")
         for (j = 1; j <= natt[t]; j++) emit(att[t, j])
         emit("    }")
     }
-    emit("</pre>"); shown++
+    emit(MD ? "```\n" : "</pre>"); shown++
 }
 function sig_row(n,   p, s, th) {
     p = trim(colval("params")); if (p == "-") p = ""
     s = colval("interface") "." colval("method") "(" p "): " colval("returns")
     th = trim(colval("throws"))
-    if (!sopen) { emit("<ul>"); sopen = 1 }
-    emit("<li><code>" esc(s) "</code>" ((th != "" && th != "-") ? ", throws <code>" esc(th) "</code>" : "") "</li>"); shown++
+    if (!sopen) { if (!MD) emit("<ul>"); sopen = 1 }
+    if (MD) emit("- `" s "`" ((th != "" && th != "-") ? ", throws `" th "`" : ""))
+    else emit("<li><code>" esc(s) "</code>" ((th != "" && th != "-") ? ", throws <code>" esc(th) "</code>" : "") "</li>")
+    shown++
+}
+# close_fence: end an open fence of kind f; 3 is a dropped fence and prints nothing.
+function close_fence(f) {
+    if (f == 1) emit(MD ? "```\n" : "</pre>")
+    else if (f == 2) emit(MD ? "```\n" : "</code></pre>")
+    else if (f == 4) HW = HW (MD ? "```\n\n" : "</pre>\n")
 }
 # block: render lines L[1..NL] under `mode` into OUT. Mermaid blocks always render, except in er mode.
 function block(   i, ln, t, fence) {
@@ -250,22 +264,22 @@ function block(   i, ln, t, fence) {
     for (i = 1; i <= NL; i++) {
         ln = L[i]
         if (fence) {
-            if (ln ~ /^```/) { if (fence == 1) emit("</pre>"); else if (fence == 2) emit("</code></pre>"); else if (fence == 4) HW = HW "</pre>\n"; fence = 0; continue }
-            if (fence == 4) { if (!hostile(ln)) HW = HW escm(ln) "\n"; continue }
+            if (ln ~ /^```/) { close_fence(fence); fence = 0; continue }
+            if (fence == 4) { if (!hostile(ln)) HW = HW (MD ? ln : escm(ln)) "\n"; continue }
             if (fence == 1) {
                 if (hostile(ln)) continue
                 if (mode == "labels") ln = strip_params(ln)
-                emit(escm(ln))
-            } else if (fence == 2) emit(esc(ln))
+                emit(MD ? ln : escm(ln))
+            } else if (fence == 2) emit(MD ? ln : esc(ln))
             continue
         }
         if (ln ~ /^```/) {
             flush_all()
             t = trim(substr(ln, 4))
-            if (mode == "er") { if (index(t, "mermaid") == 1 && !skipdiag) { fence = 4; HW = HW "<pre class=\"mermaid\">\n" } else fence = 3 }
-            else if (index(t, "mermaid") == 1) { if (skipdiag) fence = 3; else { fence = 1; emit("<pre class=\"mermaid\">"); shown++ } }
+            if (mode == "er") { if (index(t, "mermaid") == 1 && !skipdiag) { fence = 4; HW = HW (MD ? "```mermaid" : "<pre class=\"mermaid\">") "\n" } else fence = 3 }
+            else if (index(t, "mermaid") == 1) { if (skipdiag) fence = 3; else { fence = 1; emit(MD ? "```mermaid" : "<pre class=\"mermaid\">"); shown++ } }
             else if (mode == "diagrams" || mode == "match") fence = 3
-            else { fence = 2; emit("<pre><code>"); shown++ }
+            else { fence = 2; emit(MD ? "```" : "<pre><code>"); shown++ }
             continue
         }
         if (mode == "diagrams") continue
@@ -273,7 +287,7 @@ function block(   i, ln, t, fence) {
         if (ln ~ /^\|/) { flush_para(); close_list(); table_row(ln); continue }
         close_table()
         if (mode == "er" || mode == "signatures") continue
-        if (ln ~ /^###+ /) { flush_all(); if (mode != "match") { emit("<h3>" inline(substr(ln, index(ln, " ") + 1)) "</h3>"); shown++ }; continue }
+        if (ln ~ /^###+ /) { flush_all(); if (mode != "match") { emit(MD ? "### " substr(ln, index(ln, " ") + 1) "\n" : "<h3>" inline(substr(ln, index(ln, " ") + 1)) "</h3>"); shown++ }; continue }
         if (ln ~ /^[ \t]*[-*][ \t]+/) {
             flush_para()
             if (kind != "ul") { close_list(); kind = "ul" }
@@ -290,11 +304,9 @@ function block(   i, ln, t, fence) {
         close_list()
         para = (para == "") ? trim(ln) : para " " trim(ln)
     }
-    if (fence == 1) emit("</pre>")
-    else if (fence == 2) emit("</code></pre>")
-    else if (fence == 4) HW = HW "</pre>\n"
+    close_fence(fence)
     flush_all()
-    if (sopen) emit("</ul>")
+    if (sopen) emit(MD ? "" : "</ul>")
     if (mode == "er") er_emit()
 }
 # section: render one block under a TSV row and print it with its heading when it shows anything.
@@ -305,7 +317,7 @@ function section(heading, m,   f, n) {
     if (mode != "all" && mode != "task" && mode != "match" && mode != "er" && mode != "signatures" && mode != "labels" && mode != "diagrams") { print "unknown mode " m " for " secname > "/dev/stderr"; exit 4 }
     OUT = ""; shown = 0
     block()
-    if (shown > 0) { print "<h2>" esc(heading) "</h2>"; printf "%s", OUT }
+    if (shown > 0) { if (MD) print "## " heading "\n"; else print "<h2>" esc(heading) "</h2>"; printf "%s", OUT }
 }
 function load_tsv(src,   l, f, n) {
     while ((getline l < SECTSV) > 0) {
@@ -381,9 +393,9 @@ $0 == "<!--BODY-->" { while ((getline l < BODYFILE) > 0) print l; close(BODYFILE
 }
 '
 
-# human_render <plan> <repo> <stdout 0|1>
+# human_render <plan> <repo> <stdout 0|1> [html|md]
 human_render() {
-    local plan=$1 repo=$2 to_stdout=$3 tmp raw specraw spec as title page rc
+    local plan=$1 repo=$2 to_stdout=$3 fmt=${4:-html} tmp raw specraw spec as title page rc md=""
     { [ -f "$plan" ] && [ -r "$plan" ]; } || die "cannot read: $plan"
     [ -r "$GATE_VAULT_ROOT/templates/human-plan.html" ] || die "missing: templates/human-plan.html"
     [ -r "$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" ] || die "missing: templates/human-plan-sections.tsv"
@@ -398,34 +410,52 @@ human_render() {
     if [[ $as == /* ]]; then spec=$as; else spec="$(dirname "$plan")/$as"; fi
     [ -f "$spec" ] && [ -r "$spec" ] || die "arch_spec names a file that does not exist: $as"
     tr -d '\r' < "$spec" > "$specraw"
+    [ "$fmt" != md ] || md=1
 
-
-    human_title_h1 "$raw" "$plan" "$tmp"
+    human_title_h1 "$raw" "$plan" "$tmp" "$fmt"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_PLAN" > "$tmp/plan.awk"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" "$HUMAN_AWK_SPEC" > "$tmp/spec.awk"
     rc=0
-    awk -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/plan.awk" "$raw" \
+    awk -v MD="$md" -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/plan.awk" "$raw" \
         >> "$tmp/body.html" || rc=$?
     [ "$rc" -ne 3 ] || die "plan has no text under ## Task"
     [ "$rc" -ne 4 ] || die "templates/human-plan-sections.tsv names an unknown mode"
     [ "$rc" -eq 0 ] || die "the renderer failed on $plan"
-    awk -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/spec.awk" "$specraw" \
+    awk -v MD="$md" -v SECTSV="$GATE_VAULT_ROOT/templates/human-plan-sections.tsv" -f "$tmp/spec.awk" "$specraw" \
         >> "$tmp/body.html" || rc=$?
     [ "$rc" -ne 4 ] || die "templates/human-plan-sections.tsv names an unknown mode"
     [ "$rc" -eq 0 ] || die "the renderer failed on $spec"
     printf '%s\n%s\n' "$(basename "$plan")" "$as" > "$tmp/footer.txt"
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'NR == 1 { p = $0 } NR == 2 { print "<p class=\"source\">Full plan: <code>" esc(p) "</code> · architecture spec: <code>" esc($0) "</code></p>" }' > "$tmp/footer.awk"
+    if [ "$fmt" = md ]; then
+        awk 'NR == 1 { p = $0 } NR == 2 { print "Full plan: `" p "` · architecture spec: `" $0 "`" }' "$tmp/footer.txt" >> "$tmp/body.html"
+        human_assemble_md "$tmp" "$plan" "$to_stdout"; return 0
+    fi
     awk -f "$tmp/footer.awk" "$tmp/footer.txt" >> "$tmp/body.html"
     human_assemble "$tmp" "$GATE_VAULT_ROOT/templates/human-plan.html" "$plan" "$to_stdout"
 }
 
-# human_title_h1 <plan without CR> <plan> <tmp>: write <tmp>/title.txt and start <tmp>/body.html with
-# the <h1>. The title is the plan's first `# ` line, else its file name.
+# human_assemble_md <tmp> <plan> <stdout 0|1>: <tmp>/body.html is markdown here. Outside a fence, a run
+# of blank lines becomes one, and the page starts and ends on text. Prints it or writes <plan>.human.md.
+human_assemble_md() {
+    local tmp=$1 plan=$2 to_stdout=$3
+    awk '
+        /^```/ { f = !f }
+        !f && /^$/ { b = 1; next }
+        { if (b && n) print ""; b = 0; n = 1; print }
+    ' "$tmp/body.html" > "$tmp/page.md"
+    if [ "$to_stdout" = 1 ]; then cat "$tmp/page.md"; else cat "$tmp/page.md" > "${plan%.md}.human.md"; fi
+}
+
+# human_title_h1 <plan without CR> <plan> <tmp> [html|md]: write <tmp>/title.txt and start
+# <tmp>/body.html with the <h1>, or a `# ` line for md. The title is the plan's first `# ` line, else
+# its file name.
 human_title_h1() {
-    local raw=$1 plan=$2 tmp=$3 title
+    local raw=$1 plan=$2 tmp=$3 fmt=${4:-html} title
     title=$(awk "$HUMAN_AWK_TITLE" "$raw")
     [ -n "$title" ] || title=$(basename "$plan" .md)
     printf '%s\n' "$title" > "$tmp/title.txt"
+    if [ "$fmt" = md ]; then printf '# %s\n\n' "$title" > "$tmp/body.html"; return 0; fi
     printf '%s\n%s\n' "$HUMAN_AWK_LIB" 'BEGIN { getline t < TITLEFILE; print "<h1>" esc(t) "</h1>" }' > "$tmp/h1.awk"
     awk -v TITLEFILE="$tmp/title.txt" -f "$tmp/h1.awk" > "$tmp/body.html"
 }

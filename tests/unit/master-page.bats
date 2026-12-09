@@ -437,3 +437,21 @@ human_plan: file:plan.human.html' "${PLAN}"
     [ "$status" -eq 1 ]
     [ "${lines[0]}" = "REFUSED human ${PLAN}: human page is stale: first difference at line $((k + 1))" ]
 }
+
+@test "MCD-T6f: --record takes an http URL on a host human_plan_hosts lists, refuses it naming the host otherwise, and --kind reads none without a page" {
+    stage
+    export VAULT_HOME="${TMP}/vh"
+    run "${RENDER}" "${PLAN}" --record http://affine.local/w/d
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"host affine.local is not listed in human_plan_hosts"* ]]
+    cmp "${PLAN}" "${FX}/plan.md"
+    mkdir -p "${VAULT_HOME}/_global"
+    printf 'human_plan_hosts: affine.local\n' > "${VAULT_HOME}/_global/config.md"
+    run "${RENDER}" "${PLAN}" --record http://affine.local/w/d
+    [ "$status" -eq 0 ]
+    grep -qxF 'human_plan: http://affine.local/w/d' "${PLAN}"
+    [ ! -e "${PAGE}" ]
+    run kind; [ "$output" = none ]
+    render
+    run kind; [ "$output" = master ]
+}

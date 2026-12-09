@@ -263,11 +263,12 @@ master_is_vpm() {
 # `none`. The rule is commands/_shared/master-page.md `## Which plans get a master page`. The copy, when
 # given, is read instead of the plan; the page is always looked for beside the plan.
 master_page_kind() {
-    local plan=$1 src=${2:-$1}
+    local plan=$1 src=${2:-$1} hp
     if [ -n "$(arch_fm_value "$src" arch_spec)" ]; then printf 'human\n'; return 0; fi
     if ! master_is_vpm "$src"; then printf 'none\n'; return 0; fi
-    case "$(arch_fm_value "$src" human_plan)" in
-        https://claude.ai/artifact/*) [ -f "${plan%.md}.human.html" ] || { printf 'none\n'; return 0; } ;;
+    hp=$(arch_fm_value "$src" human_plan)
+    case "$hp" in
+        http://*|https://*) if human_plan_ok "$hp" "" && [ ! -f "${plan%.md}.human.html" ]; then printf 'none\n'; return 0; fi ;;
     esac
     printf 'master\n'
 }

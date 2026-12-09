@@ -60,6 +60,10 @@ authoritative. The two modes exclude each other — see `INSTALL.md`.
 file must resolve under `~/.keys/`, be owned by the operator, have mode 400 or 600 and hold one line.
 GitHub needs no key: `gh` uses its own login.
 
+**Human plan hosts** — `~/vault/_global/config.md` key `human_plan_hosts`, for example
+`human_plan_hosts: affine.local`, lists the hosts whose `http(s)` URLs `human_plan` may hold. The rule is
+`commands/_shared/human-plan.md` § Gate order step 4.
+
 `VAULT.md` is optional, sits at the repo root, and templates from
 `$VAULT_FRAMEWORK_PATH/templates/VAULT.md`. Every command reads its five sections once at start
 (`01-analyze.md` §1.4) and carries them forward. Unknown keys are ignored; no `VAULT.md` means every
