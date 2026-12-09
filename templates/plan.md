@@ -33,8 +33,8 @@ tags: [plan]
 
 ## Open questions
 <!-- Read by `bin/gate.sh clarify`, which refuses while any `blocks: yes` row is still `open`.
-     `blocks` is `yes` only when a different answer changes what actually gets built. Everything
-     else you decide yourself and record — a gate that holds work on trivia stops being used.
+     `blocks` is `yes` only when an answer would hit a topic in commands/_shared/owner-topics.md.
+     Everything else you decide yourself and record — a gate that holds work on trivia stops being used.
      `searched` names the vault paths and commands you ran BEFORE the question reached the operator;
      an empty cell is a refusal, because nobody should answer what the vault already answered.
      `status` is open | answered | defaulted. A `blocks: yes` row may never be `defaulted`.
