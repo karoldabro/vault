@@ -49,7 +49,6 @@ pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font
 <p>Every project vault under <code>~/vault/</code> must have git history and a remote: <code>bin/vault-init.sh</code> refuses to create a vault it cannot back up, <code>bin/vault-remote.sh check</code> lists every vault that lacks either, and <code>~/vault/mistflare</code> gets a repository and a remote. The guard-bash hook lets a repo whose root sits directly under <code>~/vault/</code> push to <code>master</code>, while every code repo stays blocked.</p>
 <h2>Needs your decision</h2>
 <ul>
-<li>needs the operator: merge https://github.com/karoldabro/vault-quality-gates/pull/5, then switch <code>/home/kdabrow/workspace/vault-quality-gates</code> (on the merged <code>docs/php-coverage-suite-speed</code>) to <code>main</code> and pull. Then run <code>checks/vault-repo-backup-SC-4.sh</code>; SC-4 stays open until it exits 0.</li>
 <li>needs the operator: 12 other entries under <code>~/vault/</code> lack git or a remote (list in Verified current state). This plan reports them and fixes none.</li>
 </ul>
 <h2>File tree</h2>

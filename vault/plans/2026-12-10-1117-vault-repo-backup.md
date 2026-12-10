@@ -3,7 +3,7 @@ type: plan
 project: vault
 slug: 2026-12-10-1117-vault-repo-backup
 repos: [vault, vault-quality-gates, ~/vault/mistflare]
-status: approved
+status: executed
 process_record:
 arch_spec: 2026-12-10-1117-vault-repo-backup.arch.md
 human_plan: https://claude.ai/artifact/YR2drUd6kUL8my9hKRUtuE
@@ -25,7 +25,6 @@ Keywords: vault-init, vault-remote, git remote, guard_bash, DEPLOY_BRANCHES, not
 
 ## Open & deferred
 
-- needs the operator: merge https://github.com/karoldabro/vault-quality-gates/pull/5, then switch `/home/kdabrow/workspace/vault-quality-gates` (on the merged `docs/php-coverage-suite-speed`) to `main` and pull. Then run `checks/vault-repo-backup-SC-4.sh`; SC-4 stays open until it exits 0.
 - deferred: 7 framework unit tests fail at `71379f8` before this change: `tests/unit/document-standard.bats`, `plan-probes.bats`, `research-clarify.bats`, `sandbox-probe.bats`, `test-hooks-tools-rename.bats`.
 - accepted: an agent that clones a code repo directly under `~/vault/` can push its `master`. The operator chose the path rule over a committed config key knowing this.
 - needs the operator: 12 other entries under `~/vault/` lack git or a remote (list in Verified current state). This plan reports them and fixes none.
@@ -42,10 +41,10 @@ Keywords: vault-init, vault-remote, git remote, guard_bash, DEPLOY_BRANCHES, not
 
 | id | criterion | kind | how | check | expect | verdict | evidence |
 |----|-----------|------|-----|-------|--------|---------|----------|
-| SC-1 | WHEN `tests/integration/vault-remote.bats` and `tests/integration/vault-init.bats` run THE SYSTEM SHALL pass: `vault-remote.sh check` lists a vault with no git and one with no remote and exits 1, exits 0 when all have both, and `vault-init.sh` without `--remote` or `--create-remote` refuses a global vault and creates nothing | behaviour | command | `checks/vault-repo-backup-SC-1.sh` | 0 | MET | `checks/vault-repo-backup-SC-1.sh` exited 0: `vault-remote.bats` 12/12, `vault-init.bats` 21/21 |
-| SC-2 | WHEN `tests/unit/guard-claude-hooks.bats` runs in `/home/kdabrow/workspace/vault-quality-gates` THE SYSTEM SHALL pass: a gated repo directly under `$HOME/vault/` may push `master`, a gated repo elsewhere or nested deeper is still denied, a symlink under `$HOME/vault/` into a code repo is still denied, and force pushes stay denied in all | behaviour | command | `checks/vault-repo-backup-SC-2.sh` | 0 | MET | `checks/vault-repo-backup-SC-2.sh` exited 0 with `QG_ROOT=/home/kdabrow/workspace/vault-quality-gates-notes-push`; the allow case fails on the old hook |
-| SC-3 | WHEN `bin/vault-remote.sh check` runs on the real `~/vault` THE SYSTEM SHALL not list `mistflare`, and `~/vault/mistflare` HEAD SHALL equal its upstream on GitHub | delivery | command | `checks/vault-repo-backup-SC-3.sh` | 0 | MET | `checks/vault-repo-backup-SC-3.sh` exited 0: `git@github.com:karoldabro/vault.mistflare.git`, commit `1211170`, 67 files, PRIVATE |
-| SC-4 | WHEN guard-bash judges `git push origin master` THE SYSTEM SHALL allow it in `/home/kdabrow/vault/givore` and deny it in `/home/kdabrow/workspace/agent-control` | delivery | command | `checks/vault-repo-backup-SC-4.sh` | 0 | | `checks/vault-repo-backup-SC-4.sh` exits 1 on the live hook (givore denied) and 0 with `QG_ROOT=/home/kdabrow/workspace/vault-quality-gates-notes-push`; due after W12 |
+| SC-1 | WHEN `tests/integration/vault-remote.bats` and `tests/integration/vault-init.bats` run THE SYSTEM SHALL pass: `vault-remote.sh check` lists a vault with no git and one with no remote and exits 1, exits 0 when all have both, and `vault-init.sh` without `--remote` or `--create-remote` refuses a global vault and creates nothing | behaviour | command | `checks/vault-repo-backup-SC-1.sh` | 0 | MET | `checks/vault-repo-backup-SC-1.sh` exited 0 · ok 21 a push that fails exits 1, keeps the local commit and names the attach command |
+| SC-2 | WHEN `tests/unit/guard-claude-hooks.bats` runs in `/home/kdabrow/workspace/vault-quality-gates` THE SYSTEM SHALL pass: a gated repo directly under `$HOME/vault/` may push `master`, a gated repo elsewhere or nested deeper is still denied, a symlink under `$HOME/vault/` into a code repo is still denied, and force pushes stay denied in all | behaviour | command | `checks/vault-repo-backup-SC-2.sh` | 0 | MET | `checks/vault-repo-backup-SC-2.sh` exited 0 · ok 13 guard-edit denies the git dir, husky and gate files in a gated repo only |
+| SC-3 | WHEN `bin/vault-remote.sh check` runs on the real `~/vault` THE SYSTEM SHALL not list `mistflare`, and `~/vault/mistflare` HEAD SHALL equal its upstream on GitHub | delivery | command | `checks/vault-repo-backup-SC-3.sh` | 0 | MET | `checks/vault-repo-backup-SC-3.sh` exited 0 ·   OK  mistflare is backed up at git@github.com:karoldabro/vault.mistflare.git |
+| SC-4 | WHEN guard-bash judges `git push origin master` THE SYSTEM SHALL allow it in `/home/kdabrow/vault/givore` and deny it in `/home/kdabrow/workspace/agent-control` | delivery | command | `checks/vault-repo-backup-SC-4.sh` | 0 | MET | `checks/vault-repo-backup-SC-4.sh` exited 0 ·   OK  /home/kdabrow/vault/givore may push master; /home/kdabrow/workspace/agent-control may not |
 
 ## Definition of done
 
@@ -105,7 +104,7 @@ and does not push `vivi/shared`.
 | W8 | `/home/kdabrow/workspace/vault-quality-gates/tests/unit/guard-claude-hooks.bats` | cases: vault repo allows, nested and outside deny, symlink into a code repo denies, force still denied | Edit | — | SC-2 | `checks/vault-repo-backup-SC-2.sh` | DONE |
 | W10 | `/home/kdabrow/workspace/vault-quality-gates/vault/architecture/guard-agent-hooks.md` | document the exemption beside the deploy-branch rule | Edit | — | SC-2 | doc-lint | DONE |
 | W11 | `/home/kdabrow/vault/mistflare` | `vault-remote.sh attach --create karoldabro/vault.mistflare`: git init, `.gitignore` from `templates/vault.gitignore`, commit, create the private repo, push | Bash | private repo | SC-3 | `checks/vault-repo-backup-SC-3.sh` | DONE |
-| W12 | `/home/kdabrow/workspace/vault-quality-gates` | operator merges https://github.com/karoldabro/vault-quality-gates/pull/5, then switches this checkout from `docs/php-coverage-suite-speed` to `main` and pulls | operator | the live hook runs from this working tree | SC-4 | `checks/vault-repo-backup-SC-4.sh` exits 0 | TODO |
+| W12 | `/home/kdabrow/workspace/vault-quality-gates` | operator merges https://github.com/karoldabro/vault-quality-gates/pull/5, then switches this checkout from `docs/php-coverage-suite-speed` to `main` and pulls | operator | the live hook runs from this working tree | SC-4 | `checks/vault-repo-backup-SC-4.sh` exits 0 | DONE |
 
 ## Sequencing & dependencies
 
