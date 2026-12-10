@@ -18,36 +18,38 @@ install (`$VAULT_FRAMEWORK_PATH`, default `~/workspace/vault`); it is **not** ve
 1. Resolves a project slug from the repo's directory name (override with `--slug`).
 2. Resolves the vault path: global `~/vault/<slug>/` by default, or `<code-repo>/vault/` with `--in-repo`.
    Refuses to overwrite if it already exists.
-3. Creates the vault. Global vaults are their own git repo (main branch); an in-repo vault is tracked by
+3. Refuses (exit 3, nothing written) a vault that would have no remote: a global vault needs `--remote`
+   or `--create-remote`; an in-repo vault needs a code repo that already has a remote.
+4. Creates the vault. Global vaults are their own git repo (main branch); an in-repo vault is tracked by
    the code repo (no nested git repo).
-4. Scaffolds folders: `sessions/`, `decisions/`, `features/`, `indications/`, `processes/`, `architecture/`.
+5. Scaffolds folders: `sessions/`, `decisions/`, `features/`, `indications/`, `processes/`, `architecture/`.
    (`requirements/` — the `/v-pm` business-logic spec category — is **optional / on-demand**: `/v-pm`
    creates it + its `_index.md` on the first single-repo run, so existing vaults need no migration.)
-5. Instantiates `_moc.md`, `_feature-index.md`, `decisions/_inventory.md`, `indications/_index.md`.
-6. Copies `templates/vault.gitignore` to the vault's `.gitignore`.
-7. Writes `<code-repo>/VAULT.md` (from `templates/VAULT.md`) recording `vault_path` + `slug`, unless absent
+6. Instantiates `_moc.md`, `_feature-index.md`, `decisions/_inventory.md`, `indications/_index.md`.
+7. Copies `templates/vault.gitignore` to the vault's `.gitignore`.
+8. Writes `<code-repo>/VAULT.md` (from `templates/VAULT.md`) recording `vault_path` + `slug`, unless absent
    is overridden by `--no-vault-md` or the file already exists.
-8. Appends the slug to `~/vault/_global/coupled-groups.md`.
-9. Appends a "Vault memory stack" snippet to the code repo's `CLAUDE.md` (pointing at the global framework).
-10. Makes the initial commit (global vaults only).
+9. Appends the slug to `~/vault/_global/coupled-groups.md`.
+10. Appends a "Vault memory stack" snippet to the code repo's `CLAUDE.md` (pointing at the global framework).
+11. Makes the initial commit and pushes it with upstream through `bin/vault-remote.sh attach` (global vaults
+    only). A failed push exits 1, keeps the local commit and prints the `attach` command to rerun.
 
 ## How to invoke
 
-Run the script directly:
+**Ask the operator where the remote lives before running a global init.** `--create-remote` creates a
+GitHub repository, which is outside this machine; offer `<gh user>/vault.<slug>` (private) as the
+default, and pass `--remote <url>` instead when the operator names an existing repo.
 
 ```bash
 cd ~/workspace/<your-repo>
-~/workspace/vault/bin/vault-init.sh
-# or with explicit slug:
-~/workspace/vault/bin/vault-init.sh --slug my-product
+~/workspace/vault/bin/vault-init.sh --create-remote karoldabro/vault.<slug>
+# or an existing, empty repo:
+~/workspace/vault/bin/vault-init.sh --remote git@github.com:<owner>/<repo>.git
 ```
 
-After init, you'll usually want to push the vault repo to a remote:
-
-```bash
-cd ~/vault/<slug>
-gh repo create karoldabro/vault.<slug> --private --source=. --push
-```
+`$VAULT_FRAMEWORK_PATH/bin/vault-remote.sh check` lists every `~/vault/<slug>/` that still lacks git or a
+remote; `setup.sh --doctor` runs it. `vault-remote.sh attach <vault> --create <owner/name>` backs up one
+of them, after the same question to the operator.
 
 ## Flags
 
@@ -58,6 +60,8 @@ gh repo create karoldabro/vault.<slug> --private --source=. --push
 | `--framework-path PATH` | Override `$VAULT_FRAMEWORK_PATH` (the global framework install). |
 | `--no-vault-md` | Don't write `<code-repo>/VAULT.md`. |
 | `--no-claude-md` | Don't touch `<code-repo>/CLAUDE.md`. |
+| `--remote URL` | Global vault: add `URL` as `origin` and push. |
+| `--create-remote OWNER/NAME` | Global vault: create the private GitHub repo with `gh` and push. Ask the operator first. |
 | `--yes`, `-y` | Non-interactive. |
 
 ## Reversal

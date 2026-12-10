@@ -34,9 +34,9 @@ run do not repeat it.
 |------|---------|-------------|
 | 0 | synced | nothing — do **not** tell the user a normal thing was normal |
 | 1 | a git operation failed | say so in one line, keep going |
-| 3 | the vault is not a git repo | say so **once per session**; offer `git init` as a suggestion and **never run it** |
+| 3 | the vault is not a git repo | say so **once per session**; offer `bin/vault-remote.sh attach <vault> --create <owner/name>` as a suggestion and **never run it** unasked |
 | 4 | the vault is inside the code repo | skip silently — the code commit already covers it |
-| 5 | no upstream branch | `push` committed locally; tell the user it did not leave the machine |
+| 5 | no upstream branch | `push` committed locally; tell the user it did not leave the machine, and offer the same `attach` command |
 
 ## The rules
 

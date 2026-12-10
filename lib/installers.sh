@@ -240,6 +240,12 @@ doctor() {
     _doctor_row "uv"                       have uv || true
     _doctor_row "serena (developer)"       check_serena || true
     _doctor_row "claude CLI"               claude_cli_ok || true
+    # A vault with no git or no remote has no backup. Reported, never fatal: fixing one needs the
+    # operator to choose where its remote lives.
+    if [ -n "${VAULT_ROOT:-}" ] && ! _doctor_row "every vault has git and a remote" \
+        "${VAULT_ROOT}/bin/vault-remote.sh" check; then
+        info "  list them: ${VAULT_ROOT}/bin/vault-remote.sh check"
+    fi
 
     if [ "${#TOOLS_FAILED[@]}" -gt 0 ]; then
         warn "install steps that failed: ${TOOLS_FAILED[*]}"

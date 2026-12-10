@@ -457,6 +457,7 @@ CREATE TABLE IF NOT EXISTS users (id INT PRIMARY KEY, email TEXT);'
     printf 'CREATE TABLE users (id INT);\n' > "${code}/database/migrations/001_users.sql"
     echo hello > "${code}/README.md"
     git -C "${code}" add -A; git -C "${code}" commit --quiet -m init
+    git -C "${code}" remote add origin "${TMP}/code.git"   # vault-init refuses a vault with no remote
     ( cd "${code}" && VAULT_HOME="${TMP}/home/vault" VAULT_FRAMEWORK_PATH="${VAULT_ROOT}" \
         "${VAULT_ROOT}/bin/vault-init.sh" --in-repo )
     grep -qx 'stack_packs: laravel, sql' "${code}/VAULT.md"

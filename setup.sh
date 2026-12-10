@@ -345,7 +345,7 @@ fi
 # in that folder and references $VAULT_FRAMEWORK_PATH (portable across users).
 section "Onboard a code repo"
 todo "Run this inside each code repo you want vault-aware:"
-info "  cd <your-repo> && ${VAULT_ROOT}/bin/vault-init.sh"
+info "  cd <your-repo> && ${VAULT_ROOT}/bin/vault-init.sh --create-remote <owner>/vault.<slug>"
 info "  (or /v-init from Claude Code) — writes VAULT.md + scaffolds the vault."
 info "Framework path recorded in ${VAULT_HOME}/_global/config.md as \$VAULT_FRAMEWORK_PATH."
 info "Optional (stable per-user): add to your shell profile —"

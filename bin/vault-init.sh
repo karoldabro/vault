@@ -8,13 +8,16 @@
 #
 # What it does:
 #   1. Resolve slug (arg or PWD basename) + vault path (global or --in-repo).
-#   2. Refuse if the vault dir already exists.
+#   2. Refuse if the vault dir already exists, or if the vault would have no remote: a global vault
+#      needs --remote or --create-remote, an in-repo vault needs a code repo with a remote. Both
+#      refusals exit 3 before anything is written.
 #   3. Create vault repo, git init.
 #   4. Scaffold folders + index files + .gitignore + _moc.md (incl. indications/).
 #   5. Write <code-repo>/VAULT.md (vault_path + slug) if absent.
 #   6. Append entry to $VAULT_HOME/_global/coupled-groups.md.
 #   7. Append memory-stack snippet to <code-repo>/CLAUDE.md (idempotent).
-#   8. Initial commit.
+#   8. Initial commit, then bin/vault-remote.sh attach adds origin and pushes (global vaults).
+#      A failed push exits 1 with the vault committed locally and the attach command to rerun.
 #
 # Environment overrides:
 #   VAULT_HOME              default: $HOME/vault
@@ -27,6 +30,8 @@
 #   --framework-path PATH   override VAULT_FRAMEWORK_PATH
 #   --no-vault-md           do not write <code-repo>/VAULT.md
 #   --no-claude-md          do not touch <code-repo>/CLAUDE.md
+#   --remote URL            global vault: add URL as origin and push to it
+#   --create-remote O/NAME  global vault: create the private GitHub repo O/NAME with gh and push to it
 #   --yes                   non-interactive (currently informational)
 #   -h, --help              show usage
 
@@ -41,6 +46,8 @@ slug=""
 in_repo=0
 no_vault_md=0
 no_claude_md=0
+remote_url=""
+create_remote=""
 
 usage() {
     sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
@@ -53,6 +60,8 @@ while [ $# -gt 0 ]; do
         --framework-path)  VAULT_FRAMEWORK_PATH="$2"; shift 2 ;;
         --no-vault-md)     no_vault_md=1; shift ;;
         --no-claude-md)    no_claude_md=1; shift ;;
+        --remote)          remote_url="$2"; shift 2 ;;
+        --create-remote)   create_remote="$2"; shift 2 ;;
         --yes|-y)          shift ;;
         -h|--help)         usage; exit 0 ;;
         *) echo "Unknown flag: $1" >&2; usage >&2; exit 2 ;;
@@ -98,6 +107,27 @@ if [ -e "${vault_dir}" ]; then
     echo "ERROR: ${vault_dir} already exists. Refusing to overwrite." >&2
     echo "       Pick a different --slug or remove the existing vault." >&2
     exit 1
+fi
+
+# A vault with no remote has no copy off this machine. Refuse here, before anything is written, so a
+# refusal never leaves a half-made vault that the existence check above would then refuse to redo.
+if [ "${in_repo}" -eq 1 ]; then
+    if [ -n "${remote_url}${create_remote}" ]; then
+        echo "ERROR: --remote and --create-remote apply to a global vault; an in-repo vault rides ${code_repo}." >&2
+        exit 2
+    fi
+    if [ -z "$(git -C "${code_repo}" remote)" ]; then
+        echo "REFUSED: ${code_repo} has no remote, so an in-repo vault would have no backup." >&2
+        echo "         Add one first: git -C ${code_repo} remote add origin <url>" >&2
+        exit 3
+    fi
+elif [ -n "${remote_url}" ] && [ -n "${create_remote}" ]; then
+    echo "ERROR: pass --remote or --create-remote, not both." >&2
+    exit 2
+elif [ -z "${remote_url}${create_remote}" ]; then
+    echo "REFUSED: ${vault_dir} would have no remote, so nothing would back it up." >&2
+    echo "         Rerun with --remote <url> or --create-remote <owner>/vault.${slug}." >&2
+    exit 3
 fi
 
 echo "Initializing vault for: ${code_repo}"
@@ -374,6 +404,13 @@ if [ "${in_repo}" -eq 0 ]; then
     # shellcheck disable=SC2086
     git ${VAULT_INIT_GIT_FLAGS} -C "${vault_dir}" commit --quiet \
         -m "chore(vault): initialize project vault for ${slug}"
+
+    if [ -n "${remote_url}" ]; then attach_args=(--url "${remote_url}"); else attach_args=(--create "${create_remote}"); fi
+    if ! "${VAULT_ROOT}/bin/vault-remote.sh" attach "${vault_dir}" "${attach_args[@]}"; then
+        echo "ERROR: ${vault_dir} is committed locally but not pushed. Fix the cause above, then run:" >&2
+        echo "       ${VAULT_ROOT}/bin/vault-remote.sh attach ${vault_dir} ${attach_args[*]}" >&2
+        exit 1
+    fi
 fi
 
 echo ""
@@ -381,7 +418,5 @@ echo "Vault initialized at ${vault_dir}"
 echo "Next:"
 if [ "${in_repo}" -eq 1 ]; then
     echo "  - The vault lives inside this repo (vault/) — commit it with your code."
-else
-    echo "  - Push the vault repo to a remote of your choice (gh repo create / git remote add)."
 fi
 echo "  - Run /v-work in this code repo to start a vault-aware session."
