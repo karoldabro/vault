@@ -104,3 +104,65 @@ fire() { printf '{"tool_name":"Bash","tool_input":{"command":%s}}' "$(printf '%s
     GATE=off run fire 'git commit -am x'
     [ "$status" -eq 0 ]
 }
+
+# --- removal of a worktree or branch holding unmerged vault notes ---------------------------------
+
+removal_repo() {
+    T="$BATS_TEST_TMPDIR"
+    export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+    git init -q --bare -b main "$T/origin.git"
+    git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
+    mkdir -p "$T/repo/vault" && echo base > "$T/repo/vault/_moc.md"
+    git -C "$T/repo" add vault/_moc.md && git -C "$T/repo" commit -qm base && git -C "$T/repo" push -q origin main
+    git -C "$T/repo" worktree add -q -b work "$T/wt"
+}
+
+fire_in() { printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":%s}}' "$1" "$(printf '%s' "$2" | jq -Rs .)" | "${HOOK}"; }
+
+@test "refuses git worktree remove of a worktree with an uncommitted vault note" {
+    removal_repo; echo note > "$T/wt/vault/note.md"
+    run fire_in "$T/repo" "git worktree remove $T/wt"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"uncommitted vault/note.md"* ]]
+    [[ "$output" == *"open a"*"pull request"* ]]
+}
+
+@test "refuses a relative worktree path and git -C" {
+    removal_repo; echo note > "$T/wt/vault/note.md"
+    run fire_in "$T" "git -C repo worktree remove --force ../wt"
+    [ "$status" -eq 2 ]
+}
+
+@test "refuses rm -rf of the worktree and of its parent folder" {
+    removal_repo; echo note > "$T/wt/vault/note.md"
+    run fire_in "$T" "rm -rf $T/wt"
+    [ "$status" -eq 2 ]
+    mkdir "$T/job" && git -C "$T/repo" worktree move "$T/wt" "$T/job/api"
+    run fire_in "$T" "cd $T && rm -rf job"
+    [ "$status" -eq 2 ]
+}
+
+@test "refuses git branch -D of a branch with an unmerged vault commit" {
+    removal_repo; echo note > "$T/wt/vault/note.md"
+    git -C "$T/wt" add vault/note.md && git -C "$T/wt" commit -qm note
+    git -C "$T/repo" worktree remove "$T/wt"
+    run fire_in "$T/repo" "git branch -D work"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"unmerged vault/note.md"* ]]
+}
+
+@test "allows removal once the vault note is merged" {
+    removal_repo; echo note > "$T/wt/vault/note.md"
+    git -C "$T/wt" add vault/note.md && git -C "$T/wt" commit -qm note
+    git -C "$T/wt" push -q origin work:main && git -C "$T/repo" fetch -q origin
+    run fire_in "$T/repo" "git worktree remove $T/wt"
+    [ "$status" -eq 0 ]
+    run fire_in "$T/repo" "git branch -D work"
+    [ "$status" -eq 0 ]
+}
+
+@test "allows rm -rf of a plain folder and of a worktree with no vault changes" {
+    removal_repo; mkdir "$T/plain"
+    run fire_in "$T" "rm -rf $T/plain $T/wt"
+    [ "$status" -eq 0 ]
+}

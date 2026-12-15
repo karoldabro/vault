@@ -152,6 +152,8 @@ the testing loop (`commands/_shared/testing-loop.md`). Mark EXECUTE `completed`.
 Read `$VAULT_FRAMEWORK_PATH/commands/v-work/steps/05-commit-capture.md`, then execute.
 **v-team addendum:** also stage/commit **both** artifacts — `plans/<...>.md` (the plan) and its
 sibling `plans/<...>.trail.md` (the process record). Staging only the plan loses the trail.
+The in-repo vault check of §5.1 (`bin/vault-unmerged.sh --pushed`) binds here too: the plan, its
+trail and every note must sit on a pushed branch with an open pull request before capture ends.
 Mark COMMIT + CAPTURE `completed` — only after `/v-capture` has run.
 
 ---

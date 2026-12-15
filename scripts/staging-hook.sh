@@ -15,7 +15,11 @@
 # off, which is the only layer that blocks rather than reminds.
 #
 # What passes: `git add <path> [<path>...]` and `git commit <path> [<path>...]`, naming each file,
-# plus `git reset` in any mode that keeps the working tree. That is the whole rule.
+# plus `git reset` in any mode that keeps the working tree.
+#
+# Removal: `git worktree remove`, `git branch -D` (or `-d`, `--delete`) and `rm -r` of a worktree are
+# refused while `bin/vault-unmerged.sh` lists vault notes there that no base branch holds. An in-repo
+# vault note is a git file, so removing its worktree deletes it and deleting its branch orphans it.
 #
 # Off: GATE=off
 
@@ -35,6 +39,9 @@ tool="$(hook_json_field "$payload" '.tool_name // empty')"
 
 cmd="$(hook_json_field "$payload" '.tool_input.command // empty')"
 [ -n "$cmd" ] || exit 0
+cwd="$(hook_json_field "$payload" '.cwd // empty')"
+[ -d "$cwd" ] || cwd="$PWD"
+UNMERGED="$(dirname "$SELF")/../bin/vault-unmerged.sh"
 
 # Match a git add carrying -A, --all, or a bare dot. `git add -- ./file` names a file and passes.
 if printf '%s' "$cmd" | grep -qE '(^|[;&|]|\s)git\s+add\s+([^;&|]*\s)?(-A|--all|-[A-Za-z]*A[A-Za-z]*)(\s|$)' \
@@ -81,9 +88,95 @@ has_pathspec() {
     return 1
 }
 
+
+# --- removal of a worktree or branch holding unmerged vault notes --------------------------------
+# abspath <path> — the path resolved against the tracked cwd, `~` expanded.
+abspath() {
+    local p=$1
+    case "$p" in "~") p=$HOME ;; "~/"*) p="$HOME/${p#\~/}" ;; esac
+    case "$p" in /*) ;; *) p="$cwd/$p" ;; esac
+    printf '%s' "${p%/}"
+}
+
+refuse_removal() {
+    {
+        printf 'Refused: this removes vault notes that are on no base branch.\n\n'
+        printf '  %s\n\n' "$cmd"
+        printf '%s holds:\n\n' "$1"
+        printf '%s\n' "$2" | sed 's/^/  /'
+        printf '\nAn in-repo vault note is a git file: removing its worktree deletes it, and deleting its\n'
+        printf 'branch orphans it. Commit the notes, push the branch (`git push -u origin <branch>`), open a\n'
+        printf 'pull request to the base branch, and remove it after the pull request merges.\n'
+    } >&2
+    exit 2
+}
+
+# check_tree <path> — refuse when the worktree at <path>, or one directly inside it, holds unmerged notes.
+check_tree() {
+    local d out sub
+    d=$(abspath "$1")
+    [ -x "$UNMERGED" ] && [ -d "$d" ] || return 0
+    for sub in "$d" "$d"/*/; do
+        sub=${sub%/}
+        [ -e "$sub/.git" ] || continue
+        out=$("$UNMERGED" "$sub" 2>/dev/null)
+        [ $? -eq 1 ] && refuse_removal "$sub" "$out"
+    done
+    return 0
+}
+
+# check_branch <repo dir> <branch> — refuse when the branch, or the worktree that has it out, holds unmerged notes.
+check_branch() {
+    local repo=$1 name=$2 wt out
+    [ -x "$UNMERGED" ] || return 0
+    git -C "$repo" rev-parse -q --verify "refs/heads/$name" >/dev/null 2>&1 || return 0
+    wt=$(git -C "$repo" worktree list --porcelain 2>/dev/null | awk -v b="branch refs/heads/$name" '/^worktree /{w=substr($0,10)} $0==b{print w; exit}')
+    if [ -n "$wt" ]; then out=$("$UNMERGED" "$wt" 2>/dev/null)
+    else out=$("$UNMERGED" --ref "$name" "$repo" 2>/dev/null)
+    fi
+    [ $? -eq 1 ] && refuse_removal "${wt:-branch $name}" "$out"
+    return 0
+}
+
+judge_removal() {
+    local repo="$cwd" t sub="" force=0 del=0 recursive=0
+    case "$1" in
+        cd)
+            [ -n "${2:-}" ] && [ -d "$(abspath "$2")" ] && cwd=$(abspath "$2")
+            return 0 ;;
+        rm)
+            shift
+            for t in "$@"; do case "$t" in --) ;; --recursive) recursive=1 ;; --*) ;; -*[rR]*) recursive=1 ;; esac; done
+            [ "$recursive" -eq 1 ] || return 0
+            for t in "$@"; do case "$t" in -*) ;; *) check_tree "$t" ;; esac; done
+            return 0 ;;
+        git) shift ;;
+        *) return 0 ;;
+    esac
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -C) repo=$(abspath "${2:-.}"); shift 2 ;;
+            -c) shift 2 ;;
+            -*) shift ;;
+            *) sub=$1; shift; break ;;
+        esac
+    done
+    if [ "$sub" = worktree ] && [ "${1:-}" = remove ]; then
+        shift
+        for t in "$@"; do case "$t" in -*) ;; *) cwd_save=$cwd; cwd=$repo; check_tree "$t"; cwd=$cwd_save ;; esac; done
+    elif [ "$sub" = branch ]; then
+        for t in "$@"; do case "$t" in -D) del=1 ;; -d|--delete) del=1 ;; -f|--force) force=1 ;; -*) ;; esac; done
+        [ "$del" -eq 1 ] || return 0
+        for t in "$@"; do case "$t" in -*) ;; *) check_branch "$repo" "$t" ;; esac; done
+    fi
+    return 0
+}
+
 while IFS= read -r seg || [ -n "$seg" ]; do
     # A segment that does not start with `git` is not ours, and `set --` on a leading dash would
     # read it as options rather than arguments.
+    # shellcheck disable=SC2086
+    case "$seg" in cd\ *|rm\ *|git\ *) set -f; set -- $seg; set +f; judge_removal "$@" ;; esac
     case "$seg" in git\ *) ;; *) continue ;; esac
     # shellcheck disable=SC2086
     set -- $seg
