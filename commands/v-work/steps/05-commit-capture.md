@@ -86,6 +86,11 @@ branches and open pull requests. Act on the exit:
   reason config, token, push refused, gated push, merge hook or origin unreadable. Exit 5 also records
   the two-step push command it printed. The close goes on.
 
+When the vault lives inside the code repo, run `$VAULT_FRAMEWORK_PATH/bin/vault-unmerged.sh --pushed
+<worktree>` after delivery. Exit 1 means a vault note is uncommitted, or committed on a branch with no
+open pull request: commit it, push the branch and open the pull request before §5.4. `/v-capture` Step 5
+runs the same check last.
+
 After the commit lands (before `/v-capture`), honor any carried `post_commit` hook — e.g. "remind to
 move the Jira ticket to In Review" (it never transitions anything itself; instruction-only). See
 `vault-guide.md` §1.1.

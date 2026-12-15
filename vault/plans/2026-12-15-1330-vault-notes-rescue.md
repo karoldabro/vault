@@ -3,10 +3,10 @@ type: plan
 project: vault
 slug: 2026-12-15-1330-vault-notes-rescue
 repos: [vault, agent-control, animation-studio, api.mistflare.studio, mistflare.studio, channels, creativevlc.com, episode-desk, kdabrow, social-lab, social-planner, vault-quality-gates]
-status: proposed
+status: approved
 process_record:
 arch_spec: 2026-12-15-1330-vault-notes-rescue.arch.md
-human_plan:
+human_plan: https://claude.ai/artifact/WdzJpy4wSLKx5Q6FfEom1u
 session_of:
 session:
 tags: [plan]

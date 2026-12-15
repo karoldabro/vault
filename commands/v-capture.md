@@ -132,6 +132,17 @@ Report the rollup only when it **changed** the field.
 
   Never raw `git`, never `git add -A`. Exit 4 (vault lives inside the code repo) is silent — the code
   repo's own commit covers it. Contract: `$VAULT_FRAMEWORK_PATH/commands/_shared/vault-sync.md`.
+- **Notes reach a pull request** (in-repo vault, `vault_path: ./vault`): the capture is not done
+  until this passes in the worktree the session wrote to:
+
+  ```bash
+  $VAULT_FRAMEWORK_PATH/bin/vault-unmerged.sh --pushed <worktree>
+  ```
+
+  Exit 1 lists each note at risk. Commit the `uncommitted` ones with a pathspec, push the branch with
+  `git push -u origin <branch>`, open a pull request to the integration branch, and rerun until it
+  exits 0. A `not-pushed:` line names what is still missing. Removing the worktree before then deletes
+  the notes, and `scripts/staging-hook.sh` refuses that removal.
 
 ## Output
 

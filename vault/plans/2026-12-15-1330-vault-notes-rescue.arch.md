@@ -58,6 +58,37 @@ flowchart LR
 
 ## Interfaces
 
-| interface | input | output |
-|-----------|-------|--------|
-| `bin/vault-unmerged.sh [--pushed] <worktree>` | a worktree path | exit 0 clean · 1 unmerged, one `uncommitted <path>` or `unmerged <path>` line each on stdout · 2 usage |
+| interface | method | params | returns | throws | layer |
+|-----------|--------|--------|---------|--------|-------|
+| vault-unmerged.sh | main | worktree: path, pushed: flag | exit 0 clean, 1 unmerged with `uncommitted <path>` or `unmerged <path>` lines, 2 usage | - | cli |
+| staging-hook.sh | removal_target | command: string, cwd: path | worktree paths the command removes | - | hook |
+| vault_rescue.py | rescue | path: str, log: callable | rescue ref name, or None when nothing was unmerged | - | factory |
+
+## Load order
+
+| trigger | loads | tokens-max |
+|---------|-------|------------|
+| every Bash tool call | staging-hook.sh | 0 |
+| /v-capture Step 5 | commands/v-capture.md | 0 |
+
+## Reuse map
+
+| need | existing symbol | decision | reason |
+|------|-----------------|----------|--------|
+| hook payload parsing | lib/hook-common.sh hook_json_field | reuse | staging-hook.sh already sources it |
+| segment walk of a compound command | staging-hook.sh segment loop | extend | the removal verbs are judged per segment like commit and reset |
+| git calls in the factory | agent_control/delivery.py git | reuse | the same timeout and error handling |
+
+## Size budgets
+
+| path | max lines |
+|------|-----------|
+| bin/vault-unmerged.sh | 120 |
+| scripts/staging-hook.sh | 220 |
+
+## Config points
+
+| key | file | default |
+|-----|------|---------|
+| VAULT_UNMERGED_BASES | environment | origin/development origin/main origin/master |
+| GATE | environment | on; `off` disables every staging-hook refusal |
