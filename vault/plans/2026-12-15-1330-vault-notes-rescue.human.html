@@ -1,0 +1,99 @@
+<title>2026-12-15-1330-vault-notes-rescue — plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+</style>
+
+<main>
+<h1>2026-12-15-1330-vault-notes-rescue — plan</h1>
+<h2>Task</h2>
+<p>Every in-repo vault note that sits on no base branch reaches a pull request to its repo's integration branch, and three guards stop the loss from recurring: <code>bin/vault-unmerged.sh</code>, a refusal in <code>scripts/staging-hook.sh</code>, and a rescue push in agent-control before any job worktree removal.</p>
+<h2>Needs your decision</h2>
+<ul>
+<li>needs the operator: animation-studio's 138-file rescue branch <code>docs/vault-rescue-2026-12-15</code> is committed in <code>/home/kdabrow/workspace/animation-studio-vault-rescue</code> and not pushed. Its pre-push hook runs <code>make check</code>, which <code>origin/main</code> already fails (<code>test_picture_pace</code>, <code>test_treatment_mix</code>, two <code>test_a_guard_writes_down_what_it_refused</code> cases, <code>make architecture</code>). Push it with <code>--no-verify</code>, or fix main first. SC-5 fails until it is on origin.</li>
+<li>needs the operator: the rescued <code>vault/checks/hk-shorts-render-all.sh</code> names a channel and adds one <code>check-layer</code> refusal to <code>make architecture</code> in animation-studio.</li>
+<li>needs the operator: merge the 11 rescue PRs and https://github.com/karoldabro/vault/pull/5; the hook refuses removals only after PR 5 merges into <code>/home/kdabrow/workspace/vault</code>.</li>
+</ul>
+<h2>Defaults taken for you</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>question</th><th>answer</th></tr>
+</thead>
+<tbody>
+<tr><td>Does a pushed branch with an open PR pass the removal guard?</td><td>No: the removal guard passes only after merge; <code>--pushed</code> mode accepts a pushed branch with an open PR, and <code>/v-capture</code> uses that mode</td></tr>
+</tbody>
+</table>
+</div>
+<h2>File tree</h2>
+<pre><code>
+bin/vault-unmerged.sh                                 new, the check
+scripts/staging-hook.sh                               existing, refuses removal on a failed check
+tests/unit/vault-unmerged.bats                        new
+tests/unit/staging-hook.bats                          existing, removal cases
+commands/v-capture.md                                 existing, Step 5 runs the check
+commands/v-work/steps/05-commit-capture.md            existing, §5.1 runs the check
+commands/v-team.md                                    existing, Step 6 names the check
+checks/vault-notes-rescue-SC-1.sh                     new
+checks/vault-notes-rescue-SC-2.sh                     new
+checks/vault-notes-rescue-SC-3.sh                     new
+checks/vault-notes-rescue-SC-4.sh                     new
+checks/vault-notes-rescue-SC-5.sh                     new
+checks/vault-notes-rescue-inventory.py                new, lists at-risk vault files
+</code></pre>
+<h2>Data flow</h2>
+<pre class="mermaid">
+flowchart LR
+    A["Bash tool call"] -->|"command, cwd"| B["staging-hook.sh"]
+    B -->|"worktree path"| C["vault-unmerged.sh"]
+    C -->|"exit code, file list"| B
+    D["/v-capture Step 5"] -->|"worktree, --pushed"| C
+    E["agent-control vault_rescue.py"] -->|"worktree"| C
+</pre>
+<h2>Interfaces</h2>
+<ul>
+<li><code>vault-unmerged.sh.main(worktree: path, pushed: flag): exit 0 clean, 1 unmerged with `uncommitted &lt;path&gt;` or `unmerged &lt;path&gt;` lines, 2 usage</code></li>
+<li><code>staging-hook.sh.removal_target(command: string, cwd: path): worktree paths the command removes</code></li>
+<li><code>vault_rescue.py.rescue(path: str, log: callable): rescue ref name, or None when nothing was unmerged</code></li>
+</ul>
+<p class="source">Full plan: <code>2026-12-15-1330-vault-notes-rescue.md</code> · architecture spec: <code>2026-12-15-1330-vault-notes-rescue.arch.md</code></p>
+</main>

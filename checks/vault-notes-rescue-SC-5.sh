@@ -4,7 +4,7 @@ set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ex="$here/../vault/plans/2026-12-15-1330-vault-notes-rescue.excluded.tsv"
 ws=/home/kdabrow/workspace
-repos=(animation-studio api.mistflare.studio channels creativevlc.com episode-desk kdabrow mistflare.studio social-lab social-planner vault vault-quality-gates)
+repos=(animation-studio api.mistflare.studio channels creativevlc.com episode-desk kdabrow mistflare.studio social-lab social-planner vault-quality-gates)
 python3 "$here/vault-notes-rescue-inventory.py" "${repos[@]/#/$ws/}" > "${TMPDIR:-/tmp}/sc5.tsv" || exit 1
 bad=0
 while IFS=$'\t' read -r repo where file state; do
