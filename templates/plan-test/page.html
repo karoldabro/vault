@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A review board of defects found in a plan, with an estimate of how many defects remain. Confirmed defects come first with a proposed fix; findings already decided or dropped show why. Each card has agree, disagree and unclear buttons and a comment box. Grey control-room style with red accents.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#4a5157,#a9b1b8);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--amber:light-dark(#9a5b00,#f0b24a);--soft:light-dark(#eef1f3,#262b30);--ok:light-dark(#0b7a3e,#4ccf86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0 0 .35em}
+h1{font-size:clamp(30px,4.6vw,46px)}
+h2{font-size:20px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:#0b0c0d;color:#eef1f3}
+.top p{color:#c4cbd1;max-width:72ch;margin:.4em 0}
+.top details{margin-top:14px;color:#c4cbd1;max-width:80ch}
+.top summary{cursor:pointer;color:#eef1f3;font-weight:600}
+.est{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:18px 0 6px}
+.est div{background:#1f2327;border-radius:8px;padding:12px 14px;font-size:14px;color:#c4cbd1}
+.est b{display:block;font-family:"Inter Tight";font-size:34px;line-height:1;color:#fff}
+.est .r b{color:var(--red)}
+.meter{margin:14px 0 4px;max-width:720px}
+.meter .row{display:flex;align-items:center;gap:10px;font-size:13px;color:#c4cbd1;margin:6px 0}
+.meter .row span:first-child{width:11em;flex:none}
+.meter .trk{flex:1;height:14px;background:#262b30;border-radius:4px;position:relative}
+.meter .fill{position:absolute;top:0;bottom:0;border-radius:4px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stats div{background:#1f2327;border-radius:8px;padding:10px 14px;min-width:110px}
+.stats b{font-family:"Inter Tight";font-size:30px;display:block;line-height:1}
+.stats small{color:#a9b1b8;font-size:13px}
+.bar{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button,.bar select{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:0 12px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar .sp{flex:1}
+#status{font-size:13px;color:var(--mute)}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px;margin:12px 0;border-left:5px solid var(--line)}
+.card.c{border-left-color:var(--red)}
+.card.done{border-left-color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:13px;color:var(--mute);margin-bottom:6px}
+.meta .id{font-family:"Inter Tight";font-weight:700;font-size:18px;color:var(--ink)}
+.tag{background:var(--soft);border-radius:5px;padding:1px 7px}
+.tag.r{background:var(--red);color:#fff}
+.tag.a{color:var(--amber);border:1px solid var(--amber);background:transparent}
+.plain{margin:4px 0 10px;max-width:75ch}
+.box{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px;margin-top:8px}
+.box b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.box p{margin:.2em 0}
+details.more{margin-top:8px;font-size:14px}
+details.more summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+details.more .in{padding:6px 0 4px 12px;border-left:3px solid var(--line)}
+details.more .in p{margin:.3em 0}
+.q{white-space:pre-line}
+code{font-size:13px;background:var(--soft);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.acts button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts button[data-v=disagree][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.acts button[data-v=unclear][aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#000}
+textarea{width:100%;font:inherit;font-size:16px;margin-top:10px;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+button:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.saved{font-size:13px;color:var(--ok)}
+.empty{color:var(--mute);padding:30px 0}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1 id="h1"></h1>
+<p id="lead"></p>
+<div class="est" id="est"></div>
+<div class="meter" id="meter"></div>
+<p id="estnote" style="font-size:14px"></p>
+<div class="stats" id="stats"></div>
+<details><summary>How this round worked</summary><div id="how"></div></details>
+</div></section>
+<div class="bar">
+<span id="filters"></span>
+<select id="sev" aria-label="Severity"><option value="">Every severity</option></select>
+<span class="sp"></span><span id="status">Connecting…</span></div>
+<main class="band" style="padding-top:8px"><div class="wrap" id="list"></div></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const items=D.items;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+function md(t){const L=String(t||'').split('\n');let h='',ul=false;
+ for(const l of L){const m=l.match(/^\s*(?:-|\d+\.)\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${inl(m[1])}</li>`;continue}if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${inl(l)}</p>`}
+ if(ul)h+='</ul>';return h}
+const $=i=>document.getElementById(i);const ans={};let db=null,filter='c',sev='';
+const GL=D.groups||['To decide','Already decided by you','Dropped'];
+$('filters').innerHTML=[['c',GL[0]],['k',GL[1]],['d',GL[2]],['all','All']].map(([f,l],i)=>`<button data-f="${f}" aria-pressed="${i===0}">${esc(l)}</button>`).join(' ');
+$('sev').innerHTML+=(D.sev||[]).map(s=>`<option>${esc(s)}</option>`).join('');
+$('h1').textContent=D.head.title;$('lead').textContent=D.head.lead;$('estnote').textContent=D.head.note;$('how').innerHTML=md(D.head.how);
+$('est').innerHTML=D.head.est.map(e=>`<div class="${e.r?'r':''}"><b>${esc(e.v)}</b>${esc(e.l)}</div>`).join('');
+const mx=D.head.meter.max;$('meter').innerHTML=D.head.meter.rows.map(r=>`<div class="row"><span>${esc(r.l)}</span><div class="trk"><div class="fill" style="left:${r.lo/mx*100}%;width:${Math.max((r.hi-r.lo)/mx*100,1)}%;background:${r.c}"></div></div><span>${esc(r.t)}</span></div>`).join('');
+const sevTag=s=>s&&(D.sev||[])[0]===s?`<span class="tag r">${esc(s)}</span>`:s?`<span class="tag a">${esc(s)}</span>`:'';
+const grp=it=>it.status==='confirmed'?'c':it.status==='decided'?'k':'d';
+function card(it){const a=ans[it.id]||{},g=grp(it),c=g==='c';
+return `<article class="card ${c?'c':''}${a.v||(a.comment||'').trim()?' done':''}" id="c-${it.id}">
+<div class="meta"><span class="id">${esc(it.id)}</span>${sevTag(it.sev)}${g==='k'?'<span class="tag">already decided</span>':g==='d'?`<span class="tag">dropped${it.weak?', weak evidence':''}</span>`:''}<span>found by ${esc(it.by)}</span></div>
+<h2>${inl(it.title)}</h2><p class="plain">${inl(it.plain)}</p>
+${c?`<div class="box"><b>Proposed fix</b><p>${inl(it.fix)}</p>${it.owner?`<p style="color:var(--mute)">${inl(it.owner)}</p>`:''}</div>`
+ :g==='k'?`<div class="box"><b>You already decided this</b><p>${inl(it.owner)}</p></div>`
+ :`<div class="box"><b>Why it was dropped: ${esc(it.reason)}</b><p>${inl(it.evidence)}</p></div>`}
+<details class="more"><summary>Evidence from the plan files</summary><div class="in"><p class="q">${inl(it.quotes)}</p><p><b>Members:</b> ${esc(it.members)}</p></div></details>
+<div class="acts">${[['agree',c?'Agree, apply the fix':g==='k'?'Agree, it is decided':'Agree, drop it'],['disagree',c?'Disagree':g==='k'?'Not decided':'Not a false alarm'],['unclear','Not clear']].map(([v,l])=>`<button data-id="${esc(it.id)}" data-v="${v}" aria-pressed="${a.v===v}">${l}</button>`).join('')}<span class="saved" id="s-${it.id}"></span></div>
+<textarea id="t-${it.id}" data-id="${esc(it.id)}" placeholder="Comment, or the solution you want">${esc(a.comment||'')}</textarea></article>`}
+function stats(){const n=x=>x.filter(i=>{const a=ans[i.id]||{};return a.v||(a.comment||'').trim()}).length;const C=items.filter(i=>grp(i)==='c');
+$('stats').innerHTML=[[C.length,'to decide'],[n(C),'answered'],[n(items.filter(i=>grp(i)!=='c')),'other cards answered']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('')}
+const rank=Object.fromEntries((D.sev||[]).map((s,i)=>[s,i])),gr={c:0,k:1,d:2};
+function render(){let L=items.filter(i=>(filter==='all'||grp(i)===filter)&&(!sev||i.sev===sev));
+L=L.slice().sort((a,b)=>(gr[grp(a)]-gr[grp(b)])||(rank[a.sev]??3)-(rank[b.sev]??3));
+$('list').innerHTML=L.length?L.map(card).join(''):'<p class="empty">No finding matches this filter.</p>';stats()}
+function patch(id){const el=$('c-'+id);if(!el)return stats();const a=ans[id]||{};el.classList.toggle('done',!!(a.v||(a.comment||'').trim()));el.querySelectorAll('.acts button').forEach(b=>b.setAttribute('aria-pressed',String(a.v===b.dataset.v)));const t=$('t-'+id);if(t&&document.activeElement!==t)t.value=a.comment||'';stats()}
+async function save(id){const s=$('s-'+id);if(!db){$('status').textContent='Not saved: sign in to save';return}const a=ans[id];
+try{await db.doc('answers/'+id).set({v:a.v||'',comment:a.comment||'',at:new Date().toISOString()});if(s){s.textContent='saved';setTimeout(()=>{s.textContent=''},1500)}}catch(e){if(s)s.textContent='save failed'}}
+document.querySelectorAll('.bar button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.bar button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
+$('sev').addEventListener('change',e=>{sev=e.target.value;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('.acts button');if(!b)return;const id=b.dataset.id;const cur=ans[id]||{};ans[id]=Object.assign({},cur,{v:cur.v===b.dataset.v?'':b.dataset.v});patch(id);save(id)});
+const tm={};document.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;const id=t.dataset.id;ans[id]=Object.assign({},ans[id],{comment:t.value});clearTimeout(tm[id]);tm[id]=setTimeout(()=>save(id),800)});
+addEventListener('claude:export',e=>e.detail.setRows('#list',items.map(i=>({id:i.id,status:i.status,severity:i.sev,finding:i.title,explanation:i.plain,fix:i.fix||'',owner_record:i.owner||'',dropped_because:i.reason||'',evidence:i.evidence||'',verdict:(ans[i.id]||{}).v||'',comment:(ans[i.id]||{}).comment||''}))));
+render();
+const to=setTimeout(()=>{$('status').textContent='Could not load saved answers'},10000);
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
+if(!db){clearTimeout(to);$('status').textContent='Saving needs sign-in';return}
+db.collection('answers').onSnapshot(s=>{clearTimeout(to);s.docs.forEach(d=>{const x=d.data(),t=$('t-'+d.id),f=t&&document.activeElement===t;ans[d.id]={v:x.v,comment:f?(ans[d.id]||{}).comment:x.comment};patch(d.id)});$('status').textContent='Answers save automatically'},()=>{clearTimeout(to);$('status').textContent='Could not load saved answers'})})();
+}
+</script>
+</body>
+</html>

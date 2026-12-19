@@ -57,6 +57,7 @@ plugin uses the same name.
 | `/v-loop` | Works alone for hours, until every case has a verdict | You want to hand a long job over and leave |
 | `/v-pm` | Plans a feature, in one repo or several, and splits it into ready-to-run sessions | A wrong design would be expensive, or the work needs more than one session |
 | `/v-method` | Writes the stages, the tools, and what should stop them | The task is big and you don't know how to start |
+| `/v-plan-test` | Tests a plan before it is built: blind agents play it through your scenarios, estimate how many serious defects remain, and give you one page of findings to answer | A plan's wrong rule would cost a stalled run, a wrong deploy or a second ask of you |
 | `/v-rule` | Turns your own review comments into a checked rule | A review left a comment you want enforced next time |
 
 ### Look at it

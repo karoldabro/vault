@@ -1,0 +1,46 @@
+# One plan-test run. Copy to <project vault>/reports/<date>-<topic>/run.toml.
+# The project settings come from the nearest plan-test.toml above this file, or from project_config.
+# Paths are relative to the project vault unless absolute.
+
+topic = "<topic>"
+# project_config = "../../plan-test.toml"
+plan_files = ["<plan folder>/plan.md"]
+referenced_files = []            # plan files the main plan points to
+end_state = "<the plan's last step, the state the agents play>"
+answer_prefix = "RDY"             # how plan files cite this run's answers: `RDY D-02`
+forbidden_reads = []              # earlier review files the finders must not see
+
+# Scenario stage output, and the subset this round plays. Every finder plays the same subset.
+scenarios_file = "reports/<date>-<topic>/scenarios.md"
+scenarios = ["H-01", "H-02"]
+
+# Optional: two plan sections for the sampled-density check, for example "rules.md § Planning".
+density_sections = []
+
+# Methods run beside the finders. red_team also needs methods.red_team.public_inputs = true.
+methods = ["model_checker", "stpa", "fmea", "assumptions", "red_team"]
+
+# At least 4 finders; vary the model and the role. `verb` completes "find the plan rule that decides what ...".
+[[finders]]
+model = "opus"
+role = "you are the owner, as described in § Persona of the scenarios file"
+verb = "the system does"
+focus = "being asked twice, hidden waits, approval not winning, work items that never move, text the owner cannot act on"
+
+[[finders]]
+model = "fable"
+role = "the operator of the engine the plan runs on"
+verb = "the engine does"
+focus = "replay after a crash, pause and cancel races, leaked resources, two runs on one resource, state the plan never stores"
+
+[[finders]]
+model = "sonnet"
+role = "the tester and quality owner, who decides whether a change is proven before merge and deploy"
+verb = "testing, fixing, merging or deploying does"
+focus = "unproven work merged or deployed, proof against the wrong environment or a stale build, a fix loop that never ends or ends too early"
+
+[[finders]]
+model = "opus"
+role = "the cost owner, who pays for every AI call, environment and re-run"
+verb = "is spent and when it stops"
+focus = "work done twice, loops with no spend cap, resources held while nothing runs, spend nobody measures"
