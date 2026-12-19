@@ -24,7 +24,7 @@ Thin dispatcher: each mode loads one step file.
 | invocation | step file | what it does |
 |---|---|---|
 | `/v-plan-test init` | `steps/01-init.md` | Writes the project's `plan-test.toml` and one run folder with its `run.toml` |
-| `/v-plan-test game <run.toml>` | `steps/02-game.md` | Walks the owner's flows, failures and operations before scenarios exist; the owner answers each item; a critic panel checks the replan |
+| `/v-plan-test game <run.toml>` | `steps/02-game.md` | Walks the owner's flows, failures and operations before scenarios exist; checks each item for false positives and against the owner's record; the owner answers the rest; a critic panel checks the replan |
 | `/v-plan-test scenarios <run.toml>` | `steps/03-scenarios.md` | One agent writes the owner persona and 12–16 scenarios from real work |
 | `/v-plan-test round <run.toml>` | `steps/04-round.md` | Answer precheck, blind finders and method agents, false-positive check, matching, estimate, validation against the owner's record, review page |
 | `/v-plan-test answers <run.toml>` | `steps/05-answers.md` | Records the owner's answers verbatim and applies them to the plan files |

@@ -1,6 +1,6 @@
 Model: opus
 
-Read `{{run.dir}}/matched.md`, and `{{run.dir}}/matched-methods.md` when it exists. For every cluster and every confirmed non-major finding, search {{owner.name}}'s whole record, in this order:
+Read {{val.inputs}}. For {{val.items}}, search {{owner.name}}'s whole record, in this order:
 
 {{owner.record}}
 
@@ -21,6 +21,6 @@ Give each item one verdict:
 
 Quote {{owner.name}}'s words with `file:line` for every verdict except `new`. For `new`, list the sources and the search terms you used. Say when a decision record belongs to an older system that a newer rule supersedes.
 
-Write `{{run.dir}}/validated.md`: a counts line per verdict, split into majors and non-majors, then:
+Write `{{run.dir}}/{{val.out}}`: a counts line per verdict, split into majors and non-majors, then:
 
 | cluster or id | verdict | {{owner.name}}'s words, or sources searched | consequence for the fix |

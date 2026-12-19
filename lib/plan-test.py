@@ -152,7 +152,8 @@ def fill(text, ctx, extra, where, missing):
         if isinstance(val, list):
             val = bullets(val) if mode == "lines" else ", ".join(map(str, val))
         return str(val)
-    return SLOT.sub(sub, text)
+    # A slot value may name another slot (val.inputs names run.dir), so fill twice.
+    return SLOT.sub(sub, SLOT.sub(sub, text))
 
 
 def enabled_methods(run, proj):
@@ -189,6 +190,12 @@ def jobs(run, proj, stage="round"):
         game = proj.get("game", {})
         for gp in game.get("passes", GAME_PASSES):
             out.append(("game-pass.md", f"game-{gp['id']}.md", {f"pass.{k}": v for k, v in gp.items()}))
+        ids = [gp["id"] for gp in game.get("passes", GAME_PASSES)]
+        out.append(("false-positive.md", "false-positive-game.md", {
+            "fp.inputs": ", ".join(f"`game-{i}.md`" for i in ids), "fp.out": "verified-game.md", "fp.kind": "game"}))
+        out.append(("validation.md", "validation-game.md", {
+            "val.inputs": "`{{run.dir}}/verified-game.md`",
+            "val.items": "every confirmed item", "val.out": "validated-game.md"}))
         for c in game.get("critics", GAME_CRITICS):
             out.append(("game-critic.md", f"critic-{c['id']}.md", {f"critic.{k}": v for k, v in c.items()}))
         return out
@@ -215,7 +222,9 @@ def jobs(run, proj, stage="round"):
             "fp.kind": "method"}))
     if run.get("density_sections"):
         out.append(("density.md", "density.md", {}))
-    out += [("matcher.md", "matcher.md", {}), ("validation.md", "validation.md", {}),
+    out += [("matcher.md", "matcher.md", {}), ("validation.md", "validation.md", {
+        "val.inputs": "`{{run.dir}}/matched.md`, and `{{run.dir}}/matched-methods.md` when it exists",
+        "val.items": "every cluster and every confirmed non-major finding", "val.out": "validated.md"}),
             ("page-writer.md", "page-writer.md", {})]
     if em:
         out.insert(-2, ("mapper.md", "mapper.md", {}))
@@ -246,7 +255,7 @@ def cmd_render(args):
             missing.append(f"owner record {r['key']}: {vault_path(vault, r['path'])} does not exist")
     if missing:
         print("unresolved:")
-        print("\n".join(f"  {m}" for m in missing))
+        print("\n".join(f"  {m}" for m in dict.fromkeys(missing)))
         sys.exit(1)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in written:

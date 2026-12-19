@@ -87,6 +87,9 @@ teardown() { rm -rf "$T"; }
     run "$PT" render "$T/reports/run/run.toml" --stage game --out "$T/g"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ -f "$T/g/game-failures.md" ] && [ -f "$T/g/critic-estimator.md" ]
+    grep -q 'game-flows.md`, `game-failures.md`' "$T/g/false-positive-game.md"
+    grep -q "$T/reports/run/verified-game.md" "$T/g/validation-game.md"
+    ! grep -rn '{{' "$T/g"
     run "$PT" render "$T/reports/run/run.toml" --stage scenarios --out "$T/s"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
