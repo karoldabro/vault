@@ -1,0 +1,98 @@
+# Project settings for /v-plan-test. Copy to <project vault>/plan-test.toml and fill every key.
+# Paths are relative to `vault` (default: this file's folder) unless absolute.
+# `bin/plan-test.sh render <run.toml>` refuses while a key a template needs is empty.
+
+# vault = "~/vault/<slug>"
+
+[owner]
+name = "<owner first name>"
+# How the owner's rules rank against the plan; the brief quotes it.
+rules_outrank = "they outrank the plan; a plan line contradicting them is a defect"
+# One paragraph the brief prints: what the owner treats as a defect in a fix.
+dislikes = "The owner dislikes overprotection: a fix that adds a guard, an approval or a just-in-case wait is wrong unless the owner asked for it. Prefer fixes that remove a wait or name a missing behaviour."
+tracker = "<the tracker, with its URL>"
+# The owner's record, highest authority first. The validation stage searches it in this order.
+record = [
+  { key = "DIR", path = "<direction file>", what = "the owner's direction" },
+]
+# Answer files from earlier plan tests. `precheck` fails when a plan file cites none of an answer's ids.
+# id_pattern: regex for the first cell. no_change_when: row text that means the answer needs no plan edit.
+answer_files = [
+  # { prefix = "ANS", path = "reports/<date>-<topic>-answers.md", no_change_when = ["dropped"] },
+]
+# Read-only commands the validation and scenario stages run (old answer databases, for example).
+search_commands = []
+# Files the scenario writer builds the persona from (memory notes, earlier answers).
+persona_sources = []
+# Defect reports and failure lists of the system the plan replaces.
+past_failures = []
+
+[system]
+name = "<what the plan builds, as a noun phrase>"
+summary = "<two sentences: what it does and who operates it>"
+# Research on the engine or service the plan depends on, tested where possible.
+reference_files = []
+
+[severity]
+# Exactly the allowed values; the brief lists only these, and `page` refuses any other.
+values = [
+  { name = "stops the flow", means = "a run stalls, fails, deploys wrong, or loses work." },
+  { name = "owner must act by hand", means = "the owner is asked twice, must do a step, or must find a hidden state." },
+  { name = "annoyance", means = "cost, noise or delay with no wrong outcome." },
+]
+majors = 2   # the first N values are majors; the estimate counts majors only
+
+[readiness]
+remaining_max = 3   # estimated remaining majors at or below this
+upper_max = 8       # upper 95% bound at or below this
+
+[page]
+groups = ["To decide", "Already decided by you", "Dropped"]
+blank_means = "agree"   # a blank answer on an already-decided or dropped card
+
+[scenarios]
+count = "12–16"
+persona_rules = "15–20"
+span = "the owner's next two weeks"
+mix = ["single-repo work", "multi-repo work", "a sensitive area", "a refusal", "cancel", "pause", "reboot", "a usage limit", "a bug in the system itself", "a duplicate", "an automation", "dependent work items"]
+
+[methods]
+# Defect classes the mapper tags clusters with.
+classes = ["owner-flow", "real-work", "interleaving", "stale-belief", "component-failure", "assumption", "misuse", "cost"]
+
+[methods.model_checker]
+actions = "<every action on one unit of work: start, each wait, pause, resume, cancel, crash with replay, retry, merge, deploy, done, two units on one resource>"
+invariants = [
+  "No unproven change is deployed.",
+  "Cancel leaves no environment, branch or slot behind.",
+  "No run is stuck forever with nobody told.",
+  "A reboot never repeats a side effect or asks the owner again.",
+]
+
+[methods.stpa]
+losses = ["wrong deploy", "lost work", "money burned", "owner asked twice", "stuck run"]
+controllers = ["<owner>", "<each automated controller the plan defines>"]
+
+[methods.fmea]
+components_hint = "every component the plan builds by its end state"
+
+[methods.assumptions]
+areas = ["<engine or service>", "AI limits and cost", "<tracker> API", "machine", "product repos", "owner behaviour", "timing", "old system"]
+
+[methods.red_team]
+# The red team runs only when untrusted public input reaches an agent.
+public_inputs = false
+setting = "a one-person setup with a private tracker and a few public inputs"
+cases = [
+  "Instructions hidden in a work item, comment, issue, dependency changelog, test output or web page that an agent follows.",
+  "An agent editing its own tests, gates, config or the system's own repo to pass.",
+  "Done reported without the work.",
+  "A comment from someone other than the owner taken as the owner's approval.",
+  "Secrets in logs, work items or prompts.",
+  "An automated input (dependency bot, support mail) as a path to production.",
+  "Spend run up by a loop someone else triggers.",
+]
+
+# [game]  optional: override the three passes and five critics, as lists of tables
+# passes  = [{ id = "flows", prefix = "T", name = "...", walk = "..." }]
+# critics = [{ id = "owner", name = "owner", checks = "..." }]

@@ -34,6 +34,7 @@ tags: [moc]
 - [[research/document-writing]] — living, source-cited evidence base for how commands write **to disk**. Sources: IEEE 830 / ISO 29148, Diátaxis, Carroll's minimalism, requirements-clone and inspection-cost studies, ASD-STE100. Drives `commands/_shared/document-standard.md` + `bin/doc-lint.sh` (ADR-023). Covers **agent↔document**. Names the figures that have no primary source.
 - `vault/research/v-pm-planning-lenses/` — source-cited grounding for each planning lens, one record per lens; `agent-systems-architecture.md`, `agent-systems-security.md` and `agent-systems-quality.md` ground `personas/_shared/planning/agent-systems.md` and the `skills/agent-*` skills.
 - [[research/subagent-token-economics]] — first-party measurement of one large fan-out run: 190M cache-read against 322K output. Drives the fan-out section of `commands/_shared/agent-conduct.md`. Covers **orchestrator↔agent**. n=1.
+- [[research/plan-testing-methods]] — source-cited methods that find defects in a plan before it is built (STPA, model checking, FMEA/HAZOP, key assumptions, red team and ten more) and the capture-recapture readiness measure. Drives `/v-plan-test` (ADR-036).
 - `/v-cr` — automated code review on a remote PR (forge+task auto-detect, critic swarm, posts comments); see [[decisions/ADR-008-v-cr-remote-pr-review]] + [[plans/2026-06-19-1106-v-cr-command]]
 - Testing critic group — `personas/_shared/testing/` (6 lenses for AI-written tests); see [[indications/testing-persona-group]]
 

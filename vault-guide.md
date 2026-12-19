@@ -383,6 +383,7 @@ instead. Decision record: [[ADR-018-decision-communication-contract]] in `vault/
 | `/v-guide` | Generate a cross-project integration guide (API contract, data structures, enums, data flow) from a feature. | vault grep, Serena (optional), Grep |
 | `/v-reconcile` | Bring a document up to `_shared/document-standard.md`: split the record out to a sidecar, rewrite, then prove with `doc-lint --compare` that no constraint was dropped. Approval-gated per file. | vault grep, `bin/doc-lint.sh` |
 | `/v-pm` | Read-only feature planning across one or many repos: refuses without operator success criteria, runs a parallel planning-reviewer panel, and writes a plan split into sessions with briefs and run lines (§13). | Agent |
+| `/v-plan-test` | Tests a plan for a system its owner operates, before it is built. `init` writes `<vault>/plan-test.toml` and a run folder; `game` walks the owner's flows, failures and operations; `scenarios` writes a persona and scenarios from real work; `round` runs blind finders and method agents (model checking, STPA, FMEA, key assumptions, red team), estimates remaining majors by capture-recapture and publishes a review page; `answers` applies the owner's answers. Prompts are templates in `prompts/plan-test/` filled from config (ADR-036). | Agent, `bin/plan-test.sh` |
 
 `attic/` holds `/v-migrate`, whose one-shot migration finished; `bin/vault-migrate.sh` still works.
 
