@@ -110,7 +110,9 @@ before() {
     S3=$(flat "$(span "$P" '^3\. ' '^4\. ')")
     grep -qF 'Run `bin/gate.sh human <plan>`' <<<"$S3"
     grep -qF 'the published page is current: stop' <<<"$S3"
-    grep -qF 'artifact-design' <<<"$(span "$P" '^4\. ' '^5\. ')"
+    S4=$(flat "$(span "$P" '^4\. ' '^5\. ')")
+    before "$S4" '`human_plan_hosts` is set: never call the Artifact tool' 'Otherwise load the `artifact-design` skill'
+    grep -qF 'Go to step 7 with `file:<page name>`' <<<"$S4"
     S5=$(flat "$(span "$P" '^5\. ' '^6\. ')")
     before "$S5" '`action: read`' 'publish the page file with `url` set to it'
     grep -qF 'Never merge the live version into it by hand' <<<"$S5"

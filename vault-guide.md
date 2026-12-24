@@ -61,8 +61,8 @@ file must resolve under `~/.keys/`, be owned by the operator, have mode 400 or 6
 GitHub needs no key: `gh` uses its own login.
 
 **Human plan hosts** — `~/vault/_global/config.md` key `human_plan_hosts`, for example
-`human_plan_hosts: affine.local`, lists the hosts whose `http(s)` URLs `human_plan` may hold. The rule is
-`commands/_shared/human-plan.md` § Gate order step 4.
+`human_plan_hosts: affine.local`, lists the hosts whose `http(s)` URLs `human_plan` may hold. While it is set, no new page goes to
+claude.ai. The rules are `commands/_shared/human-plan.md` § Gate order step 4 and § Publish step 4.
 
 `VAULT.md` is optional, sits at the repo root, and templates from
 `$VAULT_FRAMEWORK_PATH/templates/VAULT.md`. Every command reads its five sections once at start
