@@ -144,7 +144,10 @@ runs in the main session, never in a subagent, because only the main session hol
 3. Run `bin/gate.sh human <plan>`. Exit 0 with an artifact URL in `human_plan` means the published page
    is current: stop. Exit 0 with a URL on a listed host means another tool publishes that page: stop. Otherwise render with the kind's renderer, `bin/render-master.sh <plan>` or
    `bin/render-human.sh <plan>`. A renderer exit 2: report its line and stop.
-4. Load the `artifact-design` skill.
+4. `human_plan` is empty or `file:<page name>`, and `human_plan_hosts` is set: never call the Artifact tool,
+   because the operator keeps pages on those hosts. Go to step 7 with `file:<page name>`, and tell the operator
+   in one line that the page waits for its host. A project rule that says how to publish there runs first, and
+   step 7 then records the URL it gives. Otherwise load the `artifact-design` skill.
 5. `human_plan` is an `https://claude.ai/artifact/` URL: call the Artifact tool with `action: read` on
    it, then publish the page file with `url` set to it. The render replaces the live page. Never merge
    the live version into it by hand, and never pass `force`. On a refused publish, pull and render
@@ -152,9 +155,9 @@ runs in the main session, never in a subagent, because only the main session hol
    and tell the operator in one line that the live page holds a newer version.
 6. `human_plan` is empty or `file:<page name>`: call the Artifact tool with `action: quickstart` and
    intent `other`, then publish the page file without `url`.
-7. Run `bin/render-master.sh <plan> --record <value>` for every kind. The value is the URL step 6
-   returned, the URL already held, or `file:<page name>` after a failed publish or with no Artifact
-   tool. `--record` takes the values step 4 of § Gate order takes. A failed publish also gets one line to the operator. The next run retries a `file:` value,
+7. Run `bin/render-master.sh <plan> --record <value>` for every kind. The value is the URL step 4 or 6
+   gave, the URL already held, or `file:<page name>` after a failed publish, with no Artifact tool or
+   while the page waits for its host. `--record` takes the values step 4 of § Gate order takes. A failed publish also gets one line to the operator. The next run retries a `file:` value,
    and a kept URL whose publish failed is published by the next close that changes the plan. `--record`
    also adds `*.human.html merge=union` to the plan folder's `.gitattributes`, so two closes never
    conflict on a page; a union-merged page stays stale until the next run renders it again.
