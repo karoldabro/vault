@@ -112,3 +112,4 @@ not the default lifecycle (routine work stays on `/v-work`); critics do not mess
 - [[../sessions/2026-09-02-2147-consumer-seat-and-artifact-lifecycles]] — the consumer seat, the artifact-lifecycle table and PLAN1/PLAN2
 - [[../sessions/2026-09-13-1447-coverage-gate-and-failed-sessions]] — the Step 4 kill criterion; a session that cannot reach its own criteria fails instead of asking for approval
 - [[../sessions/2026-10-18-1257-quality-loops]] — EXECUTE split into implement, code-review and testing loops
+- [[../sessions/2026-12-26-1215-owner-answers]] — Step 4 runs `gate.sh answers`; the code reviewers get the session's answers

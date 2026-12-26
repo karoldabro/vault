@@ -24,6 +24,9 @@ channel (multi-repo coordination stays file-based and async).
   Both hold `plan.md` (`templates/feature-plan.md`), `plan.trail.md` and `briefs/<id>-<slug>.md`
   (`templates/handoff.md` with `plan` and `id`).
 - **Script**: `bin/pm-plan.sh check | order | set`.
+- **Operator's answers**: `answers.md` beside the plan, written only by `bin/answers.sh record`, and one verdict per
+  answer in `plan.answers.tsv`. Contract: `commands/_shared/owner-answers.md`. Record:
+  `vault/decisions/ADR-037-operator-answers-bind.md`.
 - **Reviewers**: `personas/_shared/planning/` (eight lenses) plus `consumer` and `skeptic`; selection
   `personas/_resolution.md` §2.3; tiers and grounding in the group README.
 - **Execution seam**: `commands/_shared/feature-pickup.md`, Step 0 of `/v-work` and `/v-team`; close
@@ -60,6 +63,10 @@ channel (multi-repo coordination stays file-based and async).
 - The last session close → `gate.sh goal last` runs the goal script; a failure → `/v-pm reconcile`
   names the failing cases with `gate.sh goal failing` and `pm-plan.sh gap` appends one session per
   repo; edge: the fourth gap round is refused.
+- An answer without a verdict, a broken one, or a part left to nobody → `bin/gate.sh answers` and `bin/pm-plan.sh
+  check` exit 1; edge: a plan without the `answers` key passes.
+- An answer assigned to a session → `bin/answers.sh brief` writes its exact words into that brief, and a stale
+  block is refused; edge: `/v-do` writes no plan, so it may own no answer.
 
 ## Coupling
 - Reuses `commands/v-team/steps/03-propose-loop.md` §(c) to §(f); runs no `(f2)`.
@@ -79,3 +86,4 @@ channel (multi-repo coordination stays file-based and async).
 - [[../sessions/2026-11-08-1337-plan-goal-fit]] — goal fit gate, goal-case ownership, session-merge rule, goal-fit lens
 - [[../sessions/2026-11-08-1626-plan-goal-fit-s2]] — goal runs at pickup and close, gap loop
 - [[../sessions/2026-11-15-1730-master-close-delivery-m1]] — generated master page, `gate.sh human` for masters, one publish routine at capture and close
+- [[../sessions/2026-12-26-1215-owner-answers]] — the operator's answers kept word for word, `gate.sh answers`, ADR-037
