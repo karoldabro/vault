@@ -1,0 +1,137 @@
+<title>2026-12-26-1748-vault-sync-unapplied-edits — plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+</style>
+
+<main>
+<h1>2026-12-26-1748-vault-sync-unapplied-edits — plan</h1>
+<h2>Task</h2>
+<p><code>bin/vault-sync.sh</code> reports local edits that a pull could not put back and never publishes conflict markers.</p>
+<h2>Needs your decision</h2>
+<ul>
+<li>needs the operator: merge the branch and update the plugin. Until then every session runs plugin 1.22.0, which still hides the failure.</li>
+</ul>
+<h2>Defaults taken for you</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>question</th><th>answer</th></tr>
+</thead>
+<tbody>
+<tr><td>Does the failed-autostash case get its own exit code?</td><td>No. It stays exit 1, which every caller already handles. The message carries the files and the stash id</td></tr>
+</tbody>
+</table>
+</div>
+<h2>File tree</h2>
+<pre><code>
+bin/vault-sync.sh                             existing, pull reports edits it could not put back; pull and push refuse an unresolved conflict; push commits only its paths
+commands/_shared/vault-sync.md                existing, names both new exit 1 cases and what to do
+commands/v-work/steps/05-commit-capture.md    existing, one sentence after the pull
+commands/v-capture.md                         existing, one sentence after the pull
+commands/_shared/human-plan.md                existing, one sentence after the pull
+vault-guide.md                                existing, exit 1 wording
+tests/integration/vault-sync.bats             existing, seven new cases
+vault/features/vault-git-sync.md              existing, behaviour and gotcha
+.claude-plugin/plugin.json                    existing, version 1.23.0
+checks/vault-sync-unapplied-SC-1.sh           new
+checks/vault-sync-unapplied-SC-2.sh           new```
+
+## Files
+
+| path | new | purpose | loaded |
+|------|-----|---------|--------|
+| bin/vault-sync.sh | no | pulls and pushes an out-of-repo vault and reports the result as an exit code | on-demand |
+| commands/_shared/vault-sync.md | no | tells every command what to do with each exit code | on-demand |
+| commands/v-work/steps/05-commit-capture.md | no | commits the work and closes the session | on-demand |
+| commands/v-capture.md | no | writes the session note and the indexes | on-demand |
+| commands/_shared/human-plan.md | no | publishes the page of a plan | on-demand |
+| vault-guide.md | no | describes the framework, including vault sync | on-demand |
+| tests/integration/vault-sync.bats | no | proves the script against real git repos | never-by-agent |
+| vault/features/vault-git-sync.md | no | feature dossier of vault sync | on-demand |
+| .claude-plugin/plugin.json | no | plugin manifest; the version decides what an update installs | never-by-agent |
+| checks/vault-sync-unapplied-SC-1.sh | yes | decides SC-1 | never-by-agent |
+| checks/vault-sync-unapplied-SC-2.sh | yes | decides SC-2 | never-by-agent |
+## Data flow
+
+</code></pre>
+<p>flowchart TD A["vault-sync.sh pull"] --&gt;|"unresolved conflict already there"| R["exit 1: files and closing steps"] A --&gt;|"HEAD and stash ids before"| B["git pull --rebase --autostash"] B --&gt;|"stash ids after"| C{"new stash made from the old HEAD?"} C --&gt;|"no"| D["exit 0"] C --&gt;|"yes"| E["exit 1: stashed files, conflicted files, stash id"] E --&gt; F["command tells the operator and skips writes to those files"] G["vault-sync.sh push"] --&gt;|"unresolved conflict"| R G --&gt;|"no conflict"| H["commit only the given paths, then push"]</p>
+<pre><code>
+
+## Interfaces
+
+| interface | method | params | returns | throws | layer |
+|-----------|--------|--------|---------|--------|-------|
+| vault-sync.sh | pull | vault: path | exit code; 1 also when local edits stayed in a stash | - | cli |
+| vault-sync.sh | push | vault: path, subject: string, paths: path[] | exit code; 1 also when a file holds an unresolved conflict | - | cli |
+| vault-sync.sh | assert_no_unresolved_conflict | top: path | 0, or 1 after a warning with the files and the closing steps | - | function |
+| vault-sync.sh | report_unapplied_edits | top: path, head_before: string, stashes_before: string | 0, or 1 after a warning with the stashed files, the conflicted files and the stash id | - | function |
+
+## Load order
+
+| trigger | loads | tokens-max |
+|---------|-------|------------|
+| a command pulls or pushes a vault | commands/_shared/vault-sync.md | 1800 |
+
+## Reuse map
+
+| need | existing symbol | decision | reason |
+|------|-----------------|----------|--------|
+| refuse to sync a vault caught mid-operation | bin/vault-sync.sh assert_no_operation_in_progress | extend | the conflict check is called at the same two places |
+| print a warning | lib/installers.sh warn | reuse | prints to stderr in the script's format |
+| build two clones in a test | tests/integration/vault-sync.bats make_vault_with_remote, make_peer | reuse | already build a vault, a remote and a second clone |
+| detect a failed autostash | - | new | searched `bin/`, `lib/` and `scripts/` for autostash and stash; only the pull line uses it |
+
+## Size budgets
+
+| path | max lines |
+|------|-----------|
+| bin/vault-sync.sh | 310 |
+| commands/_shared/vault-sync.md | 80 |
+| tests/integration/vault-sync.bats | 560 |
+
+## Config points
+
+n/a: the check always runs; `vault_autosync: false` already turns all vault sync off
+</code></pre>
+<p class="source">Full plan: <code>2026-12-26-1748-vault-sync-unapplied-edits.md</code> · architecture spec: <code>2026-12-26-1748-vault-sync-unapplied-edits.arch.md</code></p>
+</main>

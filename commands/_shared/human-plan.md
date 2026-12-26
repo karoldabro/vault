@@ -141,6 +141,7 @@ runs in the main session, never in a subagent, because only the main session hol
 1. Run `bin/render-master.sh <plan> --kind`. Stop on `none`, and on `master` when the frontmatter has
    no `human_plan` key: nothing is rendered, published or pushed. `/v-pm` capture writes the key.
 2. Run `bin/vault-sync.sh pull <vault>`. On a failure, say so in one line and go on with the local plan.
+   When a warning names the plan, its spec or its page, stop: `commands/_shared/vault-sync.md` § Exit 1 that names files.
 3. Run `bin/gate.sh human <plan>`. Exit 0 with an artifact URL in `human_plan` means the published page
    is current: stop. Exit 0 with a URL on a listed host means another tool publishes that page: stop. Otherwise render with the kind's renderer, `bin/render-master.sh <plan>` or
    `bin/render-human.sh <plan>`. A renderer exit 2: report its line and stop.

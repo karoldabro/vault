@@ -33,21 +33,34 @@ run do not repeat it.
 | Code | Meaning | What you do |
 |------|---------|-------------|
 | 0 | synced | nothing — do **not** tell the user a normal thing was normal |
-| 1 | a git operation failed | say so in one line, keep going |
+| 1 | a git operation failed, or files wait for the user | say so in one line, keep going. When a `[warn]` line names files, follow the next section |
 | 3 | the vault is not a git repo | say so **once per session**; offer `bin/vault-remote.sh attach <vault> --create <owner/name>` as a suggestion and **never run it** unasked |
 | 4 | the vault is inside the code repo | skip silently — the code commit already covers it |
 | 5 | no upstream branch | `push` committed locally; tell the user it did not leave the machine, and offer the same `attach` command |
+
+## Exit 1 that names files
+
+| The warning says | What is true |
+|---|---|
+| `were not put back after the pull; stash <id> holds them` | The stash is the only copy of those edits. After a conflict the files hold conflict markers. Without one, none of the edits is in the folder, and the next pull exits 0 again: this warning comes once |
+| `has unresolved conflicts in` | Every pull and push of this vault exits 1, for every session, until the user edits the files and runs the printed `git add` |
+
+- **Tell the user the files, the stash id and the printed command.** Never run that command yourself,
+  and never drop or apply the stash, unless they ask.
+- **Skip every write to a named file, and do not read it as current.** Finish the rest and report the
+  skipped write as not done.
 
 ## The rules
 
 1. **A sync failure never halts the lifecycle and never blocks a capture.** Knowledge that is written
    but unpushed is recoverable; knowledge that was never written is not. Surface and continue.
 2. **Never `git add -A` and never `git add .`** in a vault. Pass the paths this run actually touched,
-   or none at all and let the script use the vault dir as an explicit pathspec.
+   or none at all and let the script use the vault dir as an explicit pathspec. It commits only those
+   paths, whatever else is staged. For a renamed file pass the old and the new path.
 3. **Never `git init` a vault for the user.** Creating a repo where they chose not to have one is
    theirs to decide. Exit 3 is a one-line note, not a prompt loop.
-4. **Never resolve a conflict on the user's behalf.** The script aborts a conflicting rebase and
-   leaves the worktree clean; report it and let them handle it.
+4. **Never resolve a conflict on the user's behalf.** The script aborts a conflicting rebase, and
+   leaves conflicting local edits as git left them; report it and let them handle it.
 5. **Report exceptions only.** A clean sync produces no output, per `_shared/communication.md`.
 
 ## Opt-out

@@ -33,7 +33,7 @@ The **exit code is the interface** — callers branch on the number, never on th
 | Code | Meaning |
 |------|---------|
 | 0 | synced (or nothing to do) |
-| 1 | a git operation failed; the worktree is left clean |
+| 1 | a git operation failed; or a warning names files that wait for the user |
 | 2 | usage error |
 | 3 | the vault dir is not inside a git worktree |
 | 4 | the vault dir is inside the code repo's worktree |
@@ -53,13 +53,20 @@ Environment: `VAULT_SETUP_DRY_RUN=1` (the shared dry-run seam).
 - A sync failure is surfaced and the lifecycle continues → never halts, never blocks a capture.
 - `pull --rebase --autostash` conflicts → the rebase is aborted and the worktree restored → exit 1;
   edge: a rebase or merge already in progress is refused outright rather than continued.
+- `pull` cannot put the stashed local edits back → exit 1, the warning names the files and the stash id,
+  and the stash stays; edge: a stash that another worktree makes during the pull is not reported.
+- A file has an unresolved conflict → `pull` and `push` exit 1 and nothing is staged, committed or
+  pushed; edge: after the user edits the file and runs `git add`, both work again.
 - Vault dir is not a git worktree, or does not exist → exit 3 and **no** `git init` is run.
 - Vault folder is a subfolder of its repo's toplevel → exit 4 and nothing is staged, from any working directory.
 - Vault folder is its repo's toplevel → it syncs, even when the caller runs from inside it.
 - `push` with no upstream → the commit is made locally, the user is told it did not leave the machine,
   and no remote branch is created.
-- `push` stages only its given paths → a sibling vault or dirty parent is never swept in; edge: no
-  paths given → the vault dir as an explicit absolute pathspec, never `.` and never `-A`.
+- `push` stages and commits only its given paths → a sibling vault, a dirty parent or a file somebody
+  else staged is never swept in; edge: no paths given → the vault dir as an explicit absolute pathspec,
+  never `.` and never `-A`.
+- `push` with the old and the new path of a `git mv` → the rename is published; edge: an empty folder among
+  the paths does not stop the other paths.
 - `push` with nothing staged → exit 0, no empty commit; edge: unpushed commits already present are
   still pushed.
 - Gitignored local-only mounts (`memory/`, `serena/`) are never staged.
@@ -75,6 +82,9 @@ Environment: `VAULT_SETUP_DRY_RUN=1` (the shared dry-run seam).
 
 ## Gotchas
 
+- **Git exits 0 when an autostash does not go back.** `git pull --rebase --autostash` keeps the stash,
+  prints a translated message and succeeds. The script finds it by a new stash entry named `autostash`
+  whose first parent is the HEAD from before the pull.
 - **Exit 4 reads only the vault folder.** A vault that is the root of its own repo syncs from any
   working directory; a vault in a subfolder of a repo exits 4. A vault kept as a subfolder of a
   vault-only repo would never sync.
@@ -87,3 +97,4 @@ Environment: `VAULT_SETUP_DRY_RUN=1` (the shared dry-run seam).
 
 ## Sessions
 - [[../sessions/2026-08-04-1404-vault-git-autosync]]
+- [[../sessions/2026-12-26-1915-vault-sync-unapplied-edits]]

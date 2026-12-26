@@ -10,15 +10,18 @@
 #   vault-sync.sh pull <vault-dir> [--dry-run]
 #   vault-sync.sh push <vault-dir> [--dry-run] [-m <subject>] [path...]
 #
-# `push` stages only the paths given (default: the vault dir itself) — never `git add -A` and never
-# `git add .` from a parent, so a dirty parent tree is not swept into a vault commit. Paths are
-# resolved against the vault dir and must live inside its git worktree.
+# `push` stages and commits only the paths given (default: the vault dir itself) — never `git add -A`
+# and never `git add .` from a parent, so neither a dirty parent tree nor a file somebody else staged
+# is swept into a vault commit. Paths are resolved against the vault dir and must live inside its git
+# worktree.
 #
 # Exit codes — every one of them is non-fatal to the caller. A vault that cannot sync must never
 # halt a lifecycle or block a capture:
 #   0  synced (or nothing to do)
-#   1  a git operation failed (conflict, rejected push, network). The worktree is left clean:
-#      a conflicting rebase is aborted and the autostash restored before returning.
+#   1  a git operation failed (conflict, rejected push, network). A conflicting rebase is aborted and
+#      the autostash restored before returning. Two cases leave work for the user, and a warning
+#      names the files: local edits that git could not put back after the pull stay in a stash, and
+#      a file with an unresolved conflict stops every pull and push until the user resolves it.
 #   2  usage error
 #   3  the vault dir is not inside a git worktree — caller notes it once; `git init` is NEVER run
 #      here, that is the user's call
@@ -100,6 +103,20 @@ assert_no_operation_in_progress() {
     return 0
 }
 
+# "a<newline>b" → "a, b"
+one_line() { printf '%s' "${1//$'\n'/, }"; }
+
+# A file with conflict markers must not reach a commit. Git ends the conflict only at `git add`, so
+# the warning prints that step: every session that shares the vault is refused until someone runs it.
+assert_no_unresolved_conflict() {
+    local top="$1" conflicted
+    conflicted="$(git -C "$top" -c core.quotePath=false diff --name-only --diff-filter=U)"
+    [ -n "$conflicted" ] || return 0
+    warn "vault at ${top} has unresolved conflicts in: $(one_line "$conflicted")"
+    warn "to end this, edit each file, run \`git -C $(printf '%q' "$top") add <file>\`, then sync again"
+    return 1
+}
+
 has_upstream() {
     git -C "$1" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1
 }
@@ -114,23 +131,50 @@ abort_rebase() {
 # pull
 #------------------------------------------------------------------------------
 
+# Git exits 0 when it cannot put the autostash back, and it translates the message that says so. The
+# sign is a new stash entry named `autostash`, a name git never translates, made from the HEAD before
+# the pull. Worktrees share one stash list, so any other new entry belongs to somebody else.
+report_unapplied_edits() {
+    local top="$1" head_before="$2" stashes_before="$3" id parent subject short files rc=0
+
+    while IFS=$'\t' read -r id parent subject; do
+        parent="${parent%% *}"
+        [ "$parent" = "$head_before" ] && [ "$subject" = autostash ] || continue
+        if grep -qxF -- "$id" <<<"$stashes_before"; then continue; fi
+        rc=1
+        short="$(git -C "$top" rev-parse --short "$id")"
+        files="$(git -C "$top" -c core.quotePath=false diff --name-only "$parent" "$id")"
+        warn "local edits in the vault at ${top} were not put back after the pull; stash ${short} holds them: $(one_line "$files")"
+        if assert_no_unresolved_conflict "$top"; then
+            warn "none of them is in the folder now; to put them back, run \`git -C $(printf '%q' "$top") stash apply ${short}\`"
+        fi
+    done < <(git -C "$top" stash list --format='%H%x09%P%x09%gs')
+
+    return "$rc"
+}
+
 cmd_pull() {
-    local dir="$1" top rc=0
+    local dir="$1" top head_before stashes_before rc=0
 
     top="$(vault_toplevel "$dir")" || return $?
     assert_no_operation_in_progress "$top" || return "$EXIT_GIT_FAILED"
+    assert_no_unresolved_conflict "$top" || return "$EXIT_GIT_FAILED"
 
     if ! has_upstream "$top"; then
         info "vault at ${top} has no upstream branch — nothing to pull"
         return "$EXIT_NO_UPSTREAM"
     fi
 
+    head_before="$(git -C "$top" rev-parse -q --verify HEAD || true)"
+    stashes_before="$(git -C "$top" stash list --format=%H)"
+
     run git -C "$top" pull --rebase --autostash || rc=$?
     if [ "$rc" -ne 0 ]; then
         abort_rebase "$top"
         warn "could not rebase the vault at ${top} onto its upstream — continuing without it"
-        return "$EXIT_GIT_FAILED"
     fi
+    report_unapplied_edits "$top" "$head_before" "$stashes_before" || rc=1
+    [ "$rc" -eq 0 ] || return "$EXIT_GIT_FAILED"
 
     ok "vault at ${top} is up to date with its upstream"
     return "$EXIT_OK"
@@ -140,13 +184,21 @@ cmd_pull() {
 # push
 #------------------------------------------------------------------------------
 
+# `git mv` and `git rm` stage a deletion, and `git add` then refuses the old path as unknown.
+is_staged_deletion() {
+    local top="$1" path="$2"
+    [ -z "$(git -C "$top" ls-files --cached --others -- "$path")" ] \
+        && ! git -C "$top" diff --cached --quiet -- "$path"
+}
+
 cmd_push() {
     local dir="$1" subject="$2"; shift 2
-    local top rc=0 staged=1
-    local -a paths=("$@")
+    local top path rc=0 staged=1
+    local -a paths=("$@") to_add=() staged_files=()
 
     top="$(vault_toplevel "$dir")" || return $?
     assert_no_operation_in_progress "$top" || return "$EXIT_GIT_FAILED"
+    assert_no_unresolved_conflict "$top" || return "$EXIT_GIT_FAILED"
 
     # Default to the vault dir as an explicit absolute path. Never `.` and never `-A`: an explicit
     # pathspec keeps a dirty parent (or an unrelated sibling vault) out of this commit, and gitignore
@@ -155,18 +207,30 @@ cmd_push() {
         paths=("$(cd "$dir" && pwd -P)")
     fi
 
-    run git -C "$top" add -- "${paths[@]}" || {
-        warn "could not stage ${#paths[@]} path(s) in the vault at ${top}"
-        return "$EXIT_GIT_FAILED"
-    }
+    for path in "${paths[@]}"; do
+        is_staged_deletion "$top" "$path" || to_add+=("$path")
+    done
+    if [ "${#to_add[@]}" -gt 0 ]; then
+        run git -C "$top" add -- "${to_add[@]}" || {
+            warn "could not stage ${#to_add[@]} path(s) in the vault at ${top}"
+            return "$EXIT_GIT_FAILED"
+        }
+    fi
 
-    # Under dry-run nothing was actually staged, so the emptiness check would always short-circuit.
-    if ! _dry && git -C "$top" diff --cached --quiet; then
-        staged=0
+    # The commit names the staged files under the given paths: that keeps out whatever another session
+    # has staged in the same vault, and git refuses a given path that holds no file. --no-renames lists
+    # both names of a rename. Under dry-run nothing was staged, so the given paths stand in.
+    if _dry; then
+        staged_files=("${paths[@]}")
+    else
+        while IFS= read -r -d '' path; do
+            staged_files+=("$path")
+        done < <(git -C "$top" diff --cached --no-renames --name-only -z -- "${paths[@]}")
+        [ "${#staged_files[@]}" -gt 0 ] || staged=0
     fi
 
     if [ "$staged" -eq 1 ]; then
-        run git -C "$top" commit -m "docs(vault): ${subject}" || {
+        run git -C "$top" --literal-pathspecs commit -m "docs(vault): ${subject}" -- "${staged_files[@]}" || {
             warn "could not commit the vault at ${top}"
             return "$EXIT_GIT_FAILED"
         }

@@ -41,6 +41,36 @@ make_peer() {
     git -C "${peer}" branch --quiet --set-upstream-to=origin/main main 2>/dev/null || true
 }
 
+# Commit one file in a clone and push it. Usage: commit_and_push <clone> <file> <text>
+commit_and_push() {
+    echo "$3" > "$1/$2"
+    git -C "$1" add "$2"
+    git -C "$1" commit --quiet -m "change $2"
+    git -C "$1" push --quiet origin HEAD:main
+}
+
+# A vault whose uncommitted edit to one file (default seed.md) conflicts with a newer remote commit.
+make_conflicting_local_edit() {
+    local file="${1:-seed.md}"
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    commit_and_push "${VAULT}" "${file}" "BASE"
+    make_peer "${PEER}" "${REMOTE}"
+    commit_and_push "${PEER}" "${file}" "THEIRS"
+    echo "OURS" > "${VAULT}/${file}"
+}
+
+# Commands that run inside the vault in the middle of a pull, after git stashed the local edits.
+# A pull that rebases a local commit runs the hook post-checkout instead of post-merge.
+run_during_pull() {
+    local hook="${VAULT}/.git/hooks/${2:-post-merge}"
+    printf '#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX\n%s\n' "$1" > "${hook}"
+    chmod +x "${hook}"
+}
+
+# The script's own warnings. Git prints file names and stash ids as well, so a match on the whole
+# output would also pass for a script that warns about nothing.
+warnings() { grep -F -- "[warn]" <<<"$1"; }
+
 setup() {
     make_test_home
     export GIT_AUTHOR_NAME="test"      GIT_AUTHOR_EMAIL="test@local"
@@ -127,6 +157,121 @@ teardown() {
     [ "$(cat "${VAULT}/seed.md")" = "OURS" ]
     run git -C "${VAULT}" status --porcelain
     [ -z "$output" ]
+}
+
+@test "a pull that cannot put local edits back exits 1 and names the files and the stash" {
+    make_conflicting_local_edit
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 1 ]
+
+    stash="$(git -C "${VAULT}" stash list --format=%h)"
+    [ -n "${stash}" ]
+    [ "$(git -C "${VAULT}" show "${stash}:seed.md")" = "OURS" ]
+    warned="$(warnings "$output")"
+    [[ "${warned}" == *"${stash}"* ]]
+    [[ "${warned}" == *"seed.md"* ]]
+    [[ "${warned}" == *"git -C ${VAULT} add"* ]]
+}
+
+@test "a pull whose stash does not apply at all exits 1 and names every stashed file" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    commit_and_push "${VAULT}" other.md "one"
+    make_peer "${PEER}" "${REMOTE}"
+    commit_and_push "${PEER}" peer.md "from elsewhere"
+    echo "local seed" > "${VAULT}/seed.md"
+    echo "local other" > "${VAULT}/other.md"
+    # Another session writes a stashed file while the pull runs, so git applies none of the stash.
+    run_during_pull "echo 'someone else' > '${VAULT}/other.md'"
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 1 ]
+    [ -z "$(git -C "${VAULT}" ls-files -u)" ]
+
+    stash="$(git -C "${VAULT}" stash list --format=%h)"
+    warned="$(warnings "$output")"
+    [[ "${warned}" == *"seed.md"* ]]
+    [[ "${warned}" == *"other.md"* ]]
+    [[ "${warned}" == *"stash apply ${stash}"* ]]
+}
+
+@test "a pull puts non-conflicting local edits back and exits 0" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    make_peer "${PEER}" "${REMOTE}"
+    commit_and_push "${PEER}" peer.md "from elsewhere"
+    echo "local edit" > "${VAULT}/seed.md"
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 0 ]
+    [ -f "${VAULT}/peer.md" ]
+    [ "$(cat "${VAULT}/seed.md")" = "local edit" ]
+    [ -z "$(git -C "${VAULT}" stash list)" ]
+}
+
+@test "a pull ignores a stash that another worktree makes meanwhile" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    # One worktree on the vault's own commit makes a plain stash; one on another commit an autostash.
+    same="${TEST_HOME}/same"
+    ahead="${TEST_HOME}/ahead"
+    git -C "${VAULT}" worktree add --quiet -b same "${same}"
+    git -C "${VAULT}" worktree add --quiet -b ahead "${ahead}"
+    git -C "${ahead}" commit --quiet --allow-empty -m "ahead"
+    make_peer "${PEER}" "${REMOTE}"
+    commit_and_push "${PEER}" peer.md "from elsewhere"
+    echo "local edit" > "${VAULT}/seed.md"
+    run_during_pull "echo 'side edit' | tee '${same}/seed.md' > '${ahead}/seed.md'
+        git -C '${same}' stash push --quiet
+        git -C '${ahead}' stash store -m autostash \$(git -C '${ahead}' stash create)"
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 0 ]
+    [ "$(cat "${VAULT}/seed.md")" = "local edit" ]
+    [ "$(git -C "${VAULT}" stash list | wc -l)" -eq 2 ]
+}
+
+@test "a pull stays silent about a stash that was there before it" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    echo "set aside" > "${VAULT}/seed.md"
+    git -C "${VAULT}" stash push --quiet
+
+    for flag in --dry-run ""; do
+        run SYNC pull "${VAULT}" ${flag}
+        [ "$status" -eq 0 ]
+        [ -z "$(warnings "$output")" ]
+    done
+}
+
+@test "an aborted pull that cannot put local edits back names them too" {
+    make_conflicting_local_edit
+    git -C "${VAULT}" commit --quiet -am "ours"
+    echo "mine" > "${VAULT}/new.md"
+    git -C "${VAULT}" add new.md
+    run_during_pull "echo 'someone else' > '${VAULT}/new.md'" post-checkout
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 1 ]
+    stash="$(git -C "${VAULT}" stash list --format=%h)"
+    [[ "$(warnings "$output")" == *"stash ${stash} holds them: new.md"* ]]
+}
+
+@test "pull names a conflicted file with spaces and accents, and so does the next pull" {
+    make_conflicting_local_edit "notas año.md"
+
+    run SYNC pull "${VAULT}"
+    [[ "$(warnings "$output")" == *"holds them: notas año.md"* ]]
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 1 ]
+    [[ "$(warnings "$output")" == *"unresolved conflicts in: notas año.md"* ]]
+}
+
+@test "pull on a branch without commits brings the remote files and exits 0" {
+    make_vault_with_remote "${PEER}" "${REMOTE}"
+    git clone --quiet --no-checkout --branch main "${REMOTE}" "${VAULT}"
+    git -C "${VAULT}" update-ref -d refs/heads/main
+
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 0 ]
+    [ -f "${VAULT}/seed.md" ]
 }
 
 @test "pull on a repo with no upstream exits 5 and changes nothing" {
@@ -222,6 +367,83 @@ teardown() {
     run git -C "${VAULT}" show --name-only --format= HEAD
     [[ "$output" == *"mine.md"* ]]
     [[ "$output" != *"stray.md"* ]]
+}
+
+@test "push refuses while a file holds unresolved conflicts and publishes nothing" {
+    make_conflicting_local_edit
+    run SYNC pull "${VAULT}"
+    echo "session" > "${VAULT}/session.md"
+    before="$(git -C "${REMOTE}" rev-parse main)"
+
+    run SYNC push "${VAULT}" -m "everything"
+    [ "$status" -eq 1 ]
+    [[ "$(warnings "$output")" == *"seed.md"* ]]
+    run SYNC push "${VAULT}" -m "one path" "${VAULT}/session.md"
+    [ "$status" -eq 1 ]
+
+    [ "$(git -C "${REMOTE}" rev-parse main)" = "${before}" ]
+    [ "$(git -C "${VAULT}" rev-parse HEAD)" = "${before}" ]
+}
+
+@test "push works again after the printed steps resolve the conflict" {
+    make_conflicting_local_edit
+    run SYNC pull "${VAULT}"
+    [ "$status" -eq 1 ]
+
+    echo "BOTH" > "${VAULT}/seed.md"
+    git -C "${VAULT}" add seed.md
+
+    run SYNC push "${VAULT}" -m "resolved" "${VAULT}/seed.md"
+    [ "$status" -eq 0 ]
+    [ "$(git -C "${REMOTE}" show main:seed.md)" = "BOTH" ]
+}
+
+@test "push commits only the given paths when other files are staged" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    echo "unfinished" > "${VAULT}/other.md"
+    git -C "${VAULT}" add other.md
+    echo "session" > "${VAULT}/session.md"
+
+    run SYNC push "${VAULT}" -m "mine" "${VAULT}/session.md"
+    [ "$status" -eq 0 ]
+    [ "$(git -C "${VAULT}" show --name-only --format= HEAD)" = "session.md" ]
+    [ "$(git -C "${VAULT}" diff --cached --name-only)" = "other.md" ]
+
+    # Nothing new in the given path: the staged file must not become a commit of its own.
+    before="$(git -C "${VAULT}" rev-parse HEAD)"
+    run SYNC push "${VAULT}" -m "again" "${VAULT}/session.md"
+    [ "$status" -eq 0 ]
+    [ "$(git -C "${VAULT}" rev-parse HEAD)" = "${before}" ]
+}
+
+@test "push by path publishes a deletion and a file name with spaces and accents" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    commit_and_push "${VAULT}" old.md "old"
+    rm "${VAULT}/old.md"
+    echo "note" > "${VAULT}/notas año.md"
+
+    run SYNC push "${VAULT}" -m "mine" "${VAULT}/old.md" "${VAULT}/notas año.md"
+    [ "$status" -eq 0 ]
+    [ "$(git -C "${REMOTE}" ls-tree --name-only -z main | tr '\0' ',')" = "notas año.md,seed.md," ]
+}
+
+@test "push by path publishes both sides of a git mv" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    git -C "${VAULT}" mv seed.md renamed.md
+
+    run SYNC push "${VAULT}" -m "rename" "${VAULT}/seed.md" "${VAULT}/renamed.md"
+    [ "$status" -eq 0 ]
+    [ "$(git -C "${REMOTE}" ls-tree --name-only main)" = "renamed.md" ]
+}
+
+@test "push publishes the given file when another given path is an empty folder" {
+    make_vault_with_remote "${VAULT}" "${REMOTE}"
+    mkdir "${VAULT}/empty"
+    echo "note" > "${VAULT}/note.md"
+
+    run SYNC push "${VAULT}" -m "mine" "${VAULT}/note.md" "${VAULT}/empty"
+    [ "$status" -eq 0 ]
+    git -C "${REMOTE}" cat-file -e main:note.md
 }
 
 # --- repo classification -----------------------------------------------------------------
