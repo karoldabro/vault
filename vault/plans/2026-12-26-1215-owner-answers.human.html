@@ -1,0 +1,115 @@
+<title>2026-12-26-1215-owner-answers — plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+</style>
+
+<main>
+<h1>2026-12-26-1215-owner-answers — plan</h1>
+<h2>Task</h2>
+<p>Make the operator's answers bind every later session. A script keeps them word for word in one file that every plan of the feature reads. Before approval, one reviewer who did not write the plan gives a verdict on every answer. The gate refuses a plan that skips an answer, breaks one, or builds half of one without naming who builds the rest. Only the operator's own words change an answer.</p>
+<h2>Needs your decision</h2>
+<ul>
+<li>needs the operator: the factory switches to this check in one later session. It starts after <code>/home/kdabrow/vault/agent-control/plans/factory-rules-repair/plan.md</code> S1 to S4 close and before rung R4 is planned. W18 writes its brief. Until then the factory uses its own check, whose gaps are listed in <code>/home/kdabrow/vault/agent-control/reports/2026-12-26-owner-answers-cause.md</code>.</li>
+</ul>
+<h2>Defaults taken for you</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>question</th><th>answer</th></tr>
+</thead>
+<tbody>
+<tr><td>Do older plans have to gain an answers file?</td><td>No. A plan without the <code>answers</code> key passes</td></tr>
+<tr><td>Does an edit after the final check block approval?</td><td>No. The approval block says that the plan text is not the one the reviewer compared</td></tr>
+</tbody>
+</table>
+</div>
+<h2>File tree</h2>
+<pre><code>
+bin/answers.sh                            new: record, new, check, brief
+lib/answers/__main__.py                   new: arguments and exit codes
+lib/answers/texts.py                      new: read and write files, frontmatter and table cells
+lib/answers/store.py                      new: the answers files
+lib/answers/plans.py                      new: a plan, its verdict file, what other plans hand to it
+lib/answers/check.py                      new: compare a plan with every answer; the brief's block
+lib/answers/record.py                     new: copy the operator's words from the transcript
+bin/gate.sh                               existing: new subcommand `answers`
+bin/pm-plan.sh                            existing: `check` runs it and compares the briefs
+bin/doc-lint.sh                           existing: the operator's words are not linted
+commands/_shared/owner-answers.md         new: the one home of the rule and the reviewer prompt
+commands/_shared/feature-pickup.md        existing: the brief's answers become criteria
+commands/v-pm/steps/03-plan-panel.md      existing: final check
+commands/v-team/steps/03-propose-loop.md  existing: final check
+commands/v-work/steps/03-propose.md       existing: final check
+templates/plan.md                         existing: two keys, criteria column
+templates/feature-plan.md                 existing: two keys
+templates/handoff.md                      existing: `## Answers` block
+tests/unit/answers.bats                   new
+tests/unit/answers-record.bats            new
+tests/unit/answers-faults.bats            new
+tests/helpers/answers.bash                new
+</code></pre>
+<h2>Data flow</h2>
+<pre class="mermaid">
+flowchart LR
+    O["operator"] -->|"dialog or typed words"| T["session transcript"]
+    T -->|"exact words"| R["bin/answers.sh record"]
+    R -->|"new entry"| A["answers.md"]
+    A -->|"every answer"| V["final reviewer"]
+    P["plan and briefs"] -->|"final text"| V
+    V -->|"one verdict per answer"| C["plan.answers.tsv"]
+    C -->|"verdicts and quotes"| G["bin/gate.sh answers"]
+    G -->|"exceptions or refusal"| K["approval block"]
+    C -->|"answers of one session"| B["session brief"]
+    B -->|"exact words"| S["session plan criteria"]
+    S -->|"met or not"| G
+</pre>
+<h2>Interfaces</h2>
+<ul>
+<li><code>bin/answers.sh.record(plan: path, said: string, replaces: id): adds each dialog answer of this session that is missing; `--said` adds the one typed message that holds the words, whole</code>, throws <code>exit 1 when no message, or two different messages, of a person hold the words, or when `--replaces` is not allowed; exit 2 without a transcript</code></li>
+<li><code>bin/answers.sh.new(plan: path): runs `record`, sets the `answers` key, adds missing files to it and missing ids to the verdict file, keeps filled rows, prints typed messages that no entry holds</code>, throws <code>exit 2 unreadable</code></li>
+<li><code>bin/answers.sh.check(plan: path, phase: string, judged: flag, briefs: flag): the approval lines; `--judged` first notes the plan text as the one the reviewer read; `--briefs` also compares the briefs</code>, throws <code>exit 1 per defect with its next step, exit 2 unreadable</code></li>
+<li><code>bin/answers.sh.brief(plan: path): writes the `## Answers` block of each brief from the verdict file</code>, throws <code>exit 1 when a named session has no brief; a note for a master without briefs</code></li>
+<li><code>bin/gate.sh.answers(plan: path, phase: string): the output of `check --briefs`</code>, throws <code>same exit codes</code></li>
+</ul>
+<p class="source">Full plan: <code>2026-12-26-1215-owner-answers.md</code> · architecture spec: <code>2026-12-26-1215-owner-answers.arch.md</code></p>
+</main>
