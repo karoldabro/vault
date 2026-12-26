@@ -91,8 +91,9 @@ vault-sync.sh pull <vault>                        # before reading vault context
 vault-sync.sh push <vault> -m "<subject>" [paths] # after the vault writes land
 ```
 
-Exit codes, all non-fatal: `0` synced · `1` a git operation failed, and a conflicting rebase is aborted
-with the worktree left clean · `3` not a git repo, noted once, and `git init` never runs for the user ·
+Exit codes, all non-fatal: `0` synced · `1` a git operation failed; a conflicting rebase is aborted, and a
+warning names local edits left in a stash and files with unresolved conflicts ·
+`3` not a git repo, noted once, and `git init` never runs for the user ·
 `4` the vault lives inside the code repo, so the code commit covers it and sync skips silently ·
 `5` no upstream, so `push` committed locally and said so.
 

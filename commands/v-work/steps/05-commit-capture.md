@@ -126,6 +126,9 @@ $VAULT_FRAMEWORK_PATH/bin/pm-plan.sh set <master> <id> status=done date=<today> 
 $VAULT_FRAMEWORK_PATH/bin/vault-sync.sh push <master's vault> -m "close <id>" <master> <any brief this session appended>
 ```
 
+When a warning of the pull names `<master>`, run neither `set` nor the push. Report the row as not
+written, and put it in the session plan's `## Open & deferred` as `unpushed master row <id>`.
+
 `<line>` is the delivery's last line, passed unchanged: `evidence: <sha>; branch: <name>;` and one
 `<target> <url>` per opened pull request. `evidence: <sha>` alone is the line of a repo without
 `pr_targets`; pass it the same way. Without a delivery line, it is the code commit sha. A session plan without `session_of` puts the line in the completion report.

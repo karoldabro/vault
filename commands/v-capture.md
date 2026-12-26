@@ -38,7 +38,8 @@ $VAULT_FRAMEWORK_PATH/bin/vault-sync.sh pull <vault>
 ```
 
 Exit codes and what to do with each: `$VAULT_FRAMEWORK_PATH/commands/_shared/vault-sync.md`. A failed
-pull never blocks the capture — write the session anyway.
+pull never blocks the capture — write the session anyway. When a warning names an index or another
+file this capture updates, skip that file and report it as not updated.
 
 Below, `<vault>` = the resolved path (may be in-repo, e.g. `<code-repo>/vault`).
 
