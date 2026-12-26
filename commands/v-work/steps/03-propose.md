@@ -31,6 +31,8 @@ expensive mistake in the lifecycle. Before §3a.1:
      answer** (batch all such questions into one call; lead each with a recommended option). Do not
      design, draft, or proceed past an unanswered owner question.
    - Every other doubt → decide it and record the default, as the owner-topic rule says.
+4. **Record each answer** as soon as the plan file exists, in the operator's exact words, and build it as
+   given: `$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`.
 
 #### The ask gate — decide *whether* to ask before deciding *how*
 
@@ -268,6 +270,11 @@ gate, and fix what either reports. doc-lint checks the document is well formed; 
 session did the work the document claims. Fix what they report. `PLAN2` fires when the
 plan has work items and no `## Artifact lifecycles` table, which is the only mechanical check that
 sees `/v-work` work at all — the lite critic in §3a.6 is optional and this is not.
+
+**Then compare the plan with every answer.** When only refusals of `answers` are left, run
+`bin/answers.sh new <plan>` and the final reviewer, as `$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`
+says, and run the gate again. Print every line of `bin/gate.sh answers <plan>` that starts with `- ` under
+the decision, outside its 15 lines.
 
 Name the plan path to the user in one line. They are never required to open it to decide.
 

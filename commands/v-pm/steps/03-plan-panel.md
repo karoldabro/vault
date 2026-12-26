@@ -21,7 +21,7 @@ to `plan.trail.md`; the plan keeps only the decision and the evidence column.
 ## (b) Draft the plan, the requirements and the briefs
 Instantiate, in the plan home:
 
-1. `plan.md` from `$VAULT_FRAMEWORK_PATH/templates/feature-plan.md`. Fill the Need, the operator's
+1. `plan.md`, which Step 1 created from `$VAULT_FRAMEWORK_PATH/templates/feature-plan.md`. Fill the Need, the operator's
    success criteria from Step 1, the four default done lines plus the operator's additions, the
    decisions with their evidence, and the solution shape.
 2. `requirements.md` from `$VAULT_FRAMEWORK_PATH/templates/_features/requirements.md` (single-repo:
@@ -81,12 +81,16 @@ executing session designs its own tests. A revision rewrites `plan.md` and the b
 current state.
 
 ## (g) Finalise
-Run, and fix until each exits 0:
+Run, and fix until only refusals of `gate.sh answers` are left:
 
 ```bash
-$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh check <plan>   # runs gate.sh master and gate.sh goal
+$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh check <plan>   # runs gate.sh master and gate.sh goal, then gate.sh answers
 $VAULT_FRAMEWORK_PATH/bin/doc-lint.sh <plan> <plan folder>/briefs/*.md
 ```
+
+**Then compare the plan with every answer.** Run `$VAULT_FRAMEWORK_PATH/bin/answers.sh new <plan>`, the final
+reviewer and `$VAULT_FRAMEWORK_PATH/bin/answers.sh brief <plan>`, as
+`$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md` says. Then run both commands above again: each exits 0.
 
 Set `status: proposed`. A plan that `check` refuses never reaches the approval gate.
 

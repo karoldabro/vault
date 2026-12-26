@@ -820,3 +820,32 @@ CREATE_ITEM='| 1 | `lib/x.sh` | create |'
     "
     [ "$status" -eq 0 ]
 }
+
+# --- the operator's exact words ------------------------------------------------------------
+#
+# The answers file and the `## Answers` section of a brief hold what the operator said, letter for
+# letter. A finding there would ask for an edit nobody may make.
+
+# lints <case> <exit code> <file>: the linter's exit code on one file.
+lints() {
+    run "${LINT}" "$3"
+    [ "$status" -eq "$2" ] || { printf '%s: expected exit %s, got %s\n%s\n' "$1" "$2" "$status" "$output"; return 1; }
+}
+
+@test "OA-40 an answers file and the Answers section of a brief are not linted, the same words elsewhere are" {
+    local words='Three reviewers were spawned and none returned findings, see the brief for ~~the old~~ list.'
+    local his=("> Answer: ${words}" "> Answer: ${words}" "> Answer: ${words}")
+    lints "answers file" 0 "$(doc a.md answers '## A1' "${his[@]}")"
+    lints "answers section of a brief" 0 "$(doc b.md handoff '# S1' '## Answers' "${his[@]}" '## Goal' 'Build the export.')"
+    lints "another section of a brief" 1 "$(doc c.md handoff '# S1' '## Goal' "${his[@]}")"
+    lints "the section after the answers" 1 "$(doc d.md handoff '# S1' '## Answers' '> Answer: yes' '## Goal' "${words}")"
+    lints "a section with a longer name" 1 "$(doc e.md handoff '# S1' '## Answers of the team' "${his[@]}")"
+}
+
+@test "OA-40 the operator's words do not count against the line cap of a brief" {
+    local long; mapfile -t long < <(for i in $(seq 1 900); do echo "> line $i"; done)
+    lints "long answers file" 0 "$(doc a.md answers '## A1' "${long[@]}")"
+    lints "long answers section" 0 "$(doc b.md handoff '# S1' '## Answers' "${long[@]}")"
+    lints "the same length elsewhere" 1 "$(doc c.md handoff '# S1' '## Goal' "${long[@]}")"
+    [[ "$output" == *SIZE1* ]]
+}

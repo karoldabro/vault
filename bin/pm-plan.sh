@@ -10,7 +10,8 @@
 #        `## Next command` run line names another repo, command, plan or id than its row, an empty
 #        success-criteria table, a criterion no session reaches, a missing default done line, a
 #        contract whose consumer does not list its producer in `depends`, or a `depends` cycle. It then
-#        runs `bin/gate.sh master` and `bin/gate.sh goal`. Success prints `pm: ok <plan>`.
+#        runs `bin/gate.sh master`, `goal` and `answers`; the last also refuses a brief that lacks the
+#        operator's answers of its session. Success prints `pm: ok <plan>`.
 # order  prints one tab-separated line per session: wave, id, status, readiness, repo, brief. Readiness
 #        is `runnable` (todo, every dependency done), `waits:<ids>`, `blocked:<ids>` (a dependency was
 #        dropped), `running` (doing), `done` or `dropped`. Sessions of one wave may run in parallel.
@@ -175,7 +176,7 @@ cmd_check() {
     fi
 
     local sub
-    for sub in master goal; do
+    for sub in master goal answers; do
         local rc=0 any=0
         "$ROOT/bin/gate.sh" "$sub" "$PLAN" >/dev/null 2>"$TMPERR" || rc=$?
         [ "$rc" -eq 0 ] && continue
@@ -265,7 +266,7 @@ cmd_gap() {
 
 sub=${1:-}; PLAN=${2:-}
 case "$sub" in
-    -h|--help|"") sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; [ -n "$sub" ]; exit $? ;;
+    -h|--help|"") sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; [ -n "$sub" ]; exit $? ;;
 esac
 [ -n "$PLAN" ] || die "$sub needs a plan"
 { [ -f "$PLAN" ] && [ -r "$PLAN" ]; } || die "cannot read: $PLAN"

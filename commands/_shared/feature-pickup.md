@@ -56,6 +56,9 @@ multi-repo plan, `contracts.md`.
 - `## Left to do` names the files; `## Do not touch` binds the session.
 - Copy each success criterion the row reaches into the session plan's `## Success criteria`, so the
   close grades it.
+- `## Answers` holds the operator's exact words, and they outrank every other section. Without a brief,
+  read the rows of `<plan>.answers.tsv` that name this session, and those entries of the answers files.
+  Cite each one in a criterion: `$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`.
 - Print the `deviation` cell of every row this session depends on. A deviation that changes this
   session's input is read before PROPOSE.
 - The `/v-work` fast path is off for this session. PROPOSE writes

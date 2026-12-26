@@ -7,6 +7,8 @@ status: proposed                     # proposed | approved | executed
 tier: {{tier}}                       # small | medium | large — personas/_shared/planning/README.md
 goal_fit: required                   # bin/gate.sh goal checks Goal fit and Goal cases; templates/master-plan.md
 human_plan:                          # the page link, written by /v-pm capture; commands/_shared/master-page.md
+answers:                             # `bin/answers.sh new` fills it: [<path>, <KEY>=<path>], or none; commands/_shared/owner-answers.md
+answers_key:                         # the name other plans use to hand this plan an answer, such as R4; empty otherwise
 process_record: plan.trail.md        # findings, options considered, research
 tags: [plan, feature-plan]
 ---

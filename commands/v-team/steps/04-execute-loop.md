@@ -45,8 +45,11 @@ Each round:
    `bin/probe-panel.sh run --posture own --repo . --base "$PROBE_BASE"`, and pass both outputs to every
    critic (rules: `commands/_shared/critic-panel.md` §(a) Probe stage and static output).
 2. **Spawn the selected personas** (parallel, read-only) against the **git diff + changed-file list +
-   static and probe output + converged plan**. Each checks: was my round-N recommendation honored? any
-   new issue in the actual code? `target` is now `file:line`.
+   static and probe output + converged plan + the operator's answers this plan builds**: the brief's
+   `## Answers`, or the entries of the answers file that the criteria cite. Each checks: was my round-N
+   recommendation honored? any new issue in the actual code? does the code do what each answer says?
+   `target` is now `file:line`. Code that contradicts an answer is a confirmed BLOCKER. A recommendation
+   that contradicts an answer goes to the operator as the change question (`_shared/owner-answers.md`).
 3. **Synthesize** (de-biased, as `03-propose-loop.md` §(e)): dedupe, resolve/escalate conflicts, rank.
 4. **Apply fixes** between rounds with the §4.2 tools; **re-run the relevant tests** (§4.6) and §4.6a.
 5. Re-spawn for the next round.

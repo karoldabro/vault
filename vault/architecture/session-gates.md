@@ -37,6 +37,7 @@ second state file exists. `/v-do` writes a stub plan carrying only `## Open ques
 | `recurrence [file]` | staging | a `vault/defect-ledger.md` row's `test` cell names no path |
 | `human <plan>` | approval; the publish routine at close and `/v-pm` capture | the page of `render-human.sh`, or of `render-master.sh` for a `/v-pm` master, is missing, stale or not linked; `commands/_shared/human-plan.md` owns the order |
 | `goal <plan>`, `goal baseline\|close\|last\|failing` | approval and propose; pickup (`baseline`); close (`close`, `last`); `/v-pm reconcile` (`failing`) | an opted-in master plan (`goal_fit: required`) has a goal case no session owns, a runtime estimate over its limit, or a malformed `## Goal fit` field; the first goal run passes; a session marks another session's case `pass`; `templates/master-plan.md` owns the rules |
+| `answers <plan> [--phase close]` | approval, inside `bin/pm-plan.sh check`, and the close | an answer of the operator has no verdict in `<plan>.answers.tsv`; a verdict is `breaks` and nobody disputes it; a quoted plan line or word does not exist; a rest has no receiver; an owed answer is cited by no success criterion, or at close by one that is not `MET`. A plan without the `answers` key passes with a note. Contract: `commands/_shared/owner-answers.md` |
 
 Six further checks are specified and not built. They live in
 `vault/architecture/session-gates-unbuilt.md`, one row each with an owner and the command that
@@ -68,11 +69,11 @@ over small gaps.
 
 ### `## Success criteria`
 
-| id | criterion | kind | how | check | expect | verdict | evidence |
+| id | criterion | kind | how | check | expect | answers | verdict | evidence |
 
 `kind` is `unit`, `delivery`, or `artifact`. `expect` is the outcome that counts as met. `verdict` is
 empty before execution, then `MET` or `NOT MET`. `evidence` carries the command and its output, or
-`path:line`.
+`path:line`. `answers`, optional, names the operator's answers the row proves.
 
 `how` says who can decide the row, and it takes three values:
 
@@ -196,5 +197,4 @@ A `NOT MET` verdict routes by cause and the session cannot close:
 | the work was not built | EXECUTE |
 | the work exists and the check does not exercise it | the test triage |
 
-Two loops maximum. A third `NOT MET` goes to the operator with the criterion and what it would cost
-to meet.
+Two loops maximum. A third `NOT MET` goes to the operator with the criterion and its cost.

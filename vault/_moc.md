@@ -34,16 +34,16 @@ tags: [moc]
 - [[research/document-writing]] — living, source-cited evidence base for how commands write **to disk**. Sources: IEEE 830 / ISO 29148, Diátaxis, Carroll's minimalism, requirements-clone and inspection-cost studies, ASD-STE100. Drives `commands/_shared/document-standard.md` + `bin/doc-lint.sh` (ADR-023). Covers **agent↔document**. Names the figures that have no primary source.
 - `vault/research/v-pm-planning-lenses/` — source-cited grounding for each planning lens, one record per lens; `agent-systems-architecture.md`, `agent-systems-security.md` and `agent-systems-quality.md` ground `personas/_shared/planning/agent-systems.md` and the `skills/agent-*` skills.
 - [[research/subagent-token-economics]] — first-party measurement of one large fan-out run: 190M cache-read against 322K output. Drives the fan-out section of `commands/_shared/agent-conduct.md`. Covers **orchestrator↔agent**. n=1.
-- [[research/plan-testing-methods]] — source-cited methods that find defects in a plan before it is built (STPA, model checking, FMEA/HAZOP, key assumptions, red team and ten more) and the capture-recapture readiness measure. Drives `/v-plan-test` (ADR-036).
+- [[research/plan-testing-methods]] — source-cited methods that find defects in a plan before it is built, and the capture-recapture readiness measure. Among them: STPA, model checking, FMEA/HAZOP, key assumptions, red team. Drives `/v-plan-test` (ADR-036).
 - `/v-cr` — automated code review on a remote PR (forge+task auto-detect, critic swarm, posts comments); see [[decisions/ADR-008-v-cr-remote-pr-review]] + [[plans/2026-06-19-1106-v-cr-command]]
 - Testing critic group — `personas/_shared/testing/` (6 lenses for AI-written tests); see [[indications/testing-persona-group]]
 
 ## Sessions (recent)
+- [[sessions/2026-12-26-1215-owner-answers]] — The operator's planning answers bind every later plan; the gate refuses a plan that breaks one.
 - [[sessions/2026-12-15-1330-vault-notes-rescue]] — Rescue unmerged in-repo vault notes and refuse removals that would lose them
 - [[sessions/2026-12-10-1117-vault-repo-backup]] — Every ~/vault/<slug>/ has git and a remote; notes vaults may push master
 - [[sessions/2026-11-15-1833-master-close-delivery-m2]] — Build session M2: session branch and one pull request per target at close
 - [[sessions/2026-11-15-1730-master-close-delivery-m1]] — master-close-delivery M1: generated /v-pm master page, its stale check, one publish routine
-- [[sessions/2026-11-15-1253-master-close-delivery-plan]] — Plan the repair of the two Digitally reports on /v-pm master plan closes
 <!-- Last N session entries appended by /v-capture. -->
 - [[sessions/2026-07-03-1559-vpm-business-knowledge-center]] — /v-pm authors a `requirements.md` business-logic knowledge center for one or more repos: rules REQ-NN with axis tags, a glossary, and decision/state tables. Adds the single-repo `requirements/` category. The id chain reaches the established `features/` dossier at shared /v-capture §5b (ADR-014)
 - [[sessions/2026-07-03-1240-v-pm-cross-project-planning]] — build /v-pm: cross-project feature planning into a shared `_features/` workspace + file-based conversation (state-in-filename, derived ledger, auto-pickup + `/v-pm status`, deterministic contracts-drift); flip clarify gate to hard-block (ADR-013)

@@ -233,6 +233,11 @@ names an unowned goal case, a runtime estimate over the limit, or a missing `## 
 
 When step (b2) ran, run `$VAULT_FRAMEWORK_PATH/bin/plan-probes.sh verify <out>`, adding `<out>/auditor-<id>.tsv` for every auditor of `commands/_shared/plan-probes.md`'s `## Auditors` table that ran. Exit 1 prints `open:` rows: fix the spec and repeat step (b2), or list each row in the `Open` field so the operator can accept it. Exit 2 means step (b2) did not run.
 
+**Compare the plan with every answer**, when the checks above ask for no further edit. Run
+`$VAULT_FRAMEWORK_PATH/bin/answers.sh new <plan>` and the final reviewer, as
+`$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md` says. A plan without questions needs it too, because
+another plan may hand answers to it.
+
 **Human page.** Run the `## Publish` routine of `$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md`
 on the plan, so the operator opens a link instead of a file. Exit 1 from its gate means the page or the link is wrong, so fix it now. A later edit to the
 plan or the spec makes the page stale, so run the routine again before the approval gate.

@@ -38,7 +38,7 @@ separate defects from opinions	critic-panel.md §(d) severity + grounding
 ground first	critic-panel.md §(a)
 (default|hard max).{0,20}(3|5).{0,20}(critics|agents)	personas/_resolution.md §2, referenced by critic-panel.md §(b)
 ask everything.{0,20}(up front|in the first exchange).{0,40}never	elicitation.md
-do not invent a third	elicitation.md
+add no other home	elicitation.md
 push the code repo only through `?bin/deliver\.sh	v-work 05-commit-capture.md §5.1
 commit with a pathspec	vault-sync.md §2 + scripts/staging-hook.sh
 never raw git against a vault	vault-sync.md
@@ -53,3 +53,4 @@ a repo registry is read only under	probe-kit.md Registry
 an auditor reads rows\. it adds none	plan-probes.md Auditors
 refuses? a session whose dependenc(y|ies) (is|are) not .?done	feature-pickup.md §0.2
 a plan question reaches the operator only when one of its answers	owner-topics.md
+the operator's answer outranks the plan	owner-answers.md
