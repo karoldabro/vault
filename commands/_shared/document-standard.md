@@ -80,9 +80,9 @@ record leaking into a contract. Exempt decision records first, per rule 7.
    the requirement; drop the story that produced it. **This bars naming who supplied it** — no
    `X asked for`, no block-quoted review comment, no `source:` key. A rule with an author attached
    reads as one person's opinion. Provenance lives in the session record and the commit.
+   **Exception — the operator's words** in an answers file or a brief, and their ids: `owner-answers.md`.
    **Exception — a decision record.** An ADR's `## Context`, rejected options and `## Consequences`
-   *are* its current truth: they are the only place "why did we decide this" survives the session.
-   This rule bars the panel that produced the decision, never the forces that shaped it.
+   stay: this rule bars the panel that produced the decision, never the forces that shaped it.
 
 8. **Every item is executable — action, constraint, verification.** Name the exact file path; never
    collapse several into a phrase like "the resources". Status is a field beside the item (`DONE`,

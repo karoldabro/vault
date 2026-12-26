@@ -11,9 +11,11 @@ actually run — never close out `/v-work` without it.
 
 ## 5.0 Definition of Done (before anything is staged)
 
-**Run the close gate first. A nonzero exit stops the close.**
+**Run the close gate first. A nonzero exit stops the close.** `answers.sh new` prints what the operator said
+and no file holds: record each decision (`$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`), and build it.
 
 ```bash
+$VAULT_FRAMEWORK_PATH/bin/answers.sh new <plan>
 $VAULT_FRAMEWORK_PATH/bin/gate.sh all <plan> --phase close
 ```
 
@@ -26,6 +28,9 @@ it — measured failure detection falls to roughly half.
 A criterion the gate cannot run is decided by you, against the failing condition its row names.
 There is no agent seat: no configuration of an LLM judge exceeds 0.65 AUROC at detecting a false
 completion claim, because judges anchor on confident closing language.
+
+When the gate passes and every work item is `DONE`, set the plan's `status: executed`: from then on no plan
+hands it work.
 
 Then read `$VAULT_FRAMEWORK_PATH/commands/_shared/definition-of-done.md` and work its checklist,
 before §5.1 stages a single file. A gate that runs after the commit blocks nothing.
@@ -60,7 +65,8 @@ rule here beyond the reason: a sweep collects `.env`, credentials, generated fil
 another session running in the same repo.
 
 **Stage the plan artifact too** — `plans/<...>.md` from §3a Layer 2, plus its `<...>.trail.md`
-sidecar when `/v-team` wrote one. A plan left unstaged is a plan the next session cannot read.
+sidecar when `/v-team` wrote one, its `<...>.answers.md` and its `<...>.answers.tsv`. A plan left unstaged is a
+plan the next session cannot read.
 
 Commit with a conventional message (`feat`/`fix`/`refactor`/`test`/`docs`/`chore`), and add a body
 when the "why" is not obvious. Push the code repo only through `bin/deliver.sh`; the vault pushes
@@ -156,6 +162,10 @@ Act on its line:
 After `passed`, `failed` or `not run`, the `last run` row changed: push it with the routine above,
 `-m "goal last run" <master>`, and act on the push exit code as listed there.
 
+**A finished master.** When no row of the master is `todo` or `doing`, and its goal run passed or it has no
+`goal_fit`, set `status: executed` in the master and push it with the routine above. From then on no plan
+hands it work.
+
 ## 5.1b Republish the master page (when §5.1a closed a row)
 
 After §5.1a's pushes, run the `## Publish` routine of
@@ -222,6 +232,7 @@ Session row: [only in feature mode — id, new status, evidence recorded, any de
 Tests: [only when something FAILED or was skipped — never "all passing"]
 Review: [only when there are warnings — never "PASS"]
 Follow-up: [deferred items, open threads — omit when there are none]
+Accepted since approval: [each `accepted:` line of the plan's Open & deferred written after the approval]
 ```
 
 A green test run and a clean review are the expected outcome; saying so costs the user attention and

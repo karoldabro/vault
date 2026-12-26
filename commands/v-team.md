@@ -112,6 +112,11 @@ limit, or a `## Goal fit` field is missing: fix the master, then present. An old
 `goal_fit: required` prints one note and passes. The decision prints the goal line in the form of
 `commands/v-pm.md` Step 4.
 
+**Then check the operator's answers:** `$VAULT_FRAMEWORK_PATH/bin/gate.sh answers <plan>`. Exit 1 names each
+answer the plan skips or breaks: fix the plan, or ask the change question of
+`$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`. Exit 2 means a file could not be read: stop as an
+error. Print every line that starts with `- ` under the decision, outside its 15 lines.
+
 **Then check the human page:** `$VAULT_FRAMEWORK_PATH/bin/gate.sh human <plan>`. Exit 1 means the page
 is missing, stale or not linked: run the `## Publish` routine of
 `$VAULT_FRAMEWORK_PATH/commands/_shared/human-plan.md`, then re-run the gate. The decision you present
@@ -139,8 +144,9 @@ in one line; never require opening it to decide.
 line** — approving authorizes everything it touches. The `Impact` line carries the `Impact:` line
 that `03-propose-loop.md` §(g) printed.
 
-- Approval ("looks good", "go", "yes", "approved") → Step 5
-- Feedback → revise the plan (re-loop if needed), present again
+- Approval ("looks good", "go", "yes", "approved") → set `status: approved` in the plan's frontmatter, then Step 5
+- Feedback → record it (`commands/_shared/owner-answers.md`), revise the plan (re-loop if needed), run the final
+  reviewer for that answer, present again
 - Rejection ("no", "cancel") → end; mark remaining tasks `deleted`
 
 ## Step 5 — EXECUTE (three loops)
@@ -150,8 +156,8 @@ the testing loop (`commands/_shared/testing-loop.md`). Mark EXECUTE `completed`.
 
 ## Step 6 — COMMIT + CAPTURE
 Read `$VAULT_FRAMEWORK_PATH/commands/v-work/steps/05-commit-capture.md`, then execute.
-**v-team addendum:** also stage/commit **both** artifacts — `plans/<...>.md` (the plan) and its
-sibling `plans/<...>.trail.md` (the process record). Staging only the plan loses the trail.
+**v-team addendum:** also stage/commit **every** artifact: `plans/<...>.md` (the plan) and its siblings
+`plans/<...>.trail.md` (the process record), `plans/<...>.answers.md` and `plans/<...>.answers.tsv`.
 The in-repo vault check of §5.1 (`bin/vault-unmerged.sh --pushed`) binds here too: the plan, its
 trail and every note must sit on a pushed branch with an open pull request before capture ends.
 Mark COMMIT + CAPTURE `completed` — only after `/v-capture` has run.

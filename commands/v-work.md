@@ -82,8 +82,9 @@ tool that fell back, `research: unavailable`, a stated safe default, or an open 
 
 **Never ask for approval without the `Impact` line** — approving authorizes everything it touches.
 
-- Approval ("looks good", "go", "yes", "approved") → Step 5
-- Feedback → revise the proposal, present again
+- Approval ("looks good", "go", "yes", "approved") → set `status: approved` in the plan's frontmatter, then Step 5
+- Feedback → record it (`commands/_shared/owner-answers.md`), revise the proposal, run the final reviewer for that
+  answer, present again
 - Rejection ("no", "cancel") → end; mark remaining tasks `deleted`
 
 ## Step 5 — EXECUTE

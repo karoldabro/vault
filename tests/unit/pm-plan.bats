@@ -208,3 +208,73 @@ GH
     br=$(bash -c '. "$1/bin/gate.sh"; evidence_field "$(master_row "$2" S1 evidence)" branch' _ "${VAULT_ROOT}" "${PLAN}")
     [ "$br" = S1-core ] || { echo "branch read back: $br"; return 1; }
 }
+
+# with_answers: one answer built by S1 and one by S2, judged, and written into both briefs.
+with_answers() {
+    local line='Admins need the filtered order list outside the app.' id
+    printf -- '---\ntype: answers\n---\n' > "${T}/p/answers.md"
+    printf '\n## %s\n- said: 2026-12-20T10:00:00.000Z, session aaaaaaaa\n\n> Question: %s\n> Answer: %s\n' \
+        A1 'Which rows?' 'only the filtered rows' A2 'Where does the button stand?' 'above the table' >> "${T}/p/answers.md"
+    sed -i 's/^tier: medium/&\nanswers: [answers.md]/' "${PLAN}"
+    printf '# session aaaaaaaa text -\nA1\tbuilds\t%s\t\tS1\t\nA2\tbuilds\t%s\t\tS2\t\n' "$line" "$line" > "${T}/p/plan.answers.tsv"
+    "${VAULT_ROOT}/bin/answers.sh" brief "${PLAN}"
+}
+
+@test "OA-38 check passes without an answers key, with the answers in the briefs, and with a done builder, and reads no transcript" {
+    local state
+    for state in "no key" "answers in the briefs" "S1 is done"; do
+        [ "$state" != "answers in the briefs" ] || with_answers
+        [ "$state" != "S1 is done" ] || "${PP}" set "${PLAN}" S1 status=done
+        run env -u CLAUDE_CODE_SESSION_ID ANSWERS_TRANSCRIPTS="${T}/none" "${PP}" check "${PLAN}"
+        [[ "$status" -eq 0 && "$output" == *"pm: ok"* ]] || { echo "$state: exit $status: $output"; return 1; }
+    done
+    grep -qF 'only the filtered rows' "${T}"/p/briefs/S1-*.md
+}
+
+@test "OA-38 check refuses a brief whose answers are absent or stale, and names that brief only" {
+    local case
+    with_answers
+    for case in absent "other words" "changed answer"; do
+        case $case in
+            absent) sed -i '/^## Answers/,$d' "${T}"/p/briefs/S2-*.md ;;
+            "other words") sed -i 's/^> Answer: above the table/> Answer: below the table/' "${T}"/p/briefs/S2-*.md ;;
+            "changed answer") sed -i 's/^> Answer: above the table/> Answer: left of the table/' "${T}/p/answers.md" ;;
+        esac
+        run "${PP}" check "${PLAN}"
+        [ "$status" -eq 1 ] || { echo "$case: exit $status: $output"; return 1; }
+        [[ "$output" == *"gate.sh answers: "*"/briefs/S2-"* && "$output" != *"/briefs/S1-"* ]] || { echo "$case: $output"; return 1; }
+        "${VAULT_ROOT}/bin/answers.sh" brief "${PLAN}"
+        run "${PP}" check "${PLAN}"
+        [ "$status" -eq 0 ] || { echo "$case, after brief: $output"; return 1; }
+    done
+}
+
+@test "OA-38 check prints the defects of both answers when two rows are wrong" {
+    with_answers
+    sed -i 's/\tbuilds\t/\tholds\t/' "${T}/p/plan.answers.tsv"
+    run "${PP}" check "${PLAN}"
+    [ "$status" -eq 1 ]
+    [ "$(grep -c '^REFUSED .*gate.sh answers: A[12] has the verdict "holds"' <<<"$output")" -eq 2 ] || { echo "$output"; return 1; }
+}
+
+@test "OA-38 check fails and names the file when the answers file cannot be read" {
+    with_answers
+    rm "${T}/p/answers.md"
+    run "${PP}" check "${PLAN}"
+    [[ "$status" -ne 0 && "$output" == *"gate.sh answers"*"/p/answers.md"* && "$output" != *"pm: ok"* ]] || { echo "exit $status: $output"; return 1; }
+}
+
+@test "OA-38 check refuses an answer that a /v-do or a dropped session builds" {
+    with_answers
+    cp -r "${T}/p" "${T}/kept"
+    sed -i '/^| S2 |/s#/v-work#/v-do#' "${PLAN}"
+    sed -i 's#"/v-work#"/v-do#' "${T}"/p/briefs/S2-*.md
+    run "${PP}" check "${PLAN}"
+    [ "$status" -eq 1 ]
+    grep -q 'gate.sh answers: A2 names session S2, whose /v-do' <<<"$output" || { echo "$output"; return 1; }
+    rm -rf "${T}/p"; mv "${T}/kept" "${T}/p"
+    "${PP}" set "${PLAN}" S2 status=dropped
+    run "${PP}" check "${PLAN}"
+    [ "$status" -eq 1 ]
+    grep -q 'gate.sh answers: A2 names session S2, which is dropped' <<<"$output" || { echo "$output"; return 1; }
+}

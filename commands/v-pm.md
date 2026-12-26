@@ -78,10 +78,13 @@ Read `$VAULT_FRAMEWORK_PATH/commands/v-pm/steps/03-plan-panel.md`, then execute:
 plan and briefs, the parallel review loop, and `bin/pm-plan.sh check`.
 
 ### Step 4 — APPROVAL GATE
-Run `$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh check <plan>`; it also runs `gate.sh master` and
-`gate.sh goal`. Exit 1 means the plan is not normalized, or a goal case has no owning session, or the
+Run `$VAULT_FRAMEWORK_PATH/bin/pm-plan.sh check <plan>`; it also runs `gate.sh master`, `gate.sh goal`
+and `gate.sh answers`. Exit 1 means the plan is not normalized, or a goal case has no owning session, or the
 runtime estimate is over the limit: fix it, then present. Exit 2 means a file could not be read: stop
 and say so.
+
+Then run `$VAULT_FRAMEWORK_PATH/bin/gate.sh answers <plan>`. Each line it prints that starts with `- ` is an
+exception about the operator's own answers. Print all of them under the decision, outside its 15 lines.
 
 **STOP. Present the decision and wait for explicit approval.** Approving the plan authorizes every
 session it creates. Present, within 15 lines and per `communication.md` "Presenting a decision":
@@ -93,7 +96,9 @@ Print the goal line in this form, every time, as one of the lines that are never
 `Goal: <SC id> · owned N/M · runtime <estimate> of <limit> · first failure path: <text>`.
 For each repo, run `$VAULT_FRAMEWORK_PATH/bin/deliver.sh <repo> --plan` and put its `Impact:` line in the impact.
 
-- Approval → Step 5 · Feedback → revise the plan, re-run the check, present again · Rejection → end.
+- Approval → set `status: approved` in the plan's frontmatter, then Step 5.
+- Feedback → record it (`owner-answers.md`), revise the plan, run the reviewer for that answer, re-run the check, present again.
+- Rejection → end.
 
 ### Step 5 — SEED WORKSPACE (multi-repo only)
 Read `$VAULT_FRAMEWORK_PATH/commands/v-pm/steps/04-seed-workspace.md`, then execute.

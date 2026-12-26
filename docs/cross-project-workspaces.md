@@ -24,6 +24,8 @@ The command steps are in `commands/v-pm.md`; this guide describes the files they
 <plan home>/
   plan.md            the feature plan (templates/feature-plan.md) — success criteria, done lines, decisions, Sessions, contracts
   plan.trail.md      the planning record: research, rejected options, review findings (templates/trail.md)
+  answers.md         what the operator answered, word for word, written by bin/answers.sh (commands/_shared/owner-answers.md)
+  plan.answers.tsv   one verdict per answer: built, partly, later, not affected or broken
   briefs/<id>-<slug>.md   one per session, a templates/handoff.md instance with `plan` and `id`
 multi-repo only, in ~/vault/_features/<feature>/:
   requirements.md    business knowledge center — rules REQ-NN, glossary, variant/state tables

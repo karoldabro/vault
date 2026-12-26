@@ -19,7 +19,7 @@ you ask the key it hits.
 | `public_contract` | change an API field, endpoint or event that a shipped app version or another repository reads |
 | `user_messaging` | send email, push or notifications to real users that the project does not send yet |
 | `owner_input` | need a file, account, contract detail or value that only the owner holds and you cannot find |
-| `contradicts` | pick an answer that contradicts the brief or a success criterion |
+| `contradicts` | contradict the brief, a success criterion or a recorded answer of the operator; ask with the change question of `owner-answers.md` |
 
 Adding an address for a service already in use is not `data_flow`. Wording that describes current
 behaviour is not `personal_data`. Showing prices that already exist is not `money`.

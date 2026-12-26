@@ -129,7 +129,7 @@ is_instruction_type() {
 is_known_type() {
     case "$1" in
         plan|decision|adr|indication|feature|architecture|arch-spec|process|guide|requirement|\
-        integration-guide|instruction|session|research|trail|changelog|log|planning-session|\
+        integration-guide|instruction|answers|session|research|trail|changelog|log|planning-session|\
         handoff|report) return 0 ;;
     esac
     return 1
@@ -608,6 +608,8 @@ for file in "${files[@]}"; do
     if [ "$force" = 0 ] && is_instruction_type "$doc_type"; then
         continue
     fi
+    # The operator's exact words are never edited, so nothing here may ask for an edit.
+    [ "$doc_type" = "answers" ] && continue
 
     doc_class="contract"
     is_record_type "$doc_type" && doc_class="record"
@@ -619,7 +621,16 @@ for file in "${files[@]}"; do
         [ -z "$body_start" ] && body_start=1
     fi
 
-    lines="$(wc -l < "$file" | tr -d ' ')"
+    # A brief carries the operator's exact words in `## Answers`: blanked here, and not counted.
+    READABLE="$(mktemp)"; MATCHABLE="$(mktemp)"
+    trap 'rm -f "$READABLE" "$MATCHABLE"' EXIT
+    if [ "$doc_type" = "handoff" ]; then
+        awk '/^## /{ his = ($0 ~ /^## Answers[[:space:]]*$/) } { print his ? "" : $0 }' "$file" > "$READABLE"
+        lines="$(awk '/^## /{ his = ($0 ~ /^## Answers[[:space:]]*$/) } !his' "$file" | wc -l | tr -d ' ')"
+    else
+        cat "$file" > "$READABLE"
+        lines="$(wc -l < "$file" | tr -d ' ')"
+    fi
     cap="${cap_override:-$(cap_for_type "$doc_type")}"
 
     # An unrecognised type takes the loosest cap, which silently exempts exactly the documents most
@@ -631,14 +642,12 @@ for file in "${files[@]}"; do
         type_note=" — unknown type, set \`type:\` in frontmatter"
     fi
 
-    MATCHABLE="$(mktemp)"
-    trap 'rm -f "$MATCHABLE"' EXIT
     if command -v matchable_copy >/dev/null 2>&1; then
-        matchable_copy "$file" > "$MATCHABLE"
+        matchable_copy "$READABLE" > "$MATCHABLE"
     else
-        # No blanking available. check_patterns skips itself in this state; the sentence check
-        # still runs, on the raw file, because its own awk rules already skip fences.
-        cat "$file" > "$MATCHABLE"
+        # No blanking of code available. check_patterns skips itself in this state; the sentence check
+        # still runs, because its own awk rules already skip fences.
+        cat "$READABLE" > "$MATCHABLE"
     fi
 
     header_printed=0
@@ -658,9 +667,9 @@ for file in "${files[@]}"; do
         check_plan "$file"
     fi
 
-    check_duplicates "$file"
+    check_duplicates "$READABLE"
     check_sentences "$MATCHABLE"
-    rm -f "$MATCHABLE"
+    rm -f "$READABLE" "$MATCHABLE"
 done
 
 if [ "$violations" -gt 0 ]; then

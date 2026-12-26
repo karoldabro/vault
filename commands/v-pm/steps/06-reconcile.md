@@ -30,13 +30,16 @@ differ: column order, status words, session ids, and a `## Session tracker` head
 
 ## R.3 Drain `to: pm` threads
 Each `THREAD_*_OPEN_→pm.md` is a decision that changes the plan or a contract. Resolve it; when it
-needs the operator, ask (`AskUserQuestion`). Apply it to `plan.md`, `contracts.md` and the affected
+needs the operator, ask (`AskUserQuestion`) and record the answer
+(`$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`). Apply it to `plan.md`, `contracts.md` and the affected
 briefs, then rename the thread `…_RESOLVED.md` with the disposition appended.
 
 ## R.4 Fold execution learning
 Read each row's `deviation` cell. A deviation that changes a later session's scope, contract or
 dependency is written into that session's row and brief. A contract that proved wrong is fixed in
-`contracts.md`, the source of truth, and in every brief that quotes it. Re-run `pm-plan.sh check`.
+`contracts.md`, the source of truth, and in every brief that quotes it. A change that moves an answer to
+another session changes its row in `plan.answers.tsv`; then run `bin/answers.sh brief <plan>`. A change that
+breaks an answer needs the operator's change question first. Re-run `pm-plan.sh check`.
 
 ## R.4a Gap loop — a plan with `goal_fit: required` whose `last run` row failed
 A failed last goal run becomes new sessions, at most three rounds. Rules of the gap row and of a

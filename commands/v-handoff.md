@@ -73,6 +73,8 @@ session to build on it.
 
 `## Success criteria` · `## Plan` · `## Method` · `## Done` · `## Direction` · `## Notes`.
 
+A `/v-pm` session brief may also carry `## Answers`. Only `bin/answers.sh brief` writes it.
+
 Delete a heading you would leave empty. Writing "none" under six headings is the volume that makes the
 first eight sections go unread.
 

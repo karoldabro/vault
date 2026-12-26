@@ -30,6 +30,8 @@
 #         bin/gate.sh goal close <plan> <session> <case id>...   flip the session's own cases to pass
 #         bin/gate.sh goal last <plan>         run the goal once every session is done or dropped
 #         bin/gate.sh goal failing <plan>      print the case ids the saved last-run log shows failing
+#         bin/gate.sh answers  <plan> [--phase close]   the plan was compared with every answer the operator
+#                                              gave, and breaks none; commands/_shared/owner-answers.md
 #         bin/gate.sh all     <plan> --phase <propose|approve|close> [--repo <root>]
 #         bin/gate.sh --help
 #
@@ -111,7 +113,7 @@ note()   { printf '  note     %s\n' "$*" >&2; notes=$((notes + 1)); }
 die()    { printf 'gate: %s\n' "$*" >&2; exit 2; }
 
 usage() {
-    sed -n '2,44p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,46p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 # ---------------------------------------------------------------------------- parsing
@@ -789,26 +791,10 @@ record_verdict() {
     local verdict evidence
     if [ "$actual" -eq "$want" ]; then verdict="MET"; else verdict="NOT MET"; fi
     evidence="\`${script}\` exited ${actual}"
-    if [ -n "$captured" ]; then
-        # A raw pipe in captured output would split the markdown row it lands in.
-        captured=${captured//|/\\|}
-        captured=${captured//$'\n'/ }
-        evidence="${evidence} · ${captured:0:120}"
-    fi
-    python3 - "$plan" "$id" "$verdict" "$evidence" <<'PYEOF'
-import sys, pathlib
-plan, cid, verdict, evidence = sys.argv[1:5]
-p = pathlib.Path(plan); out = []
-for line in p.read_text().split('\n'):
-    if line.startswith(f'| {cid} |') and line.rstrip().endswith('|'):
-        cells = line.split('|')
-        if len(cells) >= 4:
-            cells[-3] = f' {verdict} '
-            cells[-2] = f' {evidence} '
-            line = '|'.join(cells)
-    out.append(line)
-p.write_text('\n'.join(out))
-PYEOF
+    [ -z "$captured" ] || evidence="${evidence} · ${captured:0:120}"
+    # table_set escapes a pipe in the captured output, so it cannot split the row.
+    table_set "$plan" '## Success criteria' id "$id" "verdict=$verdict" "evidence=${evidence//$'\n'/ }" ||
+        die "$plan has no criterion $id to record the verdict in"
 }
 
 # ---------------------------------------------------------------------------- verdict
@@ -897,6 +883,22 @@ cmd_verdict() {
     done <<<"$rows"
 }
 
+# ---------------------------------------------------------------------------- answers
+
+# The plan was compared with every answer the operator gave. bin/answers.sh prints one REFUSED line per
+# defect, and on success the lines the operator reads at approval.
+cmd_answers() {
+    local plan=${1:-} rc=0
+    require_plan "$plan"
+    shift
+    "${GATE_VAULT_ROOT}/bin/answers.sh" check "$plan" --briefs "$@" || rc=$?
+    case "$rc" in
+        0) ;;
+        1) violations=$((violations + 1)) ;;
+        *) die "the answers of $plan could not be checked" ;;
+    esac
+}
+
 # ---------------------------------------------------------------------------- dispatch
 
 main() {
@@ -922,6 +924,7 @@ main() {
         arch)     cmd_arch "$@" ;;
         human)    cmd_human "$@" ;;
         master)   cmd_master "$@" ;;
+        answers)  cmd_answers "$@" ;;
         goal)
             case "${1:-}" in
                 baseline) shift; cmd_goal_baseline "$@" ;;
@@ -945,11 +948,13 @@ main() {
                          cmd_master "$plan"; cmd_goal "$plan" ;;
                 approve) cmd_criteria "$plan"; cmd_arch "$plan" ${archargs[@]+"${archargs[@]}"}
                          cmd_master "$plan"; cmd_goal "$plan"
-                         cmd_human "$plan" ${archargs[@]+"${archargs[@]}"}; cmd_coverage "$plan" ;;
+                         cmd_human "$plan" ${archargs[@]+"${archargs[@]}"}; cmd_coverage "$plan"
+                         cmd_answers "$plan" --phase approve ;;
                 # `coverage` is deliberately NOT in the close phase. `verdict` already requires every
                 # criterion to be MET with evidence there, and a plan with no `## Work items` table
                 # — which is what `/v-do` writes — would exit 2 and short-circuit the whole close.
-                close)   cmd_criteria "$plan"; cmd_readers "$plan"; cmd_verdict "$plan" ;;
+                close)   cmd_criteria "$plan"; cmd_readers "$plan"; cmd_verdict "$plan"
+                         cmd_answers "$plan" --phase close ;;
                 *) die "--phase must be propose, approve or close" ;;
             esac
             ;;

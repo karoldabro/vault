@@ -1727,3 +1727,70 @@ config_with() {
         [[ "$output" == *"VAULT.md pr_targets is malformed"* ]] || { echo "${bad}: $output"; return 1; }
     done
 }
+
+# ---------------------------------------------------------------- answers
+#
+# mkanswered <name> <answers key>: an approved plan whose SC-1 builds A1 and is not met yet. Its answers
+# file holds A2 too, which has no verdict.
+mkanswered() {
+    local f="${TMP}/$1.md" text='WHEN a \| b arrives THE SYSTEM SHALL write one file for every single day'
+    printf '%s\n' '---' 'type: plan' "status: approved" "answers: $2" '---' '' '## Success criteria' '' \
+        '| id | criterion | kind | how | check | expect | answers | verdict | evidence | note |' \
+        '|----|-----------|------|-----|-------|--------|---------|---------|----------|------|' \
+        "| SC-1 | ${text} | delivery | command | \`pipe.sh\` | exit 0 | A1 | | | keep me |" '' '## Work items' '' \
+        '| id | file (exact path) | action | tool | constraint | covers | verification | status |' \
+        '|----|-------------------|--------|------|------------|--------|--------------|--------|' \
+        '| W-01 | `bin/x.sh` | create | Write | none | SC-1 | none | DONE |' > "$f"
+    printf '#!/usr/bin/env bash\nprintf "left | right\\n"\n' > "${TMP}/pipe.sh"; chmod +x "${TMP}/pipe.sh"
+    printf -- '---\ntype: answers\n---\n' > "${TMP}/$1.answers.md"
+    printf '\n## %s\n- said: 2026-12-20T10:00:00.000Z, session aaaaaaaa\n\n> Question: q\n> Answer: %s\n' \
+        A1 'one file a day' A2 'keep the header' >> "${TMP}/$1.answers.md"
+    printf '# session bbbbbbbb text -\nA1\tbuilds\t%s\t\tthis\t\n' "$text" > "${TMP}/$1.answers.tsv"
+    echo "$f"
+}
+
+@test "OA-39 verdict --run writes its cells by name, beside an answers column, a later column and an escaped pipe" {
+    local f
+    f=$(mkanswered named none)
+    run "${GATE_SH}" verdict "${f}" --run
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    grep -qxF '| SC-1 | WHEN a \| b arrives THE SYSTEM SHALL write one file for every single day | delivery | command | `pipe.sh` | exit 0 | A1 | MET | `pipe.sh` exited 0 · left \| right | keep me |' "${f}" \
+        || { grep '^| SC-1' "${f}"; return 1; }
+    cp "${f}" "${TMP}/once"
+    run "${GATE_SH}" verdict "${f}" --run
+    cmp "${f}" "${TMP}/once"
+}
+
+@test "OA-39 approve and close run the answers check in their own phase, and propose does not run it" {
+    local f
+    f=$(mkanswered phases '[shared.md]'); mv "${TMP}/phases.answers.md" "${TMP}/shared.md"
+    run "${GATE_SH}" answers "${f}"
+    [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+    run "${GATE_SH}" all "${f}" --phase propose --repo "${TMP}"
+    [[ "$output" != *"REFUSED answers"* && "$output" != *"answers: "* ]] || { echo "propose: $output"; return 1; }
+    # Only the approve phase wants a verdict for A2 in an approved plan, and only the close wants SC-1 met.
+    run "${GATE_SH}" all "${f}" --phase approve --repo "${TMP}"
+    [ "$status" -eq 1 ]
+    grep -q '^REFUSED answers .*without a verdict: A2' <<<"$output" || { echo "approve: $output"; return 1; }
+    [ "$(grep -c 'SC-1 is not MET' <<<"$output")" -eq 0 ]
+    run "${GATE_SH}" all "${f}" --phase close
+    [ "$status" -eq 1 ]
+    grep -q '^REFUSED answers .*A1 .*SC-1 is not MET' <<<"$output" || { echo "close: $output"; return 1; }
+    [ "$(grep -c 'without a verdict' <<<"$output")" -eq 0 ]
+    "${GATE_SH}" verdict "${f}" --run
+    run "${GATE_SH}" all "${f}" --phase close
+    [ "$status" -eq 0 ] || { echo "close of a met plan: $output"; return 1; }
+}
+
+@test "OA-39 answers exits 1 on a refusal and 2 on a file it cannot read, and --help lists it" {
+    local f
+    f=$(mkanswered empty '')
+    run "${GATE_SH}" answers "${f}"
+    [[ "$status" -eq 1 && "$output" != *Traceback* ]] || { echo "empty key: exit $status: $output"; return 1; }
+    f=$(mkanswered gone '[nowhere.md]'); rm "${TMP}/gone.answers.md"
+    run "${GATE_SH}" answers "${f}"
+    [[ "$status" -eq 2 && "$output" != *Traceback* ]] || { echo "missing file: exit $status: $output"; return 1; }
+    run "${GATE_SH}" --help
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"gate.sh answers "*"evidence must name a command or a path:line."* ]]
+}

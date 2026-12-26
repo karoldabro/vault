@@ -287,7 +287,7 @@ def cmd_precheck(args):
             lines = p.read_text(encoding="utf-8").splitlines()
         except OSError as e:
             die(f"cannot read answer file {p}: {e}")
-        idre = re.compile(a.get("id_pattern", r"[A-Z][A-Z0-9]*-?\d+[a-z]?"))
+        idre = re.compile(a.get("id_pattern", r"(?=\S*[A-Za-z])(?=\S*\d)[A-Za-z0-9][A-Za-z0-9_.-]*"))
         skip = [s.lower() for s in a.get("no_change_when", [])]
         seen = set()
         for ln in lines:

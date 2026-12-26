@@ -17,6 +17,9 @@ Every question still open after the stopping rule gets a stated default in `requ
 `## Assumptions to test`, surfaced at the approval gate. A genuine plan fork with no safe default is
 asked through `AskUserQuestion`, and the step waits for the answer.
 
+Every answer binds the plan and its sessions. Read `$VAULT_FRAMEWORK_PATH/commands/_shared/owner-answers.md`
+and record each one as it says, as soon as `plan.md` exists (§1.7).
+
 ## 1.2 Success criteria — refuse without them
 `/v-pm` does not plan until the operator has stated at least one success criterion in this form:
 
@@ -88,6 +91,10 @@ mode (`single-repo` | `multi-repo`) forward.
 ## 1.7 Name and slug
 Pick a short kebab-case `<feature>` slug. Check it is free: `<project-vault>/plans/<feature>/` for
 single-repo, `~/vault/_features/<feature>/` for multi-repo.
+
+Copy `$VAULT_FRAMEWORK_PATH/templates/feature-plan.md` to `plan.md` in that folder now, and run
+`$VAULT_FRAMEWORK_PATH/bin/answers.sh record <plan>`. An answer that is not recorded is gone when this
+session ends.
 
 ## Required output
 ```

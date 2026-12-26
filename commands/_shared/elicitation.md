@@ -81,10 +81,12 @@ combinations and ask which are real — this is where the operator remembers the
 
 ## Where the answers live
 
-Two homes, both in the feature's `requirements.md`. Do not invent a third.
+The operator's exact words go to the answers file. What you make of them goes to `requirements.md`. Add no
+other home.
 
 | what | home |
 |---|---|
+| what the operator answered, word for word | the answers file, written by `bin/answers.sh record` (`owner-answers.md`) |
 | a question still open | `## Open questions` |
 | a question you closed with a stated default | `## Assumptions to test` |
 | a rule the operator confirmed | `## Business rules`, as `REQ-NN` |

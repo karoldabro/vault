@@ -8,6 +8,8 @@ process_record: {{slug}}.trail.md    # sibling record file: findings, dispositio
 arch_spec:                           # file name only, <slug>.arch.md, set when the repo declares arch_profile; empty otherwise
 human_plan:                          # https://claude.ai/artifact/<id>, or file:<page name> when publishing failed; `bin/gate.sh human` checks it
 session_of:                           # <master plan file>#<session id>, set when this is one session of a master plan (templates/master-plan.md); empty otherwise
+answers:                             # `bin/answers.sh new` fills it: [<path>, <KEY>=<path>], or none; commands/_shared/owner-answers.md
+answers_key:                         # the name other plans use to hand this plan an answer, such as R4; empty otherwise
 session: {{session}}                 # the session that executed this, once it has
 tags: [plan]
 ---
@@ -39,7 +41,8 @@ tags: [plan]
      an empty cell is a refusal, because nobody should answer what the vault already answered.
      `status` is open | answered | defaulted. A `blocks: yes` row may never be `defaulted`.
      At most four `blocks: yes` rows: agents measurably repeat questions and ask what the prompt
-     already answered. Delete a row once it is answered and the answer has moved into Decisions. -->
+     already answered. The operator's answer goes to the answers file with `bin/answers.sh record`;
+     then delete the row. -->
 
 | id | question | blocks | searched | status | answer |
 |----|----------|--------|----------|--------|--------|
@@ -65,11 +68,14 @@ tags: [plan]
      `no-runtime: <reason>` in frontmatter instead. This is the row that catches work which passed
      its own tests and was never wired into anything.
 
+     `answers` names the ids of the operator's answers this row proves, separated by commas. The row
+     fails when the answer is ignored. `bin/gate.sh answers` refuses an owed answer no row cites.
+
      `verdict` and `evidence` stay empty until EXECUTE. Fill `evidence` BEFORE `verdict`. -->
 
-| id | criterion | kind | how | check | expect | verdict | evidence |
-|----|-----------|------|-----|-------|--------|---------|----------|
-|    |           |      |     |       |        |         |          |
+| id | criterion | kind | how | check | expect | answers | verdict | evidence |
+|----|-----------|------|-----|-------|--------|---------|---------|----------|
+|    |           |      |     |       |        |         |         |          |
 
 ## Definition of done
 <!-- The baseline and the profiles live in commands/_shared/definition-of-done.md; the commands

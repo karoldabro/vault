@@ -96,7 +96,8 @@ A cap that hides a warning has failed at its job.
 ## Verdict first, detail on request
 
 Verdict first; detail in a second layer you offer — say where it is, do not paste it. More
-explanation buys agreement, not accuracy: give the user something they can **check**.
+explanation buys agreement, not accuracy: give the user something they can **check**. When they ask whether
+a plan follows their answers, reply from the output of `bin/gate.sh answers` (`owner-answers.md`).
 
 ## When to go deep
 
@@ -113,8 +114,6 @@ conventions; never apply this user's reader model to someone else's inbox.
 
 ## Evidence note
 
-Grounded in `vault/research/decision-communication.md`. Answer-first doctrine (Army writing standard,
-Minto, Amazon memos, staff-work tradition) is widely adopted but **never controlled-tested**; the
-measured effects sit in the readability, cognitive-load, jargon and decision-support literature; do
-not present doctrine as validated science. `scripts/output-lint-hook.sh` measures each reply against
+Grounded in `vault/research/decision-communication.md`. Answer-first doctrine is widely adopted but
+**never controlled-tested**; do not present it as validated science. `scripts/output-lint-hook.sh` measures each reply against
 the numbers above and `scripts/brevity-reminder-hook.sh` names only what one overran.

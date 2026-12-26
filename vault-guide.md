@@ -240,6 +240,7 @@ Decide by the kind of artifact you hold.
 | Reusable trade-off / chosen approach with rationale | `decisions/` | `ADR-NNN-<slug>.md` |
 | Subject-matter knowledge spanning multiple sessions | `features/` (or `architecture/` if system-level) | `<NN>-<slug>.md` or `<slug>.md` |
 | Plan-time business-logic **spec** (requirements, rules, glossary) — the knowledge center, written by `/v-pm` | `requirements/` (single-repo) or `_features/<f>/requirements.md` (2+ repos) | `<slug>.md` |
+| What the operator answered while planning, word for word | beside the plan, only through `bin/answers.sh record` (`commands/_shared/owner-answers.md`) | `answers.md`, or `<plan>.answers.md` |
 | How to work on **this** project: pattern, coding standard, testing convention, instruction | `indications/` | `<slug>.md` |
 | Time-bound work log: what you did, what you learned, what's next | `sessions/` | `YYYY-MM-DD-HHMM-<slug>.md` |
 | Repeatable workflow (how-to) | `processes/` | `<slug>.md` |
@@ -525,6 +526,7 @@ exit stops the lifecycle rather than warning.
 | when | subcommand | it refuses |
 |---|---|---|
 | ANALYZE, first thing | `config <repo>` | `VAULT.md` omits `dod_profile`, `test_command`, `lint_command` or `delivery_command`. `absent: <reason>` is legal; an omitted key is not |
+| approval and close | `answers <plan>` | an answer the operator gave has no verdict, is broken, or is left out with no session that builds the rest |
 | PROPOSE, before work items | `criteria <plan>` | no success criteria; a criterion whose check is not a committed executable; no criterion of `kind: delivery` |
 | close, before staging | `all <plan> --phase close` | a criterion with no verdict, a declared identifier no code reads, a defect repair with no failing-before test |
 
