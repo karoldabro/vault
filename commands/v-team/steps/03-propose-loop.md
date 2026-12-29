@@ -271,8 +271,8 @@ Panel-specific rules for this layer:
 ### Layer 2 — to the plan artifact (not printed)
 
 `plans/YYYY-MM-DD-HHMM-<slug>.md` — the converged plan: work items one row per **exact file path**
-(never "the resources"), decisions, verified state, open work, Test design dossier, proposed test
-backlog, vault writes per §3b dedupe.
+(never "the resources"), decisions, verified state, open work, research sources + takeaways, Test
+design dossier, proposed test backlog, vault writes per §3b dedupe.
 
 `plans/YYYY-MM-DD-HHMM-<slug>.trail.md` — the critique trail, per-round metrics, rejected
 alternatives, and research that did not survive into the plan.

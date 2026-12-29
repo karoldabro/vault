@@ -66,7 +66,8 @@ rm -rf "$FAKE_DOCKER_LOG"
 FAKE_DOCKER_MODE=exec "$drv" run --repo "$R3" --base "$b3" --sandbox-name "$name" --out "$tmp/out3" >/dev/null 2>&1 || fail "a base without probes/ must not fail the driver"
 grep -qx 'no-rules: the merge base has no probes/registry.tsv' "$tmp/out3/rules.status" || fail "a base without probes/ must read no-rules: $(cat "$tmp/out3/rules.status")"
 grep -Eq '^(skipped|failed|absent): ' "$tmp/out3/rules.status" && fail "a base without probes/ is not incomplete"
-[ "$(cat "$FAKE_DOCKER_LOG/count")" = 4 ] || fail "a base without rules runs the four framework containers only"
+fwruns=$(( $(awk -F'\t' '!/^[ \t]*(#|$)/ && $8=="yes" && !seen[$1]++' "$root/probes/registry.tsv" | wc -l) + 1 ))
+[ "$(cat "$FAKE_DOCKER_LOG/count")" = "$fwruns" ] || fail "a base without rules runs the $fwruns framework containers only, not $(cat "$FAKE_DOCKER_LOG/count")"
 
 # nothing runs on the host when the container cannot run
 for mode in fail noimage; do

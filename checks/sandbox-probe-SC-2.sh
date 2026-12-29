@@ -29,16 +29,19 @@ awk -F'\t' '$1=="no-todo" && $2=="app.php" && $3=="2" && $4=="warn"{f=1} END{exi
 grep -q '^ran: no-todo: 1' "$tmp/out/rules.status" || fail "rules.status lacks the ran line: $(cat "$tmp/out/rules.status")"
 
 # runs: the native run, one run per framework tool row, one run per template row, in that order
-[ "$(cat "$FAKE_DOCKER_LOG/count")" = 5 ] || fail "expected 5 containers (native, claude-validate, lizard, typos, no-todo), got $(cat "$FAKE_DOCKER_LOG/count")"
+tools=$(awk -F'\t' '!/^[ \t]*(#|$)/ && $8=="yes" && !seen[$1]++ {print $1}' "$root/probes/registry.tsv")
+for id in claude-validate lizard typos; do grep -qx "$id" <<<"$tools" || fail "$id is no longer a tool row of probes/registry.tsv"; done
+last=$(( $(wc -l <<<"$tools") + 2 )); fwruns=$(seq 1 $((last - 1)))
+[ "$(cat "$FAKE_DOCKER_LOG/count")" = "$last" ] || fail "expected $last containers (native, $(tr '\n' ' ' <<<"$tools")no-todo), got $(cat "$FAKE_DOCKER_LOG/count")"
 grep -q -- '--only' "$FAKE_DOCKER_LOG/run.1" && fail "the native run must not use --only"
 grep -q -- '--no-repo-code' "$FAKE_DOCKER_LOG/run.1" || fail "the native run must use --no-repo-code"
-i=2; for id in claude-validate lizard typos no-todo; do
+i=2; for id in $tools no-todo; do
     grep -Eq -- "--only $id( |\$)" "$FAKE_DOCKER_LOG/run.$i" || fail "run $i must use --only $id: $(cat "$FAKE_DOCKER_LOG/run.$i")"
     i=$((i + 1))
 done
-for n in 1 2 3 4; do grep -q -- '--allow-repo-registry' "$FAKE_DOCKER_LOG/run.$n" && fail "run $n must not read a repo registry"; done
-grep -q -- '--allow-repo-registry' "$FAKE_DOCKER_LOG/run.5" || fail "the rule run must read the mounted registry"
-for n in 1 2 3 4 5; do
+for n in $fwruns; do grep -q -- '--allow-repo-registry' "$FAKE_DOCKER_LOG/run.$n" && fail "run $n must not read a repo registry"; done
+grep -q -- '--allow-repo-registry' "$FAKE_DOCKER_LOG/run.$last" || fail "the rule run must read the mounted registry"
+for n in $fwruns $last; do
     L=$FAKE_DOCKER_LOG/run.$n
     for want in '--network none' '--read-only' '--cap-drop ALL' '--security-opt no-new-privileges' '--pull never' '--ipc none' '--log-driver none' \
                 '--init' '--rm' '--entrypoint bash' "--label com.vault.v-cr.sandbox=$name" '-e PROBE_TOOLS_FROM=image' '--memory 512m' '--memory-swap 512m' \
@@ -59,9 +62,9 @@ for n in 1 2 3 4 5; do
     grep -qx 'probes' "$FAKE_DOCKER_LOG/repo.$n.list" || fail "/repo has no probes directory to mount over in run $n"
     grep -qx 'app.php' "$FAKE_DOCKER_LOG/repo.$n.list" || fail "the pull request tree is not mounted in run $n"
 done
-for n in 1 2 3 4; do [ ! -e "$FAKE_DOCKER_LOG/probes.$n.list" ] || fail "run $n must mount no rules"; done
-[ "$(cat "$FAKE_DOCKER_LOG/probes.5.list")" = "$(printf './registry.tsv\n./rules/no-todo.grep')" ] || fail "run 5 must mount the vetted registry and rule only: $(cat "$FAKE_DOCKER_LOG/probes.5.list")"
-[ "$(grep -vc '^#' "$FAKE_DOCKER_LOG/registry.5")" = 1 ] || fail "the mounted registry must hold one row: $(cat "$FAKE_DOCKER_LOG/registry.5")"
+for n in $fwruns; do [ ! -e "$FAKE_DOCKER_LOG/probes.$n.list" ] || fail "run $n must mount no rules"; done
+[ "$(cat "$FAKE_DOCKER_LOG/probes.$last.list")" = "$(printf './registry.tsv\n./rules/no-todo.grep')" ] || fail "run $last must mount the vetted registry and rule only: $(cat "$FAKE_DOCKER_LOG/probes.$last.list")"
+[ "$(grep -vc '^#' "$FAKE_DOCKER_LOG/registry.$last")" = 1 ] || fail "the mounted registry must hold one row: $(cat "$FAKE_DOCKER_LOG/registry.$last")"
 [ "$(ls -A "$tmp/sb" | tr '\n' ' ')" = "$name " ] && [ -f "$tmp/sb/$name/marker" ] || fail "the work directory was left behind or the clone was touched: $(ls -A "$tmp/sb")"
 
 # the token scrub

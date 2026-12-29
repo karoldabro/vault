@@ -189,4 +189,5 @@ tags: [plan]
 
 ## Refs
 <!-- Repo-relative path plus one line on why it matters here — a bare wikilink is a defect.
-     ADRs this obeys · feature dossiers it changes · the process_record file · the session. -->
+     ADRs this obeys · feature dossiers it changes · the process_record file · the session.
+     Research sources: title, URL and the one takeaway the design rests on. -->

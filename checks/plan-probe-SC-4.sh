@@ -48,7 +48,7 @@ a=$("$pp" budget --critics 2 --rounds 3 --block "$tmp/blk" --out "$tmp/m" | sed 
 [ "$a" = "$b" ] || fail "critics 2 x rounds 3 gave $a and critics 3 x rounds 2 gave $b"
 # the settings come from the environment
 block "$tmp/blk" 1000 1
-PLAN_PROBE_LIMIT_PERCENT=0 "$pp" budget --critics 1 --rounds 1 --block "$tmp/blk" --out "$tmp/m" | grep -qx 'tier: skip' || fail "PLAN_PROBE_LIMIT_PERCENT=0 did not skip"
+o=$(PLAN_PROBE_LIMIT_PERCENT=0 "$pp" budget --critics 1 --rounds 1 --block "$tmp/blk" --out "$tmp/m"); grep -qx 'tier: skip' <<<"$o" || fail "PLAN_PROBE_LIMIT_PERCENT=0 did not skip: $o"
 # bad input exits 2 and writes no tier.txt
 bad() { local d="$tmp/bad.$RANDOM"; shift 0; "$@" --out "$d" >/dev/null 2>"$tmp/err"; rc=$?; [ "$rc" -eq 2 ] || fail "expected exit 2, got $rc for: $*"; [ ! -e "$d/tier.txt" ] || fail "tier.txt written on bad input: $*"; }
 bad "$pp" budget --critics abc --rounds 1 --block "$tmp/blk"
