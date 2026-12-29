@@ -78,7 +78,8 @@ content:**
 
 Honor every `indications/` rule loaded in step 1. Follow existing patterns. Write or adjust tests for
 the changed surface (AAA, descriptive names, behaviour not internals, cover edge + error — not
-happy-path-only). Run the detected test command against that surface; fix root cause before moving on.
+happy-path-only), and only for behaviour that no existing test checks
+(`$VAULT_FRAMEWORK_PATH/commands/_shared/testing-loop.md` §2 "Before a test is added"). Run the detected test command against that surface; fix root cause before moving on.
 
 ### 3 — Self-review (lite)
 

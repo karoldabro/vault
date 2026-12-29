@@ -57,8 +57,9 @@ security-first, environment-aware, no hardcoded secrets.
 ## 4.5 Per unit of work
 
 1. Make the code change with the right tool from §4.2.
-2. Write tests per the Step-3 test plan (AAA; descriptive names; factories not hardcoded data;
-   assert behaviour not internals; cover happy + edge + error).
+2. Write the tests of the open rows of `## Test backlog` and stamp each row's `disposition` (AAA;
+   descriptive names; factories not hardcoded data; assert behaviour not internals; happy + edge + error
+   each covered by a new or a named existing test).
 3. Update/create the relevant vault doc and touch its index file(s) — secondary to the code.
 
 Use `TaskCreate` sub-tasks per unit if work spans many files.
@@ -86,11 +87,16 @@ operator once per session, not once per unit. Output lines and exits: the `check
 
 ## 4.7 Delegate verification
 
-- After code lands, spawn `test-writer-fixer` once to write/repair and run tests for the changed
-  surface. Every kept test passes the per-test gate of `commands/_shared/testing-loop.md` §2.
+- After code lands, spawn `test-writer-fixer` once to repair and run the tests of the changed surface and
+  to write those that the backlog still lacks. Give it the list of existing tests, built again from the
+  real diff. Every kept test passes the per-test gate of `commands/_shared/testing-loop.md` §2 and its
+  rule "Before a test is added".
 - Then run `$VAULT_FRAMEWORK_PATH/bin/vault-check.sh tests --repo . --base "$PROBE_BASE"` once.
-  Coverage below the floor of `commands/_shared/testing-loop.md` §1, and every `survivor` line, go to
-  the operator as open items, unlabelled. Print `coverage unmeasured: <reason>` whenever the output
+- Then spawn the pruner of `commands/_shared/testing-loop.md` §2 "Before a test is removed" once, alone.
+  That section says when to skip it, what to compare before and after it, and when a test comes back.
+  Run the command above again only when the pruner changed a test file.
+- From the last of these runs, coverage below the floor of `commands/_shared/testing-loop.md` §1 and
+  every `survivor` line go to the operator as open items, unlabelled. Print `coverage unmeasured: <reason>` whenever the output
   holds an `unmeasured coverage` line or the command exits 2. `/v-work` runs no further pass.
 - Run `bin/probe-panel.sh run --posture own --repo . --base "$PROBE_BASE"` for every scope (rules:
   `commands/_shared/critic-panel.md` §(a) Probe stage) and print `operator.txt` to the operator when it exists.
@@ -109,7 +115,7 @@ eye what it measured. Check what no tool sees: one responsibility per class or m
 rewritten · KISS/YAGNI (no premature abstraction). When §4.6a measured nothing (exit 2), also check by
 eye for god classes, deep nesting, unused or dead code and copy-pasted blocks.
 
-**Test quality:** happy + edge + error covered · no happy-path-only · no assertions on internals ·
+**Test quality:** happy + edge + error covered by a new or a named existing test · no happy-path-only · no assertions on internals ·
 no hardcoded test data · names describe scenario + outcome.
 
 **Probes:** every `[confirmed]` row is fixed or answered in one line.

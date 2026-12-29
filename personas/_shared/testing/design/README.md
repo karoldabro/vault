@@ -17,7 +17,7 @@ A generator and a critic must never collapse into one correlated vote. The bound
 | | **Generators** (this group) | **Critics** (`_shared/testing/`) |
 |---|---|---|
 | Phase | PROPOSE sub-phase `(f2)` — pre-implementation | EXECUTE §5.3 testing loop — post-implementation |
-| Grounds in | the converged **design plan** + `indications/`+`features/` | **written tests** + a bound analyzer |
+| Grounds in | the converged **design plan** + `indications/`+`features/` + the list of existing tests | **written tests** + a bound analyzer |
 | Binds an analyzer | **No** | **Yes** (coverage / mutation / run / smell) |
 | Seats on the critique panel | **Never** | Yes — owns the VOTE |
 | Output | dossier entries (`advisory`), no severity | findings with severity + grounding |
@@ -34,7 +34,7 @@ same-branch duplicate intents to one backlog row.
 | [[business-logic-cartographer]] | decision-table / cause-effect / state-transition + characterization | every `(f2)` | edge-case-hunter + system-domain-expert |
 | [[boundary-property-explorer]] | BVA / equivalence partitioning + property invariants | every `(f2)` | edge-case-hunter (boundaries) + assertion-auditor (property strength) |
 | [[fault-relation-prospector]] | fault hypotheses + metamorphic relations | trigger: business logic with a rule a fault can break | edge-case-hunter + assertion-auditor + system-domain-expert |
-| [[api-contract-mapper]] | one contract test per endpoint outcome, response shape, auth per action | trigger: an endpoint, route, command or other public entry point changes | edge-case-hunter + test-harness-critic |
+| [[api-contract-mapper]] | one contract case per endpoint outcome, response shape, auth per action | trigger: an endpoint, route, command or other public entry point changes | edge-case-hunter + test-harness-critic |
 | [[abuse-case-designer]] | another user's data, extra fields, permission bypass, injection | trigger: authentication, permissions, tenancy or user-owned data changes | assertion-auditor (the test fails without its guard) |
 | [[performance-budget-designer]] | query, bound and work budgets; no load tests by default | trigger: a hot path, a list or report endpoint, or a job over many records | assertion-auditor + flakiness-sentinel |
 
@@ -44,8 +44,16 @@ highest-risk triggers (abuse first) and note the dropped ones in the trail.
 
 ## Dossier → backlog traceability (mandatory)
 Every dossier artifact — each decision-table row, each metamorphic relation, each boundary partition —
-**must map to ≥1 Proposed test backlog row**. A dossier that seeds zero runnable rows is coverage-theater
-at design time and fails the `(f2)` contract (a BATS check guards the rule's presence).
+**must map to ≥1 Proposed test backlog row**. An artifact without a row fails the `(f2)` contract (a BATS
+check guards the rule's presence). The row is one of two:
+
+- **a new test.** Artifacts that make the same call share one row: one test with a table, one case per
+  decision-table row, transition or partition.
+- **`covered by <file> :: <test> [<case>]`**, when an existing test already checks the behaviour. No test is
+  written for it.
+
+A case that the plan orders itself needs no row: the words that order it stand quoted beside it in the dossier.
+When a row may be which: `commands/_shared/testing-loop.md` §2 "Before a test is added".
 
 ## Confirmation routing (post-impl, in the EXECUTE §5.3 testing loop)
 Generators emit `advisory` intent; the reviewers of the testing loop (`commands/_shared/testing-loop.md`) confirm it against real code:

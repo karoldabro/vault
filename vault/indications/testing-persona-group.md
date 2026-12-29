@@ -15,7 +15,8 @@ pack). Six lenses — `test-behaviorist`, `assertion-auditor`, `edge-case-hunter
 cluster and **must bind a real analyzer** (mutation, branch coverage, randomized rerun, mock-density
 AST metric, or running the test). They are selected when a change touches test files (resolution §2.1).
 Decorrelation boundaries are written into each mandate (owns X, NOT Y → named neighbor) so no two
-critics double-vote.
+critics double-vote. `test-behaviorist` also names tests that are not needed; only the pruner removes them
+([[ADR-038-tests-earn-their-place]]).
 
 ## Rationale
 AI writes tests with predictable blind spots (tautologies, over-mocking, happy-path bias, coverage

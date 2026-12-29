@@ -194,7 +194,9 @@ never seat on the critique panel). It is the **sole authoritative writer** of th
 logic. **Skip only** pure refactor/docs/formatting diffs, with a one-line note surfaced at the approval
 gate (the happy-path bias this counters must not gate its own activation).
 
-1. **Spawn the generators** (parallel, one message — reuse only the spawn-and-merge skeleton of (c)+(e),
+1. **Build the list of existing tests** of the files the plan touches, as `commands/_shared/testing-loop.md` §2
+   "Before a test is added" says. That section also holds the rule for every row below.
+2. **Spawn the generators** (parallel, one message — reuse only the spawn-and-merge skeleton of (c)+(e),
    not the grounding-gate/de-bias prose). Select them from the generator table of
    `personas/_shared/testing/design/README.md`: [[business-logic-cartographer]] (decision-table /
    state-transition / variant rules — the post-`type` case) and [[boundary-property-explorer]] (BVA/EP +
@@ -203,13 +205,21 @@ gate (the happy-path bias this counters must not gate its own activation).
    envelope: the converged design plan + LOAD-CONTEXT digest (**incl. the feature's `requirements.md` in
    feature mode — the `## Variant & state rules` decision/state tables are `business-logic-cartographer`'s
    primary input**) + the **advisory test hints** (the demoted design-critic `PROPOSED_TESTS`, read from
-   the trail sidecar — see §(e) item 5) + its persona block.
-2. **Merge dossiers with cross-generator dedup.** Collapse same-branch error/partition intents emitted by
+   the trail sidecar — see §(e) item 5) + the **path of the list of existing tests** + its persona block.
+   A generator proposes a case only when no existing test checks that behaviour. For a case that one
+   does check, it returns `covered by <file> :: <test> [<case>]` instead.
+3. **Merge dossiers with cross-generator dedup.** Collapse same-branch error/partition intents emitted by
    more than one generator into a single backlog row (horizontal decorrelation is by intent, not output).
-3. **Write the Test design dossier** into the plan artifact (decision tables, fault hypotheses,
+   Cases that make the same call become one row, a test with a table, its cases named in `intent`. Then
+   compare the rows as §2 of `testing-loop.md` says: with each other and the tests the plan orders, so that
+   one fault has one row, and with the existing tests. Open the nearest one, read what it asserts, and check
+   each `covered by` the same way.
+4. **Write the Test design dossier** into the plan artifact (decision tables, fault hypotheses,
    metamorphic relations, property invariants) and **populate the Test backlog** from it.
-   **Traceability (mandatory):** every dossier artifact maps to ≥1 backlog row; generator entries are
-   `advisory` until a bound critic confirms them in EXECUTE (routing table: `design/README.md`). **In
+   **Traceability (mandatory):** every dossier artifact maps to ≥1 backlog row, a new test or a row with the
+   disposition `covered by`, and each case that a dossier table names stands by name in a row, or beside the
+   quoted words of the plan that order it. Generator entries are `advisory` until a bound critic confirms them
+   in EXECUTE (routing table: `design/README.md`). **In
    feature mode, a backlog row grounded in a `requirements.md` rule echoes its `REQ-NN` in the `source`
    column** — this is the spec→backlog half of the id chain (the dossier half is written at capture,
    `04-execute-loop.md` §5.4a).

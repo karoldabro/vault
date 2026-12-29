@@ -180,8 +180,10 @@ tags: [plan]
      Every artifact here maps to at least one Test-backlog row below. -->
 
 ## Test backlog
-<!-- `disposition` is filled during EXECUTE: implement | change | skip + reason. In feature mode a
-     row grounded in a requirements.md rule echoes its REQ-NN in `source`. -->
+<!-- `disposition`: `covered by <file> :: <test> [<case>]` is set while planning, when an existing test
+     checks the behaviour already. EXECUTE fills the rest: implement | change | covered by | skip + reason.
+     Cases that make the same call are one row, named in `intent`. Rules: commands/_shared/testing-loop.md §2.
+     In feature mode a row grounded in a requirements.md rule echoes its REQ-NN in `source`. -->
 
 | id | source | kind | target (exact path) | intent | priority | disposition |
 |----|--------|------|---------------------|--------|----------|-------------|

@@ -9,7 +9,8 @@
 Three loops, each with one owner. **Implement** writes production code and runs the static check before a
 unit is done. The **code-review loop** critiques the design of that code. The **testing loop** writes the
 tests and measures them. No loop edits another loop's files: if either side could change the other's
-work, a failing test would get "fixed" by weakening it.
+work, a failing test would get "fixed" by weakening it. The pruner of the testing loop breaks production
+code only to see which tests fail, and undoes each fault at once.
 
 **Hooks.** `pre_execute` fires once before implementation (after the gate) and `post_execute` once after
 the testing loop stops — the internal rounds are **non-hookable**. See `vault-guide.md` §1.1.
@@ -64,9 +65,9 @@ longer applies is deleted.
 
 Read `$VAULT_FRAMEWORK_PATH/commands/_shared/testing-loop.md` and run it in full: writers on the plan's
 **Test backlog**, `bin/vault-check.sh tests` for tests, coverage and mutation, the testing critic group as
-reviewers, and its stop rules. It runs after §5.2 so tests are written against code that has stopped
-changing. A production bug a test exposes goes back to §5.1, and its fix gets one §5.2 round, as
-`testing-loop.md` §4 caps it.
+reviewers, its stop rules, and the pruner that removes unneeded tests before the loop stops. It runs after
+§5.2 so tests are written against code that has stopped changing. A production bug a test exposes goes back
+to §5.1, and its fix gets one §5.2 round, as `testing-loop.md` §4 caps it.
 
 **The testing loop is the post-impl half of the generate→confirm loop**: when `(f2)` ran, seat
 [[system-domain-expert]] among its reviewers; routing and corroboration rules are in
@@ -96,7 +97,7 @@ by step 5.1a of `v-work/steps/05-commit-capture.md` on the tracker that
 
 ```
 Implemented: [changed files]
-Test triage: [N implemented · N changed · N skipped]
+Test triage: [N implemented · N changed · N covered by an existing test · N skipped]
 Tests: [only when something FAILED or was skipped — never "all passing"]
 Coverage: [only when below the floor, per testing-loop.md §7]
 coverage unmeasured: <reason>   [always, whenever the tools could not measure coverage]

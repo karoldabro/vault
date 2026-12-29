@@ -56,7 +56,8 @@ not the default lifecycle (routine work stays on `/v-work`); critics do not mess
   (production code; `bin/vault-check.sh static` before a unit is done), §5.2 Code-review loop (design
   only; architect + `quality` + `correctness` by default; static output in every envelope, restated tool
   findings dropped), §5.3 Testing loop (`commands/_shared/testing-loop.md`: writers edit tests only,
-  changed-line coverage ≥ max(80, floor), reviewers label every survivor). `/v-work` runs one pass of
+  changed-line coverage ≥ max(80, floor), reviewers label every survivor, one independent pruner removes
+  unneeded tests: [[../decisions/ADR-038-tests-earn-their-place]]). `/v-work` runs one pass of
   each check and no loops.
 - **Test-design generators** (ADR-011, ADR-034): `personas/_shared/testing/design/` — fault-relation-prospector,
   business-logic-cartographer, boundary-property-explorer, api-contract-mapper, abuse-case-designer,

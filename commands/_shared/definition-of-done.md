@@ -28,7 +28,7 @@ answer. A tick that is not true is not.
 | B3 | Lint and any format check pass on the changed files | run them; a pre-existing failure is named, not silently inherited |
 | B4 | Every review finding is fixed or recorded | a finding you chose not to fix is written down with why — never dropped |
 | B5 | Documentation and vault docs that the change invalidates are updated | name which, or `not-applicable` |
-| B6 | Nothing unrelated is in the commit | `git diff --stat` matches the work item list |
+| B6 | Nothing unrelated is in the commit | `git diff --stat` matches the work item list plus the test files named in `Tests removed:` |
 
 ### Tests (B2)
 

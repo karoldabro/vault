@@ -20,7 +20,7 @@ live in each repo's `indications/` (ADR-004), which `/v-team` loads into every c
 
 | Persona | Owns (AI failure cluster) | Grounding |
 |---------|---------------------------|-----------|
-| [[test-behaviorist]] | mirror/tautological-by-intent; impl-detail coupling; unreadable test code | uneven (JS gold, PHP/Py structural, Dart advisory) |
+| [[test-behaviorist]] | mirror/tautological-by-intent; impl-detail coupling; unreadable test code; tests that are not needed | uneven (JS gold, PHP/Py structural, Dart advisory); the pruner proves `redundant-test` |
 | [[assertion-auditor]] | weak/absent assertions; coverage theater; snapshot overuse | **gold** — mutation testing |
 | [[edge-case-hunter]] | happy-path bias; missing boundary/error cases; no regression-test-for-fix | **gold** — branch coverage |
 | [[test-double-critic]] | over-mocking; assert-the-mock; mock-the-SUT | metric-gated (mandatory mock-density AST metric) |
@@ -31,8 +31,9 @@ live in each repo's `indications/` (ADR-004), which `/v-team` loads into every c
 
 Multi-agent panels lose value when critics correlate. Boundaries are enforced in each persona's mandate:
 
-- **behaviorist** owns *where the test points* (surface/structure/readability), NOT *how hard it
-  asserts* → assertion-auditor.
+- **behaviorist** owns *where the test points* (surface/structure/readability) and *whether another test
+  already checks the same thing*, on the same level or another, NOT *how hard it asserts* →
+  assertion-auditor, NOT *the proof and the removal* → the pruner (`commands/_shared/testing-loop.md` §2).
 - **assertion-auditor** owns *assertion strength / would-it-fail* (incl. anti-tautology as a
   can't-fail property), NOT *what surface it targets* → behaviorist.
 - **edge-case-hunter** owns *which concrete inputs/branches* are exercised, NOT *should the failure
@@ -71,7 +72,11 @@ test-harness-critic:{ generic: "run changed tests + JUnit/JSON duration & layer-
 When reconciling findings, the synthesizer applies Khorikov's four pillars as a tie-break, not as a
 seventh critic: a good test trades **protection-against-regressions × resistance-to-refactoring × fast
 feedback × maintainability**. The first two are in tension — flag a test that maximizes one by
-destroying another, and prefer deleting a zero-value test over patching it.
+destroying another. A test that another one makes unnecessary is a `redundant-test` finding of
+`test-behaviorist`; a test that cannot fail is a `weak-test`, and a writer strengthens it.
+
+A table whose rows are named cases of one rule has one reason to fail. No lens calls it a god-test or asks
+to split it.
 
 ## Generators vs critics
 These six lenses are **critics** — they review *written* tests in the EXECUTE testing loop (`commands/_shared/testing-loop.md`), each bound

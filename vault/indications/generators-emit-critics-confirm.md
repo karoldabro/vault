@@ -12,7 +12,9 @@ tags: [indication, v-team, testing]
 Test-design **generators** and test **critics** must be decorrelated by lifecycle phase: a generator
 grounds in the design plan, binds **no** analyzer, emits `advisory` candidates, and **never seats on the
 critique panel** (pre-impl); a critic grounds in written tests + a bound analyzer and owns the **post-impl
-VOTE**. All confirmation of a generated dossier happens in EXECUTE, never inside the PROPOSE panel.
+VOTE**. All confirmation of a generated dossier happens in EXECUTE, never inside the PROPOSE panel. A
+generator also reads the list of existing tests and proposes only what they leave open
+([[ADR-038-tests-earn-their-place]]).
 
 ## Rationale
 Multi-agent panels lose value when two seats correlate — a generator that also votes collapses into its

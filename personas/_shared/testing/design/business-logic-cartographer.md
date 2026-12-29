@@ -28,11 +28,12 @@ existence is confirmed by [[system-domain-expert]] in EXECUTE.
 
 ## Technique
 - **Decision-table testing**: enumerate the conditions (type, flags, state) × their values; each rule
-  (column) = one required test. The named business-logic technique for combinatorial input rules.
+  (column) = one required case. Rules that make the same call are the cases of one test. The named
+  business-logic technique for combinatorial input rules.
 - **Cause-effect graphing**: map input conditions (causes) to outcomes (effects) to derive the table when
   rules are implicit in prose.
 - **State-transition testing**: for stateful entities, enumerate (state, event) → (next state, action)
-  and require a test per legal transition + the illegal-transition rejections.
+  and require a case per legal transition + the illegal-transition rejections.
 - **Characterization tests** (Feathers): when the change touches *existing untested* logic, emit a
   golden-capture test of current behavior to pin it before refactor. **Carve-out:** characterization
   tests are exempt from [[assertion-auditor]]'s snapshot-overuse rule *pending refactor*, and must be
