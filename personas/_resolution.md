@@ -91,10 +91,13 @@ When the change **adds or modifies test files** — path globs `*test*`, `*spec*
 - **Default pick:** `test-behaviorist` + `assertion-auditor` + the one lens the diff most implicates —
   collaborators/mocks → `test-double-critic`; stateful/async/time → `flakiness-sentinel`; new branches →
   `edge-case-hunter`; new or failing harness/framework code → `test-harness-critic`.
+- **`test-behaviorist` keeps its seat in every testing loop**, whatever else the cap drops: no other lens
+  looks for tests that are not needed.
 - **Drop `test-double-critic`** if its mandatory mock-density metric can't be produced on the stack
   (grounding rule — a metric-less double-critic is advisory-only, so it doesn't earn a panel seat).
 - Mixed diffs (production + test code): keep the production-code critics for the source change and add
-  **one** testing critic for the test change, still within the cap; note the trade-off in the trail.
+  **one** testing critic for the test change, `test-behaviorist`, still within the cap; note the trade-off
+  in the trail.
 - **The testing group replaces the mechanism lenses, never the `consumer` seat.** On a PROPOSE panel
   for test-writing work the seat still holds: the test plan is itself a handoff to the session that
   writes the tests, and a backlog row naming no exact target path is a blank nobody fills.

@@ -162,15 +162,21 @@ Each step specifies: **File** (exact path), **Action** (class/method/logic summa
 
 For each new/changed unit: **type** (unit = pure logic; feature/integration = endpoints, jobs, DB,
 middleware; delivery = critical journeys), **scenarios** (happy path + edge cases + error paths + data
-integrity), **file location** (project's test conventions). List the concrete test cases.
+integrity), **file location** (project's test conventions).
+
+Build the list of existing tests of the touched files and write each case as a row of the plan's
+`## Test backlog`, as `$VAULT_FRAMEWORK_PATH/commands/_shared/testing-loop.md` §2 "Before a test is added"
+says: a new test, new cases of an existing table, or `covered by` an existing test. (`/v-team` names only
+types, scenarios and locations here; its `(f2)` builds the list and writes the rows.)
 
 Two design moves keep this off the happy path (the heavyweight generative version is `/v-team`'s PROPOSE
 `(f2)` fan-out — here it is a checklist):
 - **Variant/type-dependent logic → a decision table.** When behaviour or required params change by a
   type/variant/flag (e.g. `post.type` = text|poll|link), enumerate the conditions × values and write one
-  test per rule, not just the default path.
+  case per rule in the table of one test, not just the default path.
 - **Name the fault for each happy path.** For every pass-case, name one fault that would break it (bad
-  input, missing precondition, partial failure) and add the negative/error case it reveals.
+  input, missing precondition, partial failure) and add the negative/error case it reveals, unless an
+  existing test covers it.
 
 ### 3a.6 Lite critic (single-pass, read-only — `/v-work` only)
 

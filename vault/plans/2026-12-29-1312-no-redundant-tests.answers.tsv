@@ -1,0 +1,4 @@
+# session 6832fe02 text 7afbdf029ba04165
+A1	builds	WHEN the committed branch is checked THE SYSTEM SHALL pass `make release-check` and every test of `make test`	-	this	-
+A2	builds	WHEN the committed branch is checked THE SYSTEM SHALL pass `make release-check` and every test of `make test`	-	this	-
+A3	kept	-	-	-	-

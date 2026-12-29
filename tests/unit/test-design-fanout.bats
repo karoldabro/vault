@@ -75,13 +75,11 @@ setup() {
     grep -qi 'no confirmation'                 "${f}"
     grep -qi 'dedup'                           "${f}"
     grep -qi 'Advisory test hints'             "${f}"
+    grep -q  '`PROPOSED_TESTS` are \*\*not\*\* authoritative' "${f}"
     grep -qi 'fail open'                       "${f}"
-}
-
-@test "design-critic PROPOSED_TESTS are demoted to advisory hints" {
-    local f="${VAULT_ROOT}/commands/v-team/steps/03-propose-loop.md"
-    grep -qi 'advisory test hints' "${f}"
-    grep -qi 'not.*authoritative\|sole authoritative writer' "${f}"
+    # the generators see the tests that exist, and a row may end without a new test
+    grep -q  'path of the list of existing tests' "${f}"
+    grep -q  'covered by <file> :: <test>'     "${f}"
 }
 
 @test "EXECUTE loop confirms the dossier post-impl and seats the system-domain-expert" {
@@ -90,11 +88,12 @@ setup() {
     grep -qi 'generate→confirm\|generate→confirm loop\|post-impl half' "${f}"
 }
 
-@test "design README routes metamorphic/property artifacts to assertion-auditor" {
+@test "design README routes metamorphic/property artifacts to assertion-auditor, and an existing test may cover a row" {
     local f="${DESIGN_DIR}/README.md"
     grep -qi 'metamorphic'      "${f}"
     grep -qi 'assertion-auditor' "${f}"
     grep -qi 'traceability'     "${f}"
+    grep -q  'covered by <file> :: <test>' "${f}"
 }
 
 @test "resolution doc (2.1a) seats domain-expert regardless of glob and never selects generators" {
@@ -110,6 +109,7 @@ setup() {
     grep -qi 'Test design dossier'  "${f}"
     grep -q  'maps to at least one' "${f}"
     grep -q  '| id | source |'      "${f}"
+    grep -q  'covered by <file> :: <test>' "${f}"
 }
 
 @test "advisory test hints land in the record sidecar, not in the plan" {
@@ -129,10 +129,27 @@ setup() {
     grep -q 'team_max_test_designers:' "${VAULT_ROOT}/templates/VAULT.md"
 }
 
-@test "v-work 03-propose gains decision-table + name-the-fault vocabulary" {
+@test "v-work 03-propose gains decision-table + name-the-fault vocabulary, and the rule for new tests" {
     local f="${VAULT_ROOT}/commands/v-work/steps/03-propose.md"
     grep -qi 'decision table' "${f}"
     grep -qi 'name.*fault\|fault that would break' "${f}"
+    grep -q  'Before a test is added' "${f}"
+}
+
+@test "the rules for adding and removing a test stand where /v-work reads them, and an independent pruner removes" {
+    local loop="${VAULT_ROOT}/commands/_shared/testing-loop.md" s2
+    # /v-work reads only sections 1 and 2 of this file
+    s2="$(awk '/^## 2\. /{on=1; next} /^## /{on=0} on' "${loop}")"
+    grep -q  '^### Before a test is added'       <<<"${s2}"
+    grep -q  '^### Before a test is removed'     <<<"${s2}"
+    s2="$(tr -s ' \n' ' ' <<<"${s2}")"
+    grep -q  'neither planned nor wrote a test'  <<<"${s2}"
+    grep -q  'Each must fail at an assertion on this behaviour' <<<"${s2}"
+    grep -q  'Before a test is removed'          "${VAULT_ROOT}/commands/v-work/steps/04-execute.md"
+    # one reviewer names the pairs, and the report names what covers the behaviour now
+    grep -q  'redundant-test'                    "${TESTING_DIR}/test-behaviorist.md"
+    awk '/^## 5\. /{on=1; next} /^## /{on=0} on' "${loop}" | grep -q 'redundant-test'
+    grep -q  '^Tests removed: '                  "${VAULT_ROOT}/commands/v-work/steps/05-commit-capture.md"
 }
 
 @test "the design README seats every generator by a rule and routes it to the testing loop" {

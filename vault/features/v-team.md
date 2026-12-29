@@ -56,7 +56,8 @@ not the default lifecycle (routine work stays on `/v-work`); critics do not mess
   (production code; `bin/vault-check.sh static` before a unit is done), §5.2 Code-review loop (design
   only; architect + `quality` + `correctness` by default; static output in every envelope, restated tool
   findings dropped), §5.3 Testing loop (`commands/_shared/testing-loop.md`: writers edit tests only,
-  changed-line coverage ≥ max(80, floor), reviewers label every survivor). `/v-work` runs one pass of
+  changed-line coverage ≥ max(80, floor), reviewers label every survivor, one independent pruner removes
+  unneeded tests: [[../decisions/ADR-038-tests-earn-their-place]]). `/v-work` runs one pass of
   each check and no loops.
 - **Test-design generators** (ADR-011, ADR-034): `personas/_shared/testing/design/` — fault-relation-prospector,
   business-logic-cartographer, boundary-property-explorer, api-contract-mapper, abuse-case-designer,
@@ -113,3 +114,4 @@ not the default lifecycle (routine work stays on `/v-work`); critics do not mess
 - [[../sessions/2026-09-13-1447-coverage-gate-and-failed-sessions]] — the Step 4 kill criterion; a session that cannot reach its own criteria fails instead of asking for approval
 - [[../sessions/2026-10-18-1257-quality-loops]] — EXECUTE split into implement, code-review and testing loops
 - [[../sessions/2026-12-26-1215-owner-answers]] — Step 4 runs `gate.sh answers`; the code reviewers get the session's answers
+- [[../sessions/2026-12-29-1515-no-redundant-tests]]

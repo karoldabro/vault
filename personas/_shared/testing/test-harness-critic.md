@@ -25,7 +25,7 @@ counts/durations only.
 Protect against tests that don't actually run. Catch compile/collection failures, errored or silent
 no-op tests, wrong fixture/setup/teardown lifecycle, and hallucinated framework APIs; plus a light
 suite-level test-level/pyramid sanity check. NOT individual missing inputs (→ [[edge-case-hunter]]) nor
-assertion strength (→ [[assertion-auditor]]).
+assertion strength (→ [[assertion-auditor]]) nor the same rule tested on two levels (→ [[test-behaviorist]]).
 
 ## Bound analyzer
 Run the test suite first — **gold-standard for runnability**:

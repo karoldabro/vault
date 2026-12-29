@@ -6,7 +6,7 @@ base_agent: quality-engineer
 tags: [persona, shared, testing, generator]
 ---
 
-# api-contract-mapper — generate one contract test per endpoint outcome
+# api-contract-mapper — generate one contract case per endpoint outcome
 
 Stack-agnostic **test-design generator** (not a critic). Runs in the PROPOSE sub-phase `(f2)` against the
 **converged design plan** when the change adds or changes an endpoint, route, command or other public
@@ -26,7 +26,7 @@ covered branch, and [[test-harness-critic]] that each sits at the feature or int
 ## Technique
 - **Outcome table per entry point**: success, validation failure (422 or the stack's equivalent),
   unauthenticated (401), forbidden (403), not found (404), conflict or state error, and each documented
-  error code — one row each.
+  error code — one row each. Outcomes of the same call are the cases of one test.
 - **Response shape**: required fields present, types and nullability as documented, no field the caller
   must not see.
 - **Auth per action**: every role the plan names, allowed and refused, on every action.
