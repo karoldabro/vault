@@ -130,7 +130,8 @@ is_known_type() {
     case "$1" in
         plan|decision|adr|indication|feature|architecture|arch-spec|process|guide|requirement|\
         integration-guide|instruction|answers|session|research|trail|changelog|log|planning-session|\
-        handoff|report|vault-config|feature-workspace|method|moc|project-shard|reference) return 0 ;;
+        handoff|report|vault-config|feature-workspace|method|moc|index|project-shard|reference|\
+        persona-group|persona-pack) return 0 ;;
     esac
     return 1
 }
