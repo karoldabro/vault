@@ -3,7 +3,7 @@ type: report
 project: vault
 slug: 2026-09-14-2021-doclint-compare-lowercases-its-output
 date: 2026-09-14
-status: open
+status: fixed
 severity: minor
 found_by: /v-work, building /v-handoff and /v-report
 found_in: taking a baseline test run at HEAD to separate pre-existing failures from new ones

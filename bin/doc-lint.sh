@@ -130,7 +130,7 @@ is_known_type() {
     case "$1" in
         plan|decision|adr|indication|feature|architecture|arch-spec|process|guide|requirement|\
         integration-guide|instruction|answers|session|research|trail|changelog|log|planning-session|\
-        handoff|report) return 0 ;;
+        handoff|report|vault-config|feature-workspace|method|moc|project-shard|reference) return 0 ;;
     esac
     return 1
 }
@@ -511,7 +511,7 @@ load_bearing_terms() {
 prohibitions() {
     grep -inE '\b(never|must not|do not|don.t|cannot|must|always|required)\b' "$1" 2>/dev/null \
       | sed -e 's/^[0-9]*://' -e 's/^[[:space:]#>*|+-]*//' \
-      | tr '[:upper:]' '[:lower:]' | sort -u
+      | sort -fu
 }
 
 run_compare() {
@@ -538,12 +538,13 @@ run_compare() {
     fi
 
     # Prohibitions are compared by their key words, not verbatim: the rewrite is allowed to rephrase
-    # "never do X" as "X must not happen", but it is not allowed to lose X.
+    # "never do X" as "X must not happen", but it is not allowed to lose X. Case is folded for the
+    # match only: the line is printed as the author wrote it, so it can be found in the file.
     local missing=""
     while IFS= read -r line; do
         [ -z "$line" ] && continue
         local key
-        key="$(printf '%s' "$line" | tr -cs '[:alnum:]' ' ' \
+        key="$(printf '%s' "$line" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' ' ' \
               | tr ' ' '\n' | awk 'length($0) >= 6' | sort -u | head -4 | paste -sd' ' -)"
         [ -z "$key" ] && continue
         local hit=1
@@ -634,9 +635,8 @@ for file in "${files[@]}"; do
     cap="${cap_override:-$(cap_for_type "$doc_type")}"
 
     # An unrecognised type takes the loosest cap, which silently exempts exactly the documents most
-    # likely to need one — so the header says so. It rides along with a real finding rather than
-    # printing on its own: a notice on an otherwise-clean file is noise, and noise gets a linter
-    # switched off.
+    # likely to need one — so the header says so, on a clean file too. It is a note and no violation:
+    # the exit code stays 0, so the hook on every written file stays quiet.
     type_note=""
     if [ -z "$cap_override" ] && ! is_known_type "$doc_type"; then
         type_note=" — unknown type, set \`type:\` in frontmatter"
@@ -669,6 +669,8 @@ for file in "${files[@]}"; do
 
     check_duplicates "$READABLE"
     check_sentences "$MATCHABLE"
+    # Index files, named with a leading underscore, are lists and need no cap.
+    case "$(basename "$file")" in _*) ;; *) [ -z "$type_note" ] || header ;; esac
     rm -f "$READABLE" "$MATCHABLE"
 done
 

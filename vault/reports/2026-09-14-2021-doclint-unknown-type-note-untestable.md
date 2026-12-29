@@ -3,7 +3,7 @@ type: report
 project: vault
 slug: 2026-09-14-2021-doclint-unknown-type-note-untestable
 date: 2026-09-14
-status: open
+status: fixed
 severity: major
 found_by: /v-work, building /v-handoff and /v-report
 found_in: writing checks/handoff-SC-4.sh, which tried the same assertion and had to be rewritten

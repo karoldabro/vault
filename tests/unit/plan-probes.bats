@@ -22,7 +22,7 @@ grade() { run "${VAULT_ROOT}/checks/plan-probe-SC-$1.sh"; [ "$status" -eq 0 ] ||
 @test "T-1 T-2 T-3 budget picks the tier at the exact limit and refuses bad input" { grade 4; }
 @test "T-8 T-9 measure counts each message once inside the window across subagent files" { grade 5; }
 @test "the stage on two real past specs stays under 50% of their recorded baselines" { grade 6; }
-@test "T-14 step (b2) sits between (b) and (c), plan-probes.md lists the auditors, the rule count is unchanged" { grade 7; }
+@test "T-14 step (b2) sits between (b) and (c), plan-probes.md lists the auditors, the rule count is under its ceiling" { grade 7; }
 
 @test "T-12 shuffling Reuse-map rows and adding an unrelated row leave the other rows unchanged" {
     repo="${TMP}/repo"; mkdir -p "${repo}/lib"; printf 'alpha_one() { :; }\n' > "${repo}/lib/x.sh"

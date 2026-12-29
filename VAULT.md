@@ -45,6 +45,12 @@ delivery_command: ./bin/gate.sh verdict <plan> --run && ./bin/gate.sh all <plan>
 # (contract: commands/_shared/architecture-spec.md).
 arch_profile: harness
 
+## probes
+<!-- Which `probes/registry.tsv` `stack` ids this repo treats as applicable. Rows of the stacks `any` and
+     `harness` always apply, and this repo has no other stack, so the key stays empty: every row's own
+     `detect` cell decides. Contract: commands/_shared/probe-kit.md. -->
+stack_packs:
+
 ## hooks
 <!-- Per-project, per-step INSTRUCTION (prose only — never run as a shell command). 14 phases:
      on_start · pre_/post_analyze · pre_/post_load_context · pre_/post_propose · pre_/post_execute ·

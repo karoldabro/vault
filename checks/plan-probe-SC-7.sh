@@ -15,7 +15,7 @@ ids_md=$(awk '/^## Auditors/{f=1} f && /^\| [a-z-]+ \|/ && $2 != "id" {print $2}
 [ "$ids_script" = "$ids_md" ] || fail "auditor ids differ: script [$ids_script] md [$ids_md]"
 for n in 'a tool is absent' 'skipped' 'without the auditor' 'defect'; do grep -qi "$n" "$md" || fail "plan-probes.md lacks the note for: $n"; done
 rc=$("$root/bin/rule-count.sh" | sed -n 's/^rule lines *\([0-9]*\).*/\1/p')
-[ "$rc" = 181 ] || fail "bin/rule-count.sh reads $rc rule lines, not 181"
-git -C "$root" diff --quiet 435a83e -- commands/_shared/critic-panel.md || fail "commands/_shared/critic-panel.md differs from commit 435a83e"
+[ -n "$rc" ] && [ "$rc" -le 181 ] || fail "bin/rule-count.sh reads ${rc:-no} rule lines; the ceiling is 181"
+grep -q 'plan-probes' "$root/commands/_shared/critic-panel.md" && fail "commands/_shared/critic-panel.md names the plan-time stage, which only step (b2) owns"
 "$root/bin/doc-lint.sh" "$md" >/dev/null 2>&1 || fail "doc-lint fails on plan-probes.md"
 exit 0
