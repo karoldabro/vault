@@ -1,0 +1,130 @@
+<title>2026-12-29-1312-no-redundant-tests — plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --ground: #f2f5f6;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #55646f;
+  --line: #d3dde2;
+  --accent: #0f766e;
+  --accent-soft: #dff1ee;
+  --code-bg: #e9eff2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+    --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0d1418; --panel: #141d23; --ink: #e5edf0; --muted: #94a5af; --line: #263640;
+  --accent: #3dd6c3; --accent-soft: #10312e; --code-bg: #1b2830;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 940px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 22px 0 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; max-width: 78ch; }
+li { margin-bottom: 5px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+pre.mermaid { background: transparent; border: 0; font-family: var(--sans); font-size: 1rem; }
+.source { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+</style>
+
+<main>
+<h1>2026-12-29-1312-no-redundant-tests — plan</h1>
+<h2>Task</h2>
+<p>Change <code>/v-team</code> and <code>/v-work</code> so that a session adds a test only for behaviour that no existing test covers. An independent agent then removes the tests that the change or its new tests make unnecessary, and proves each removal by breaking the code.</p>
+<h2>Needs your decision</h2>
+<ul>
+<li>needs the operator: must each new test case name its reason? The reasons would be: the operator asked for it, it is normal use, or a run, a log or a report has shown it. The factory works this way since 2026-12-29, with two exceptions: a leaked secret and lost production data. This plan builds nothing of it.</li>
+</ul>
+<h2>Defaults taken for you</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>question</th><th>answer</th></tr>
+</thead>
+<tbody>
+<tr><td>Which reviewer looks for tests that are not needed?</td><td><code>test-behaviorist</code>. It already owns tests of inner details and sits in every testing round</td></tr>
+<tr><td>Which of two tests that catch the same faults goes?</td><td>First the test of an inner detail, then the slower one, then the one with fewer cases</td></tr>
+<tr><td>Does <code>/v-do</code> follow the same rules?</td><td>The rule for new tests, in one line, because small <code>/v-work</code> tasks end there. Not the removal</td></tr>
+</tbody>
+</table>
+</div>
+<h2>Checks you run yourself</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>id</th><th>criterion</th><th>check</th></tr>
+</thead>
+<tbody>
+<tr><td>SC-2</td><td>WHEN the new section (f2) runs on the finished factory plan of rung R4 session S1 THE SYSTEM SHALL account for every one of the 33 rows of that plan's dossier, and propose fewer than 33 new tests</td><td><code>commands/v-team/steps/03-propose-loop.md</code> §(f2), run as § Test plan says. Each old row is sorted into: new test, case in the table of a new test, covered by a named old test, or missing. Not met when one row is missing, when a covered row's test passes on the seeded fault, or when the count is 33 or more</td></tr>
+<tr><td>SC-3</td><td>WHEN a fresh reviewer and a fresh pruner, who never saw this plan, follow the new texts on this branch's own tests THE SYSTEM SHALL remove a real duplicate, keep the one case that only a planted near-copy holds, and print the line <code>Tests removed:</code></td><td><code>commands/_shared/testing-loop.md</code> §2, run as § Test plan says; not met when the duplicate stays, when the unique case is lost, or when a removed test has no named test that failed on the same fault</td></tr>
+</tbody>
+</table>
+</div>
+<h2>File tree</h2>
+<pre><code>
+commands/_shared/testing-loop.md                               existing: the two rules, the pruner, the prune step
+commands/_shared/definition-of-done.md                         existing: B6 allows removed tests
+commands/v-do.md                                               existing: the rule for new tests, one line
+commands/v-team.md                                             existing: the range of agents
+commands/v-team/steps/03-propose-loop.md                       existing: (f2) reads the existing tests
+commands/v-team/steps/04-execute-loop.md                       existing: §5.3 and the output
+commands/v-work/steps/03-propose.md                            existing: §3a.5 lists the existing tests
+commands/v-work/steps/04-execute.md                            existing: §4.7 runs the pruner
+commands/v-work/steps/05-commit-capture.md                     existing: §5.5 reports removed tests
+personas/_resolution.md                                        existing: a fixed seat for test-behaviorist
+personas/_shared/testing/README.md                             existing: owner of tests that are not needed
+personas/_shared/testing/test-behaviorist.md                   existing: finding redundant-test
+personas/_shared/testing/test-harness-critic.md                existing: one boundary line
+personas/_shared/testing/design/README.md                      existing: a dossier row may end as covered
+personas/_shared/testing/design/business-logic-cartographer.md existing: one table per rule
+personas/_shared/testing/design/api-contract-mapper.md         existing: one table per entry point
+templates/plan.md                                              existing: dispositions of the Test backlog
+tests/unit/test-design-fanout.bats                             existing: guards the texts
+checks/no-redundant-tests-SC-1.sh                              new: make test and make release-check
+vault/decisions/ADR-038-tests-earn-their-place.md              new: the decision
+.claude-plugin/plugin.json                                     existing: version 1.24.0
+</code></pre>
+<h2>Data flow</h2>
+<pre class="mermaid">
+flowchart TD
+    A["main session: files the change touches"] -->|"file, test names, case tables"| L["list of existing tests"]
+    L -->|"path"| D["test designers, or step 3a.5 of v-work"]
+    D -->|"new case"| B["Test backlog: open row"]
+    D -->|"covered by a named test"| C["Test backlog: covered by"]
+    B -->|"open rows"| W["test writer"]
+    W -->|"kept tests"| M["measurement: vault-check tests"]
+    M -->|"diff, list"| R["reviewer test-behaviorist, v-team only"]
+    R -->|"redundant-test: both names, one fault"| P["pruner, once, alone"]
+    M -->|"v-work: diff, list"| P
+    C -->|"claim"| P
+    P -->|"both tests fail on the fault: delete or merge"| T["test files"]
+    P -->|"the named test passes on the fault: add the case"| T
+    T -->|"tests, coverage, mutants"| N["second measurement"]
+    N -->|"a new uncovered line or survivor: the test comes back"| T
+    N -->|"removed test, covering test"| O["closing report"]
+</pre>
+<h2>Interfaces</h2>
+<ul>
+<li><code>list of existing tests.one line per test(file: path, test: name, cases: table): a text file outside the repo</code>, throws <code>no test found, one line says so</code></li>
+<li><code>Test backlog disposition.covered by(file: path, test: name): the writer skips the row</code>, throws <code>the named test passes on the fault, the pruner adds the case</code></li>
+<li><code>reviewer finding.redundant-test(goes: test, stays: test, fault: text): a candidate for the pruner</code>, throws <code>the main session drops it without both names</code></li>
+<li><code>pruner report.removed(test: name, fault: text, covered_by: name): the line `Tests removed:`</code>, throws <code>without proof the main session puts the test back</code></li>
+</ul>
+<p class="source">Full plan: <code>2026-12-29-1312-no-redundant-tests.md</code> · architecture spec: <code>2026-12-29-1312-no-redundant-tests.arch.md</code></p>
+</main>
